@@ -4,7 +4,8 @@ const path = require('path');
 
 function loadEngine() {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const start = html.indexOf('// ==== PURE LOGIC START');
+  // 마커 주석 형식(// ==== PURE LOGIC START / // PURE LOGIC START)에 상관없이 그 주석 줄의 시작부터 자른다
+  const start = html.lastIndexOf('//', html.indexOf('PURE LOGIC START'));
   const end = html.indexOf('// ==== PURE LOGIC END');
   if (start < 0 || end < 0) throw new Error('PURE LOGIC 블록을 찾지 못했습니다');
   const names = ['CATEGORIES', 'DEFAULT_ITEMS', 'DEFAULT_SHOES', 'SCORE_RULES', 'buildWardrobe', 'csvToRawItems', 'analyzeColor',
