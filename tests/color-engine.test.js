@@ -23,7 +23,7 @@ const custom = rows => E.buildWardrobe(E.DEFAULT_ITEMS.concat(rows)).items;
 test('기본 옷장: 경고 없이 5개 카테고리(신발 기본값 포함)를 만든다', () => {
   assert.deepEqual(wardrobe.warnings, []);
   for (const c of E.CATEGORIES) assert.ok(items.some(i => i.category === c && !i.none), `${c} 없음`);
-  assert.deepEqual(items.filter(i => i.category === 'shoes' && !i.none).map(i => i.hex), ['#f4f1ea', '#1f2022', '#3b2820', '#9ca3af']);
+  assert.deepEqual(items.filter(i => i.category === 'shoes' && !i.none).map(i => i.hex), ['#f4f1ea', '#1f2022', '#3b2820', '#9b9c9e']);
   assert.ok(get('shoes_none').none);
 });
 
@@ -68,9 +68,10 @@ test('신발 인자 생략(예전 4인자 호출)은 신발 제외와 같다', (
 
 test('모든 조합: 영역별 범위를 지키고 총점은 세 영역의 합이다', () => {
   for (const { r } of ALL) {
-    assert.ok(r.structureScore >= 10 && r.structureScore <= 50);
-    assert.ok(r.edgeScore >= 5 && r.edgeScore <= 25);
-    assert.ok(r.paletteScore >= 5 && r.paletteScore <= 25);
+    for (const [k, key] of [['structureScore', 'structure'], ['edgeScore', 'edge'], ['paletteScore', 'palette']]) {
+      const [lo, hi] = E.SCORE_RULES.limits[key];
+      assert.ok(r[k] >= lo && r[k] <= hi, `${k} ${r[k]}`);
+    }
     assert.equal(r.total, r.structureScore + r.edgeScore + r.paletteScore);
     for (const k of ['structure', 'edge', 'palette']) assert.equal(r.ledger[k].base + r.ledger[k].items.reduce((s, i) => s + i.n, 0), r.ledger[k].raw);
   }
@@ -86,28 +87,37 @@ test('핏·기장·격식·착용법 표현이 채점 장부와 해설에 없다
   }
 });
 
-test('분포: 만점 포화 없음, 등급 비율이 S+ ≤3% · S+와 S 합 8~16%', () => {
+test('분포: 만점 포화 없음, 걸작(90+)은 상위 8~16%이고 점수대가 시원하게 벌어진다', () => {
   const n = ALL.length, cnt = g => ALL.filter(c => c.r.grade === g).length;
+  const share = f => ALL.filter(c => f(c.r.total)).length / n;
   assert.ok(ALL.filter(c => c.r.structureScore === 50).length / n < 0.05, '① 만점 5% 미만');
-  assert.ok(ALL.filter(c => c.r.edgeScore === 25).length / n < 0.2, '② 만점 20% 미만');
-  assert.ok(ALL.filter(c => c.r.paletteScore === 25).length / n < 0.1, '③ 만점 10% 미만');
+  assert.ok(ALL.filter(c => c.r.edgeScore === 25).length / n < 0.1, '② 만점 10% 미만');
+  assert.ok(ALL.filter(c => c.r.paletteScore === 25).length / n < 0.1, '③ 만점 10% 미만 (천장에 막혀 신발·샌드위치 가점이 잘리지 않게)');
   assert.equal(ALL.filter(c => c.r.total === 100).length, 0);
+  // 등급 컷은 점수 구간 그대로: S+ 95+ · S 90+ · A 80+ · B 70+ · C 70 미만
+  assert.deepEqual(E.SCORE_RULES.grade.map(g => g[0]), [95, 90, 80, 70]);
   assert.ok(cnt('S+') / n <= 0.03 && cnt('S+') > 0);
-  assert.ok((cnt('S+') + cnt('S')) / n >= 0.08 && (cnt('S+') + cnt('S')) / n <= 0.16);
+  assert.ok(share(t => t >= 90) >= 0.08 && share(t => t >= 90) <= 0.16, `90+ ${share(t => t >= 90)}`);
+  assert.ok(share(t => t >= 80 && t < 90) > share(t => t >= 70 && t < 80), '좋은 배색(80대)이 가장 두꺼운 층');
+  assert.ok(share(t => t >= 70 && t < 80) >= 0.15, '무난(70대)이 따로 한 층을 이룬다');
   assert.ok(cnt('C') > 0 && cnt('B') > cnt('C'));
+  // 예전처럼 한 점수대(5점 폭)에 절반 가까이 몰리지 않는다
+  for (let t = 0; t <= 95; t++) assert.ok(share(x => x >= t && x < t + 5) < 0.4, `${t}~${t + 4}점에 40% 이상 몰림`);
 });
 
 test('구조적 공정성: 아우터 유무·종류, 레이어드 여부로 점수를 독식하지 않는다', () => {
   const total = mean(ALL.map(c => c.r.total));
   const byOuter = {};
   for (const c of ALL) (byOuter[c.o.id] ||= []).push(c.r.total);
-  for (const [id, t] of Object.entries(byOuter)) assert.ok(Math.abs(mean(t) - total) < 3, `${id} 평균 ${mean(t).toFixed(1)} vs 전체 ${total.toFixed(1)}`);
+  // 점수 폭을 2배로 넓혔으므로 허용 편차도 2배 가까이(예전 3점 → 5점). 네이비 블레이저는 가장 범용적인 옷이라 평균이 가장 높다
+  for (const [id, t] of Object.entries(byOuter)) assert.ok(Math.abs(mean(t) - total) < 5, `${id} 평균 ${mean(t).toFixed(1)} vs 전체 ${total.toFixed(1)}`);
   const maxNone = Math.max(...byOuter.outer_none);
   assert.ok(Object.values(byOuter).every(t => Math.max(...t) <= maxNone), '아우터 없는 단품도 최고점에 닿는다');
-  const sPlus = ALL.filter(c => c.r.grade === 'S+');
-  for (const id of Object.keys(byOuter)) assert.ok(sPlus.filter(c => c.o.id === id).length / sPlus.length < 0.5, `${id}가 S+의 절반 이상`);
+  // 독식 검사는 표본이 넉넉한 걸작(90+) 전체로 본다 (S+는 0.5% 안팎이라 몇 개 차이로 비율이 출렁인다)
+  const top = ALL.filter(c => c.r.total >= 90);
+  for (const id of Object.keys(byOuter)) assert.ok(top.filter(c => c.o.id === id).length / top.length < 0.5, `${id}가 90+의 절반 이상`);
   const modeMean = m => mean(ALL.filter(c => E.getWearingMode(c.sw, c.sh) === m).map(c => c.r.total));
-  assert.ok(Math.abs(modeMean('layered') - modeMean('sweat_only')) < 1.5, '셔츠를 받쳐 입어도 유불리 없음');
+  assert.ok(Math.abs(modeMean('layered') - modeMean('sweat_only')) < 3, '셔츠를 받쳐 입어도 유불리 없음');
 });
 
 test('벤치마크 ① 네이비 × 블랙은 감점 없는 세련된 다크 배색', () => {
@@ -118,7 +128,7 @@ test('벤치마크 ① 네이비 × 블랙은 감점 없는 세련된 다크 배
   assert.ok(!r.ledger.edge.items.some(i => i.n < 0));
   assert.equal(r.colorTrack, 'B');
   assert.match(labels(r, 'structure').join(), /2026 키 컬러/);
-  assert.ok(r.total >= 91, `${r.total}`);
+  assert.ok(r.total >= 85, `${r.total}`);
 });
 
 test('벤치마크 ② 차콜 블루종 + 딥 브라운 + 올리브 = 2026 F/W 딥 톤', () => {
@@ -126,13 +136,14 @@ test('벤치마크 ② 차콜 블루종 + 딥 브라운 + 올리브 = 2026 F/W �
   assert.equal(r.colorTrack, 'B');
   assert.ok(has(r, 'structure', /딥 톤/));
   assert.ok(has(r, 'structure', /2026 키 컬러 팔레트/));
-  assert.ok(['S', 'S+'].includes(r.grade), `${r.total} ${r.grade}`);
+  assert.ok(has(r, 'palette', /샌드위치/));
+  assert.ok(r.total >= 85, `${r.total} ${r.grade}`);
 });
 
-test('벤치마크 ③ 단품 라이트 그레이 + 올리브 + 화이트는 S 이상', () => {
+test('벤치마크 ③ 단품 라이트 그레이 + 올리브 + 화이트는 좋은 배색(A) 이상', () => {
   const r = ev(['outer_none', 'sweat_03', 'shirt_none', 'bottom_56', 'shoes_white']);
   assert.equal(r.edgeScore, 25, '경계 2곳이 모두 깔끔하면 단품도 만점');
-  assert.ok(['S', 'S+'].includes(r.grade), `${r.total} ${r.grade}`);
+  assert.ok(r.total >= 80, `${r.total} ${r.grade}`);
 });
 
 test('벤치마크 ④ 네이비 블레이저 + 오프 화이트 + 카키 + 다크 브라운 = 아메리칸 클래식 S 이상', () => {
@@ -140,6 +151,7 @@ test('벤치마크 ④ 네이비 블레이저 + 오프 화이트 + 카키 + 다�
   assert.equal(r.colorTrack, 'A');
   assert.ok(has(r, 'structure', /블루 × 카키/));
   assert.ok(has(r, 'structure', /명도 3단 리듬/));
+  assert.ok(has(r, 'palette', /샌드위치/), '네이비 블레이저 · 카키 · 에스프레소 구두 = 어두움-밝음-어두움 명도 샌드위치');
   assert.ok(['S', 'S+'].includes(r.grade), `${r.total} ${r.grade}`);
 });
 
@@ -148,7 +160,7 @@ test('벤치마크 ⑤ 블랙 × 다크 브라운: 블랙도 2026 키 컬러로 
   assert.equal(r.colorTrack, 'B');
   assert.match(r.structureLesson, /블랙 × 딥 초콜릿 브라운/);
   assert.ok(has(r, 'palette', /밝은 신발 브레이크/), '전신 다크를 화이트 신발이 끊음');
-  assert.ok(r.total >= 93);
+  assert.ok(r.total >= 85, `${r.total}`);
 });
 
 test('벤치마크 ⑥ 틸 × 데님(같은 밝기에서 색상만 어긋난 유사색)은 감점', () => {
@@ -159,24 +171,27 @@ test('벤치마크 ⑥ 틸 × 데님(같은 밝기에서 색상만 어긋난 유
 });
 
 test('벤치마크 ⑦ 밝은 뉴트럴 언더톤 충돌: 규칙(쿨 b*≤2 × 웜 b*≥10, ΔE00 6~15)대로만 감점', () => {
-  // 기본 옷장의 크림 베이지 스웨트 × 그레이 스트라이프는 ΔE00 16.0이라 의도된 배색(감점 없음)
-  const ok = ev(['outer_none', 'sweat_31', 'shirt_07', 'bottom_38', 'shoes_darkbrown']);
+  // 그레이 스트라이프를 실물 무채색(b* -1.2)으로 교정하자 크림 베이지 스웨트(b* 11.1)와 ΔE00 10.7 — 칼라에서 언더톤이 엇갈림(작은 면 -2)
+  const stripe = ev(['outer_none', 'sweat_31', 'shirt_07', 'bottom_38', 'shoes_darkbrown']);
+  assert.equal(has(stripe, 'palette', /언더톤/).n, -2);
+  // 오프 화이트(b* 3.1)는 노란 기의 크림(b* 10 이상)이 아니라 라이트 그레이 스웨트와 언더톤이 엇갈리지 않는다
+  const ok = ev(['outer_none', 'sweat_03', 'shirt_01', 'bottom_38', 'shoes_darkbrown']);
   assert.ok(!has(ok, 'palette', /언더톤/));
   // 같은 흰색 계열을 맞추다 어긋난 크림 셔츠(b* 12.3, ΔE00 13.8) × 라이트 그레이 스웨트
   const list = custom([{ id: 'shirt_cream', category: 'shirt', code: '30 CREAM', name: '크림', hex: '#ece3cc' }]);
   const r = ev(['outer_none', 'sweat_03', 'shirt_cream', 'bottom_38', 'shoes_darkbrown'], list);
-  assert.equal(has(r, 'palette', /언더톤/).n, -1, '칼라 같은 작은 면은 -1');
+  assert.equal(has(r, 'palette', /언더톤/).n, -2, '칼라 같은 작은 면은 -2 (큰 면은 -4)');
   const collar = r.edges.find(e => e.type === 'collar');
   assert.equal(collar.q, 0, '② 칼라 경계는 가점 없이(감점은 ③ 한 번만)');
   assert.equal(collar.pen, 0);
 });
 
-test('벤치마크 ⑧ 3색 법칙: 유채색 3계열 -2, 4계열 -4', () => {
+test('벤치마크 ⑧ 3색 법칙: 유채색 3계열 -4, 4계열 -8', () => {
   const r3 = ev(['outer_none', 'sweat_66', 'shirt_50', 'bottom_38', 'shoes_white']);
-  assert.equal(has(r3, 'palette', /유채색 3계열/).n, -2);
+  assert.equal(has(r3, 'palette', /유채색 3계열/).n, -4);
   const list = custom([{ id: 'shoes_wine', category: 'shoes', code: 'WINE', name: '와인 로퍼', hex: '#5a1f2a' }]);
   const r4 = ev(['outer_none', 'sweat_66', 'shirt_50', 'bottom_38', 'shoes_wine'], list);
-  assert.equal(has(r4, 'palette', /유채색 4계열/).n, -4);
+  assert.equal(has(r4, 'palette', /유채색 4계열/).n, -8);
   assert.ok(!has(r4, 'palette', /포인트 컬러 과다/), '버건디는 쨍한 포인트 컬러로 세지 않음');
 });
 
@@ -185,7 +200,7 @@ test('같은 계열 ΔE00 6~8 근접색("맞추다 만 색")은 경계 감점', 
   const r = ev(['outer_none', 'sweat_08', 'shirt_none', 'bottom_near', 'shoes_white'], list);
   const e = r.edges.find(x => x.type === 'big');
   assert.ok(e.d >= 6 && e.d < 8);
-  assert.equal(e.pen, -4);
+  assert.equal(e.pen, -8);
 });
 
 test('칼라: 어두운 칼라가 묻히면 감점, 어울리지 않는 유채색은 색차가 커도 가점 없음', () => {
@@ -214,4 +229,74 @@ test('태그는 판정된 트랙의 것만 남는다', () => {
     if (r.colorTrack === 'B') assert.ok(!r.tags.some(t => ['#고명도대비', '#약한대비', '#전신다크', '#명도3단리듬'].includes(t)), r.tags.join());
     else assert.ok(!r.tags.some(t => ['#2026딥톤', '#2026키컬러', '#윈터화이트'].includes(t)), r.tags.join());
   }
+});
+
+// ---------- 2026-12 리뷰 반영: V존 프레임 · 네이비 × 그레이 · 톤 트랙 형평성 · 실물 hex ----------
+
+test('V존 프레임: 어두운 아우터 + 밝은 이너 + 어두운 하의는 걸작 배색으로 평가한다', () => {
+  // 네이비 블레이저 + 오프 화이트 셔츠 + 다크 그레이 치노 + 블랙 (예전 85점 C)
+  const r = ev(['outer_69', 'sweat_none', 'shirt_01', 'bottom_08', 'shoes_black']);
+  assert.equal(r.colorTrack, 'A');
+  assert.equal(has(r, 'structure', /V존 프레임 대비/).n, 20, 'V존 대비는 이너 ↔ 하의 하나로 만점');
+  assert.ok(has(r, 'structure', /네이비 × 그레이/), '네이비 × 그레이 사르토리얼 궁합');
+  assert.equal(has(r, 'palette', /프레임 배색/).n, 6);
+  assert.ok(['S', 'S+'].includes(r.grade), `${r.total} ${r.grade}`);
+  // 블랙 블루종 + 오프 화이트 셔츠 + 다크 그레이 치노 + 블랙 (예전 85점 C) — 네이비 × 그레이 궁합은 없지만 같은 V존 구도
+  const b = ev(['outer_blouson09', 'sweat_none', 'shirt_01', 'bottom_08', 'shoes_black']);
+  assert.ok(has(b, 'structure', /V존 프레임 대비/));
+  assert.ok(b.total >= 85, `${b.total}`);
+});
+
+test('프레임 배색과 컬러 컬럼은 대칭: 같은 크기의 가점을 받는다', () => {
+  const column = ev(['outer_31', 'sweat_39', 'shirt_none', 'bottom_38', 'shoes_darkbrown']);   // 밝은 아우터 + 어두운 이너 = 하의
+  const frame = ev(['outer_69', 'sweat_none', 'shirt_01', 'bottom_08', 'shoes_black']);         // 어두운 아우터 ≈ 하의 + 밝은 이너
+  assert.equal(has(column, 'palette', /컬러 컬럼/).n, has(frame, 'palette', /프레임 배색/).n);
+  assert.equal(has(column, 'structure', /명도 대비/).n, has(frame, 'structure', /V존 프레임 대비/).n, '둘 다 한 쌍의 대비를 100%로 본다');
+});
+
+test('V존 프레임은 어두운 아우터·하의가 이너와 명도 40 이상 갈릴 때만 적용된다', () => {
+  // 이너가 어두우면(차콜 스웨트) 프레임이 아니다
+  const r = ev(['outer_69', 'sweat_08', 'shirt_none', 'bottom_08', 'shoes_black']);
+  assert.ok(!has(r, 'structure', /V존/));
+  assert.ok(!has(r, 'palette', /프레임 배색/));
+  // 하의가 밝으면(카키) 프레임이 아니라 기존 면적 합산(아우터 70% + 이너 30%)
+  const k = ev(['outer_69', 'sweat_none', 'shirt_01', 'bottom_34', 'shoes_darkbrown']);
+  assert.ok(has(k, 'structure', /상체\(아우터·이너\) ↔ 하의 대비/));
+});
+
+test('네이비 × 그레이: 블레이저 × 차콜·그레이 하의에 클래식 궁합 가점', () => {
+  const list = custom([{ id: 'bottom_gray', category: 'bottom', code: '05 GRAY', name: '그레이 플란넬', hex: '#8e8f91' }]);
+  const r = ev(['outer_69', 'sweat_none', 'shirt_01', 'bottom_gray', 'shoes_black'], list);
+  assert.match(r.structureLesson, /네이비 × 미디엄·라이트 그레이/);
+  // 블랙(명도 20 미만)은 그레이가 아니다 — 네이비 × 블랙은 톤 트랙의 딥 톤 짝
+  const black = ev(['outer_blouson09', 'sweat_none', 'shirt_01', 'bottom_08', 'shoes_black']);
+  assert.doesNotMatch(black.structureLesson, /네이비 × 그레이/);
+});
+
+test('톤 트랙: 네이비는 블랙 없이도 딥 톤 키 컬러(다크 브라운·차콜·올리브와 짝)', () => {
+  const brown = ev(['outer_69', 'sweat_39', 'shirt_none', 'bottom_38', 'shoes_darkbrown']);
+  assert.equal(brown.colorTrack, 'B');
+  assert.equal(has(brown, 'structure', /2026 키 컬러 팔레트/).n, 10);
+  assert.match(brown.structureLesson, /네이비/);
+  const charcoal = ev(['outer_69', 'sweat_08', 'shirt_none', 'bottom_08', 'shoes_black']);
+  assert.equal(has(charcoal, 'structure', /2026 키 컬러 팔레트/).n, 10);
+});
+
+test('톤 트랙: 크림·오트밀·카멜 라이트 톤온톤도 딥 톤과 같은 시그니처 가점(+10)', () => {
+  const r = ev(['outer_31', 'sweat_31', 'shirt_none', 'bottom_34', 'shoes_white']);
+  assert.equal(r.colorTrack, 'B');
+  assert.equal(has(r, 'structure', /라이트 톤온톤 팔레트/).n, 10);
+  assert.ok(r.tags.includes('#콰이어트럭셔리'));
+  assert.ok(r.structureScore >= 45, `${r.structureScore}`);
+  // 푸른 기의 쿨 그레이가 섞이면 웜 뉴트럴 팔레트가 아니다
+  const gray = ev(['outer_31', 'sweat_03', 'shirt_none', 'bottom_34', 'shoes_white']);
+  assert.ok(!has(gray, 'structure', /라이트 톤온톤/));
+});
+
+test('실물 hex: Tailwind 화면용 색이 기본 옷장에 남아 있지 않고, 그레이는 청색 기운 없는 무채색', () => {
+  const tailwind = ['#93c5fd', '#d1d5db', '#9ca3af', '#cbd5e1', '#111827', '#374151'];
+  for (const it of items.filter(i => !i.none)) assert.ok(!tailwind.includes(it.hex), `${it.id} ${it.hex}`);
+  for (const id of ['sweat_03', 'shirt_06', 'shirt_07', 'shoes_gray']) assert.ok(Math.abs(get(id).lab.b) <= 2, `${id} b* ${get(id).lab.b}`);
+  const sax = get('shirt_64');
+  assert.ok(sax.chroma >= 14 && sax.chroma <= 22, `삭스 블루 채도 ${sax.chroma}는 파스텔(18~22 안팎)`);
 });
