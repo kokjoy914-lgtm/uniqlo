@@ -1141,6 +1141,9 @@
     const DEFAULT_BADGE = '클래식 공식 + 2026 F/W 트렌드 룰 엔진';
 
     const CODE_ONLY_IDS = ['outer_blouson08'];   // 시트에 행을 추가하기 전에도 쓸 수 있게 코드에서 보충하는 옷
+    // 색(hex)만은 시트보다 코드가 우선하는 옷: 시트에 남아 있는 화면용 팔레트 값(푸른 기운이 섞인 #111827·#374151) 대신
+    // DEFAULT_ITEMS의 실물 원단 색(블랙 #1f2022, 차콜 #3f4245)을 쓴다. 이 옷들의 색을 바꾸려면 DEFAULT_ITEMS의 hex를 고친다
+    const CODE_HEX_IDS = ['outer_blouson09', 'sweat_09', 'outer_blouson08', 'sweat_08', 'bottom_08'];
     let wardrobe = buildWardrobe(DEFAULT_ITEMS);
     let items = wardrobe.items;
     let state = {
@@ -1717,7 +1720,9 @@
         // 시트에 아직 없는 '코드 전용' 옷(시트에 같은 id가 생기면 시트 값이 우선)
         const have = new Set(filledRaw.raw.map(r => r.id));
         const extras = DEFAULT_ITEMS.filter(d => CODE_ONLY_IDS.includes(d.id) && !have.has(d.id));
-        const w = buildWardrobe(filledRaw.raw.concat(extras));
+        const codeHex = id => (CODE_HEX_IDS.includes(id) && DEFAULT_ITEMS.find(d => d.id === id)) ? DEFAULT_ITEMS.find(d => d.id === id).hex : null;
+        const rows = filledRaw.raw.map(r => codeHex(r.id) ? { ...r, hex: codeHex(r.id) } : r);
+        const w = buildWardrobe(rows.concat(extras));
         if (extras.length) w.warnings.push(`ℹ️ 시트에 없는 ${extras.length}벌(${extras.map(e => e.name).join(', ')})을 코드에서 보충했습니다.`);
         if (filledRaw.filled) w.warnings.push(`ℹ️ 시트에 length/chest 값이 없는 ${filledRaw.filled}벌은 코드의 기본 실측값을 사용합니다. 시트에 값을 적으면 시트가 우선합니다.`);
         const ok = CATEGORIES.every(c => w.items.some(i => i.category === c && !i.none));
