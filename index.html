@@ -437,7 +437,8 @@
     // 채점 기준표 (클래식 공식 + 2026 F/W 런웨이 트렌드)
     // 기준: 무난한 조합 = 70점대 / 검증된 공식을 지킨 조합 = 82+(A) / 공식 + 2026 트렌드가 함께 맞는 조합 = 90+(S) / 상위 2% = 92+(S+)
     // 색 판정은 명도만이 아니라 색상(보색)·색차(ΔE)까지 보고, 아우터를 입으면 상체의 주된 색을 아우터로 본다.
-    // 남성복의 뉴트럴(네이비·그레이·화이트·크림·베이지·카키·올리브·브라운·데님)은 '유채색 과다'로 세지 않는다.
+    // 남성복의 뉴트럴(네이비·그레이·화이트·크림·베이지·카키·올리브·브라운·데님)은 '포인트 컬러 과다'로 세지 않는다.
+    // 다만 3색 법칙(유채색 계열 수)에서는 무채색만 빼고 모든 색을 계열로 묶어 센다(3계열 -2, 4계열 이상 -4, 포인트 컬러 과다와 큰 쪽 하나만).
     // 트렌드 근거: 2026 F/W 남성복 — 블랙·차콜·딥초콜릿 지배, 슬림·구조적 테일러링 복귀,
     //             1960s 초반 프레피 무드, 니트/스웨트 레이어링, 셔츠 칼라 디테일 강조
     // 모든 규칙은 옷의 번호가 아니라 속성(명도·톤·색상각·패턴·아우터 style)으로 판정합니다.
@@ -731,6 +732,15 @@
         lessonA += pairText(pair, useOuter ? oN : tN, useOuter ? outer : mainTop);
         if (useOuter) lessonA += ` 아우터를 입으면 상체의 주된 색은 아우터라서 ${oN} 기준으로 판정했습니다(${tN} 기준이면 +${innerPair.pts}점).`;
       }
+      // 정면 배색 보정: 아우터는 앞을 열어 입으므로 정면에서는 이너와 하의가 넓게 맞닿는다.
+      // 아우터↔하의 점수를 채택했더라도 이너↔하의가 대비 없이 흐리거나(flat) 어정쩡한 근접색(ΔE00 6~8)이면 그 몫을 덜어 낸다.
+      // 이너 = 하의(clash)는 의도된 원톤·컬러 컬럼 판정에서 다루므로 여기서는 제외한다
+      const innerBottomDE = deltaE(mainTop, bottom);
+      const innerNear = innerBottomDE >= 6 && innerBottomDE < 8;
+      if (useOuter && innerPair.kind !== 'clash' && (innerPair.kind === 'flat' || innerNear)) {
+        tags.push('#정면배색주의');
+        lessonA += `<br><br>⚠️ <b>정면 배색 보정 (${pt('color', -2, '정면 이너 ↔ 하의 배색', 'A')}):</b> 아우터는 앞을 열어 입어서 정면에서는 ${J.wa(tN)} ${J.ga(bN)} 넓게 맞닿습니다. ${oN} 덕분에 바깥 윤곽은 분리되지만, 가운데 ${innerNear ? `두 옷의 색차가 ${innerBottomDE}로 같은 색(6 미만)도 확실히 다른 색(8 이상)도 아닌 어정쩡한 거리라 맞추다 만 것처럼 보입니다` : `두 옷은 계열이 다른데 밝기 차이가 ${innerPair.d}포인트뿐이라 경계가 흐립니다`}. 아우터 점수가 이 부분까지 가려 주지는 못합니다.`;
+      }
       const tailored = ['blazer', 'coat', 'jacket'].includes(outer.style || 'jacket');
       if (outerPair && outerPair.kind === 'clash' && tailored) {
         tags.push('#셋업착시');
@@ -745,15 +755,23 @@
 
       // ---- 대비 트랙(A): 명도 차이로 상·하의를 나누는 클래식·프레피 공식 ----
       // 명도 3단 구성: 서로 18포인트 이상 떨어진 세 단계(어두움·중간·밝음)가 모두 있으면 입체감이 생긴다
+      // 면적을 반영한다: 큰 면적(아우터·겉 상의·하의)만으로 세 단계가 서면 +3,
+      // 스웨트 안 셔츠(목선 1.5cm 칼라·밑단)를 넣어야만 세 단계가 되면 작은 면적이라 +1
       const STEP = 18;
-      const Ls = [...new Set(visible.map(i => i.lightness))].sort((a, b) => a - b);
-      let steps = null;
-      for (let i = 0; i < Ls.length && !steps; i++) for (let j = i + 1; j < Ls.length && !steps; j++) for (let k = j + 1; k < Ls.length && !steps; k++) {
-        if (Ls[j] - Ls[i] >= STEP && Ls[k] - Ls[j] >= STEP) steps = [Ls[i], Ls[j], Ls[k]];
-      }
+      const findSteps = list => {
+        const Ls = [...new Set(list.map(i => i.lightness))].sort((a, b) => a - b);
+        for (let i = 0; i < Ls.length; i++) for (let j = i + 1; j < Ls.length; j++) for (let k = j + 1; k < Ls.length; k++) {
+          if (Ls[j] - Ls[i] >= STEP && Ls[k] - Ls[j] >= STEP) return [Ls[i], Ls[j], Ls[k]];
+        }
+        return null;
+      };
+      const majorSteps = major.length >= 3 ? findSteps(major) : null;
+      const steps = majorSteps || findSteps(visible);
       if (steps) {
         tags.push('#명도3단구성');
-        lessonA += `<br><br>🎚️ <b>명도 3단 구성 (${pt('color', 3, '명도 3단 구성', 'A')}):</b> 어두움(${steps[0]})·중간(${steps[1]})·밝음(${steps[2]})이 서로 ${STEP}포인트 이상 떨어져 세 단계로 읽힙니다. 두 가지 밝기만 있는 룩보다 평면적이지 않고 입체감이 생깁니다.`;
+        lessonA += majorSteps
+          ? `<br><br>🎚️ <b>명도 3단 구성 (${pt('color', 3, '명도 3단 구성', 'A')}):</b> 큰 면적의 옷만으로 어두움(${steps[0]})·중간(${steps[1]})·밝음(${steps[2]})이 서로 ${STEP}포인트 이상 떨어져 세 단계로 읽힙니다. 두 가지 밝기만 있는 룩보다 평면적이지 않고 입체감이 생깁니다.`
+          : `<br><br>🎚️ <b>칼라가 만드는 명도 3단 (${pt('color', 1, '명도 3단 (셔츠 칼라·밑단 포함)', 'A')}):</b> 어두움(${steps[0]})·중간(${steps[1]})·밝음(${steps[2]})의 세 단계가 있지만, 그중 한 단계는 ${hN}의 칼라와 밑단이 만듭니다. 목선 1.5cm·밑단 몇 cm의 작은 면적이라 큰 옷만으로 세 단계를 세운 룩(+3)보다 입체감이 약해 +1로 봅니다.`;
       }
       // 전신 다크: 대비 트랙에서는 밝은 면이 없으면 윤곽이 묻힌다고 본다 (톤 트랙에서는 톤 단계로 따로 평가)
       const allDark = visible.length >= 3 && visible.every(i => i.lightness < 32);
@@ -762,12 +780,18 @@
         lessonA += `<br><br>⚠️ <b>밝은 포인트 없는 전신 다크 (${pt('color', -3, '전신 다크', 'A')}):</b> 명도 대비로 보면 밝은 면이 없어 윤곽이 묻힙니다. 셔츠 깃·밑단으로 밝은 면을 하나 두면 대비 트랙 점수가 오릅니다.`;
       }
       // 블루·네이비 상의 × 카키·카멜 하의: 아이비부터 네오프레피까지 이어지는 남성복의 기본 공식
+      // 이중 가점 방지: 상·하의 대비 판정이 이미 '블루↔어스 보색'으로 이 배색을 인정했으면 다시 더하지 않는다(±0).
+      // 명도 대비 만점(strong)을 받은 쌍은 분리는 이미 반영됐고 색온도 대비만 덤이라 +1, 그 밖에는 +2
       const khaki = bottom.tone === 'earth' && bottom.lightness >= 60;
       const coolOuter = !outer.none && isCool(outer);
       if (khaki && (isCool(mainTop) || coolOuter) && !outerBlendsWithBottom) {
         tags.push('#블루카키클래식');
         const who = coolOuter ? oN : tN;
-        lessonA += `<br><br>🇺🇸 <b>블루 × 카키 아메리칸 클래식 (${pt('color', 4, '블루 × 카키 클래식', 'A')}):</b> ${J.wa(who)} ${J.eun(bN)} '블루에 카키'라는 남성복의 기본 공식입니다. 네이비 블레이저에 카키 치노, 블루 옥스포드에 카키 치노가 대표적이고, 아이비 스타일부터 2026 네오프레피까지 디자이너들이 가장 오래 써 온 배색입니다.`;
+        const bk = pair.kind === 'complement' ? 0 : pair.kind === 'strong' ? 1 : 2;
+        lessonA += `<br><br>🇺🇸 <b>블루 × 카키 아메리칸 클래식 (${pt('color', bk, '블루 × 카키 클래식', 'A')}):</b> ${J.wa(who)} ${J.eun(bN)} '블루에 카키'라는 남성복의 기본 공식입니다. 네이비 블레이저에 카키 치노, 블루 옥스포드에 카키 치노가 대표적이고, 아이비 스타일부터 2026 네오프레피까지 디자이너들이 가장 오래 써 온 배색입니다. `
+          + (bk === 0 ? `같은 배색을 위의 '블루↔어스 보색'에서 이미 점수로 인정했으므로 중복 가점은 없습니다.`
+            : bk === 1 ? `상·하의 분리는 위의 명도 대비 만점에 이미 반영됐고, 차가운 색 × 따뜻한 색의 온도 대비만 덤으로 더합니다.`
+            : `명도 대비 점수와 별개로 차가운 색 × 따뜻한 색의 온도 대비를 조금 더합니다.`);
       }
       if (isOlive(bottom) && (['mono', 'navy'].includes(mainTop.tone) || mainTop.lightness >= 70)) {
         lessonA += `<br><br>💡 <b>올리브 하의의 중화 작용 (${pt('color', 2, '올리브 하의', 'A')}):</b> 채도가 빠진 올리브는 무채색·네이비·베이지 어디에나 어울려 '제2의 데님'으로 불립니다.`;
@@ -792,7 +816,11 @@
       const maxHueGap = chromatic.length >= 2 ? Math.max(...chromatic.flatMap(x => chromatic.map(y => hueGap(x, y)))) : 0;
       const temps = new Set(chromatic.map(i => i.temp).filter(t => t !== 'neutral'));
       const allDeep = major.every(i => i.lightness <= 46);   // 반올림 명도 45~46(회색빛 카키 등)이 경계에서 떨어지지 않게
-      const toneTrackOn = spread <= 40;   // 큰 면적끼리 명도 차이가 40을 넘으면 이미 대비로 읽히는 룩이라 톤 트랙 대상이 아니다
+      // 큰 면적끼리 명도 차이가 크면 이미 대비로 읽히는 룩이라 톤 트랙 대상이 아니다.
+      // 경계 절벽 완화: 35까지는 그대로, 36~45는 톤 트랙 가점이 선형으로 줄고, 46부터 해당 없음 (예전 40/41 한 끗 차이의 계단을 없앤다)
+      const TONE_FULL = 35, TONE_OFF = 46;
+      const toneTrackOn = spread < TONE_OFF;
+      const toneFade = spread <= TONE_FULL ? 1 : (TONE_OFF - spread) / (TONE_OFF - TONE_FULL);
       if (toneTrackOn) {
         const parts = [];
         // ① 탁도(채도의 결) 통일: 모두 채도 22 이하의 뮤트 톤이면 고급스럽게 가라앉는다
@@ -807,7 +835,16 @@
         if (chromatic.length === 1 && !hasNeutralBase) parts.push(`<b>한 색의 원톤 (±0점)</b> 큰 면적이 모두 같은 색이라 색의 조화는 원톤 판정에서 다룹니다.`);
         else if (chromatic.length === 1 && mutedOK(chromatic[0]) && ['earth', 'navy', 'green', 'blue', 'mauve'].includes(chromatic[0].tone) && (hueHarmony = true)) parts.push(`<b>무채색 + 뮤트 한 색 (${pt('color', 4, '무채색 + 뮤트 한 색', 'B')})</b> 그레이·블랙 바탕에 ${chromatic[0].short || chromatic[0].name}의 가라앉은 색 하나를 얹었습니다. 그레이 × 브라운, 차콜 × 더스티 블루처럼 무채색이 뮤트 컬러 하나를 조용히 받치는 조합입니다.`);
         else if (chromatic.length <= 1) parts.push(`<b>무채색 바탕 (${pt('color', 1, '무채색 바탕', 'B')})</b> 색이 있는 옷이 ${chromatic.length ? '한 가지뿐이라' : '없어'} 무채색이 나머지를 조용히 받쳐 줍니다.`);
-        else if (maxHueGap <= 60) { hueHarmony = true; parts.push(`<b>유사색 조화 (${pt('color', 4, '유사색 조화', 'B')})</b> 색이 있는 옷들의 색상 차이가 ${maxHueGap}° 이내라 같은 계열로 이어집니다.`); }
+        // 유사색이라도 밝기가 거의 같은데(명도 차 5 이하) 색상이 15° 이상 어긋나면(틸 스웨트 ↔ 중청 데님) 같은 색을 맞추다 만 것처럼 보인다.
+        // 이때는 유사색 가점을 줄이고(+2) '조화'로 인정하지 않아, 딥 톤·키 컬러 가점이 연쇄로 붙지 않게 한다
+        else if (maxHueGap <= 60) {
+          const offHue = chromatic.flatMap((x, k) => chromatic.slice(k + 1).map(y => [x, y]))
+            .find(([x, y]) => Math.abs(x.lightness - y.lightness) <= 5 && hueGap(x, y) >= 15);
+          if (offHue) {
+            const [x, y] = offHue;
+            parts.push(`<b>같은 밝기의 어긋난 유사색 (${pt('color', 2, '유사색 (같은 밝기·색상 어긋남)', 'B')})</b> ${x.short || x.name}(명도 ${x.lightness})${P.wa(x.short || x.name)} ${y.short || y.name}(명도 ${y.lightness})${P.eun(y.short || y.name)} 같은 계열이지만 밝기가 거의 같은 채 색상만 ${hueGap(x, y)}° 어긋나, 톤 단계도 정확한 같은 색도 아닌 '맞추다 만 색'으로 읽힙니다. 유사색 가점은 절반만 주고, 깊이·트렌드 가점으로 이어지는 '조화'로는 보지 않습니다. 둘 중 하나를 한 단계(명도 10 이상) 밝게·어둡게 가르면 제대로 살아납니다.`);
+          } else { hueHarmony = true; parts.push(`<b>유사색 조화 (${pt('color', 4, '유사색 조화', 'B')})</b> 색이 있는 옷들의 색상 차이가 ${maxHueGap}° 이내라 같은 계열로 이어집니다.`); }
+        }
         else if (temps.size <= 1) { hueHarmony = true; parts.push(`<b>색온도 통일 (${pt('color', 4, '색온도 통일', 'B')})</b> 색상은 다르지만 모두 ${[...temps][0] === 'warm' ? '따뜻한' : '차가운'} 쪽이라 온도가 맞습니다.`); }
         // 한난(차가운 색 × 따뜻한 색) 조화는 '채도의 결'이 같을 때 성립한다. 깊이에 따라 두 가지로 나눈다
         //  - 딥(색이 있는 옷이 모두 명도 46 이하·뮤트): 저대비 보색. 깊이를 같이 맞춘 배색이라 가장 높게(+5)
@@ -847,6 +884,12 @@
         const keys = [...new Set(major.map(keyFamily).filter(Boolean))];
         if (keys.length >= 2 && !near.length && hueHarmony) { tags.push('#2026키컬러'); parts.push(`<b>2026 F/W 키 컬러 조합 (${pt('color', 3, '2026 키 컬러 조합', 'B')})</b> ${keys.join(' × ')}. 이번 시즌 런웨이가 블랙 대신 내세운 깊은 색들을 서로 겹쳐, 트렌드의 핵심을 정확히 짚었습니다.`); }
         // 깊은 톤 위의 밝은 칼라는 '상의 구성' 영역의 브릿지 점수로 평가하므로 여기서 다시 더하지 않는다
+        // ⑥ 경계 감쇠: 큰 옷끼리 명도 폭이 36~45이면 톤 트랙 가점(+)만 비율대로 줄인다. 감점은 그대로 둔다
+        const gainB = led.color.filter(i => i.track === 'B' && i.n > 0).reduce((s, i) => s + i.n, 0);
+        const cut = Math.round(gainB * (1 - toneFade));
+        if (cut > 0) {
+          parts.push(`<b>톤 트랙 경계 감쇠 (${pt('color', -cut, '톤 트랙 경계 감쇠', 'B')})</b> 큰 옷끼리 명도 폭이 ${spread}로, 저대비 룩(${TONE_FULL} 이하)과 대비 룩(${TONE_OFF} 이상)의 경계에 있습니다. 톤 트랙 가점 ${gainB}점 중 ${Math.round(toneFade * 100)}%만 인정해, 명도 폭 1포인트 차이로 점수가 계단처럼 뚝 떨어지지 않게 합니다.`);
+        }
         lessonB = parts.join('<br>');
       }
 
@@ -862,9 +905,64 @@
       const isAccentColor = i => i.tone === 'accent' || (i.chroma >= 28 && i.lightness < 70 && !isDenim(i));
       const accents = visible.filter(isAccentColor);
       const hueSpread = accents.length >= 2 ? Math.max(...accents.map(x => Math.min(...accents.map(y => { const d = Math.abs(x.hue - y.hue); return x === y ? 999 : Math.min(d, 360 - d); })))) : 0;
-      if (accents.length >= 2 && hueSpread > 60) {
+      const accentPen = accents.length >= 2 && hueSpread > 60 ? -4 : 0;
+      // ---- 공통: 유채색 계열 수 (3색 법칙) ----
+      // 채도와 무관하게, 무채색(mono)을 뺀 보이는 옷의 색을 계열로 묶어 센다. 셔츠 칼라도 눈에 보이는 색이라 포함한다.
+      // 같은 계열(tone)이거나 색상각 차이 20° 이내의 유사색(네이비 ↔ 중청 데님, 라이트 그린 ↔ 올리브)은 한 계열로 묶는다
+      const FAMILY_HUE = 20;
+      const colored = visible.filter(i => i.tone !== 'mono' && i.chroma >= 6);
+      const families = [];
+      colored.forEach(i => {
+        const hit = families.filter(f => f.some(y => y.tone === i.tone || hueGap(i, y) <= FAMILY_HUE));
+        const merged = [i].concat(...hit);
+        hit.forEach(f => families.splice(families.indexOf(f), 1));
+        families.push(merged);
+      });
+      const familyPen = families.length >= 4 ? -4 : families.length === 3 ? -2 : 0;
+      // 포인트 컬러 과다와 같은 '색이 많다'는 사실이라 이중으로 빼지 않는다: 둘 중 큰 감점 하나만 적용한다
+      if (accentPen || familyPen) {
         tags.push('#색수과다');
-        lessonG += `<br><br>⚠️ <b>포인트 컬러 과다 (${pt('color', -4, '포인트 컬러 과다')}):</b> 채도가 높은 색(${accents.map(i => i.short || i.name).join(', ')})이 서로 다른 계열로 섞여 시선이 흩어집니다. 포인트 컬러는 한 가지로 줄이고 나머지는 뉴트럴로 받치세요.`;
+        const famText = families.map(f => f.map(i => i.short || i.name).join('·')).join(' / ');
+        if (accentPen <= familyPen) {
+          lessonG += `<br><br>⚠️ <b>포인트 컬러 과다 (${pt('color', accentPen, '포인트 컬러 과다')}):</b> 채도가 높은 색(${accents.map(i => i.short || i.name).join(', ')})이 서로 다른 계열로 섞여 시선이 흩어집니다. 포인트 컬러는 한 가지로 줄이고 나머지는 뉴트럴로 받치세요.`
+            + (familyPen ? ` 유채색 계열도 ${families.length}개(${famText})라 같은 이유이므로, 감점은 한 번만 적용합니다.` : '');
+        } else {
+          lessonG += `<br><br>⚠️ <b>유채색 계열 과다 (${pt('color', familyPen, `유채색 ${families.length}계열`)}):</b> 무채색을 뺀 색이 ${families.length}개 계열(${famText})로 나뉩니다. 하나하나는 채도가 낮거나 밝아 튀지 않아도, 서로 다른 색이 ${families.length}가지 섞이면 시선이 머물 곳이 없어집니다. 무채색을 뺀 색은 두 계열 이내(3색 법칙: 바탕 뉴트럴 + 주색 + 포인트)로 줄이면 정돈됩니다.`
+            + (accentPen ? ` 채도가 높은 포인트 컬러가 겹치는 문제도 같은 이유라 감점은 한 번만 적용합니다.` : '');
+        }
+      }
+
+      // ---- 공통: 레이어드 셔츠 밑단 ↔ 하의 ----
+      // 셔츠 밑단이 스웨트 아래로 나와(넣어 입을 만큼 길지는 않게) 바지와 바로 맞닿으면, 둘 사이의 어정쩡한 근접색(ΔE00 6~8)이 눈에 띈다
+      if (mode === 'layered' && hem.shirtBelowSweat !== null && hem.shirtBelowSweat > 0 && hem.shirtBelowSweat <= SHIRT_PEEK_MAX) {
+        const dSB = deltaE(shirt, bottom);
+        if (dSB >= 6 && dSB < 8) {
+          tags.push('#밑단근접색');
+          lessonG += `<br><br>⚠️ <b>셔츠 밑단 ↔ 하의 근접색 (${pt('color', -2, '셔츠 밑단 ≈ 하의 색')}):</b> 스웨트 아래로 약 ${cm(hem.shirtBelowSweat)} 나온 ${hN} 밑단이 ${J.wa(bN)} 바로 맞닿는데, 두 색의 차이가 ${dSB}로 같은 색(6 미만)도 확실히 다른 색(8 이상)도 아닙니다. 맞추다 만 것처럼 보이니, 밑단을 스웨트 안으로 정리하거나 하의와 확실히 다른 셔츠를 받치세요.`;
+        }
+      }
+
+      // ---- 공통: 밝은 뉴트럴끼리의 언더톤 충돌 ----
+      // 둘 다 밝은 뉴트럴(명도 75 이상)인데 한쪽은 푸른 기의 쿨(b* 2 이하), 한쪽은 노란 기의 웜·크림(b* 10 이상)이고,
+      // 색차가 '확실히 다른 색'(15 이상)에 못 미치면 같은 흰색 계열을 맞추다 어긋난 것처럼 보인다.
+      // 색차 15 이상(그레이 스웨트 × 카키 치노 18.6처럼)은 의도된 배색으로 읽혀 해당하지 않는다. 큰 면적끼리면 -2, 칼라·밑단이 끼면 -1
+      const paleNeutral = i => !i.none && i.lightness >= 75 && ['mono', 'earth'].includes(i.tone) && i.chroma < 25;
+      const touch = [];
+      if (!outer.none) touch.push([outer, mainTop, true]);
+      touch.push([mainTop, bottom, true]);
+      if (mode === 'layered') {
+        touch.push([sweat, shirt, false]);
+        if (!outer.none) touch.push([outer, shirt, false]);
+        if (hem.shirtBelowSweat !== null && hem.shirtBelowSweat > 0 && hem.shirtBelowSweat <= SHIRT_PEEK_MAX) touch.push([shirt, bottom, false]);
+      }
+      const underClash = touch.map(([x, y, big]) => ({ x, y, big, d: deltaE(x, y) })).filter(({ x, y, d }) => paleNeutral(x) && paleNeutral(y)
+        && ((labOf(x).b <= 2 && labOf(y).b >= 10) || (labOf(y).b <= 2 && labOf(x).b >= 10)) && d >= 6 && d < 15);
+      if (underClash.length) {
+        const big = underClash.some(r => r.big);
+        const cl = underClash.find(r => r.big) || underClash[0];
+        const [cool, warm] = labOf(cl.x).b <= 2 ? [cl.x, cl.y] : [cl.y, cl.x];
+        tags.push('#언더톤주의');
+        lessonG += `<br><br>⚠️ <b>밝은 뉴트럴의 언더톤 충돌 (${pt('color', big ? -2 : -1, '밝은 뉴트럴 언더톤 충돌')}):</b> ${cool.short || cool.name}${P.eun(cool.short || cool.name)} 푸른 기가 도는 쿨 뉴트럴, ${warm.short || warm.name}${P.eun(warm.short || warm.name)} 노란 기가 도는 웜·크림 뉴트럴인데, 색차가 ${cl.d}로 확실히 다른 색(15 이상)으로 읽힐 만큼 떨어져 있지 않아 같은 흰색 계열을 맞추다 어긋난 것처럼 보입니다. ${big ? '큰 면적끼리 맞닿아 있어' : '칼라·밑단 같은 작은 면적이라 영향은 작지만'} 한쪽이 칙칙하거나 누렇게 보일 수 있습니다. 언더톤을 한쪽(모두 크림 또는 모두 쿨 그레이)으로 맞추면 깔끔합니다.`;
       }
       const lightNeutral = i => i.lightness >= 70 && ['mono', 'earth'].includes(i.tone) && i.chroma < 25;
 
