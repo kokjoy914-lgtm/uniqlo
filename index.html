@@ -35,7 +35,7 @@
     <div class="flex items-center justify-between gap-2 mb-2">
       <div class="min-w-0">
         <h1 class="text-base font-black tracking-tight text-slate-900 truncate">WARDROBE ACADEMY</h1>
-        <p class="text-[11px] text-slate-500 truncate" id="dataSourceBadge">클래식 공식 + 2026 F/W 트렌드 룰 엔진</p>
+        <p class="text-[11px] text-slate-500 truncate" id="dataSourceBadge">순수 배색 엔진 · 클래식 공식 + 2026 F/W 컬러</p>
       </div>
       <div class="flex gap-1.5 flex-shrink-0">
         <button onclick="recommendBestRandom()" class="whitespace-nowrap px-2.5 py-1.5 bg-indigo-600 active:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1">
@@ -54,8 +54,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="gradeBadge" class="px-1.5 py-0.5 text-[11px] font-black rounded bg-amber-400 text-slate-900">S+</span>
-            <span id="wearingTypeBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-200">레이어드</span>
-            <span id="moodTitle" class="text-xs font-extrabold text-white truncate">아이비리그 네오 프레피</span>
+            <span id="wearingTypeBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-200">대비 트랙</span>
+            <span id="moodTitle" class="text-xs font-extrabold text-white truncate"></span>
           </div>
           <p id="comboSummaryText" class="text-[11px] text-slate-400 mt-1 truncate"></p>
         </div>
@@ -65,7 +65,6 @@
         <div class="text-2xl font-black leading-none text-amber-400"><span id="totalScore">--</span><span class="text-xs font-normal text-slate-400">점</span></div>
       </div>
     </div>
-    <div id="wearStrip" class="mt-2 flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-xs min-w-0"></div>
   </header>
 
   <!-- 메인 슬롯 선택 영역 -->
@@ -86,7 +85,7 @@
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2-A. SWEATSHIRT (스웨트셔츠)</h2>
         <span class="flex items-center min-w-0"><span id="selectedSweatLabel" class="text-xs font-bold text-indigo-600"></span><button id="lock_sweat" onclick="toggleLock('sweat')" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap"></button></span>
       </div>
-      <p class="text-[11px] text-slate-400 mb-2.5">셔츠만 단독으로 입으려면 <b>[❌ 안 입음]</b>을 선택하세요.</p>
+      <p class="text-[11px] text-slate-400 mb-2.5">셔츠 색만 보려면 <b>[❌ 안 입음]</b>을 선택하세요.</p>
       <div id="sweatContainer" class="grid grid-cols-2 gap-2"></div>
     </section>
 
@@ -96,35 +95,45 @@
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2-B. OXFORD SHIRT (옥스포드 셔츠)</h2>
         <span class="flex items-center min-w-0"><span id="selectedShirtLabel" class="text-xs font-bold text-indigo-600"></span><button id="lock_shirt" onclick="toggleLock('shirt')" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap"></button></span>
       </div>
-      <p class="text-[11px] text-slate-400 mb-2.5">스웨트만 단독으로 입으려면 <b>[❌ 안 입음]</b>, 겹쳐 입으려면 색상을 고르세요.</p>
+      <p class="text-[11px] text-slate-400 mb-2.5">스웨트 색만 보려면 <b>[❌ 안 입음]</b>. 겹쳐 입으면 칼라·커프스 색이 스웨트와의 경계로 채점됩니다.</p>
       <div id="shirtContainer" class="grid grid-cols-2 gap-2"></div>
     </section>
 
     <!-- 3. 하의 선택 -->
     <section class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
       <div class="flex justify-between items-center mb-2">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. BOTTOM (하의 5종)</h2>
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. BOTTOM (하의)</h2>
         <span class="flex items-center min-w-0"><span id="selectedBottomLabel" class="text-xs font-bold text-slate-800"></span><button id="lock_bottom" onclick="toggleLock('bottom')" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap"></button></span>
       </div>
       <div id="bottomContainer" class="grid grid-cols-2 gap-2"></div>
     </section>
 
+    <!-- 4. 신발 색 선택 (하단 앵커) -->
+    <section class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex justify-between items-center mb-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">4. SHOES (신발 색)</h2>
+        <span class="flex items-center min-w-0"><span id="selectedShoesLabel" class="text-xs font-bold text-slate-800"></span><button id="lock_shoes" onclick="toggleLock('shoes')" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap"></button></span>
+      </div>
+      <p class="text-[11px] text-slate-400 mb-2.5">신발은 전신 배색의 하단 앵커입니다. <b>[선택 안 함]</b>이면 배색 판정에서 뺍니다.</p>
+      <div id="shoesContainer" class="grid grid-cols-2 gap-2"></div>
+    </section>
+
     <!-- 착용 모습 일러스트 -->
     <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-md">
       <div class="flex items-center justify-between mb-2">
-        <h2 class="text-sm font-black text-slate-900">👤 착용 모습</h2>
+        <h2 class="text-sm font-black text-slate-900">🎨 배색 블록</h2>
         <span class="text-[10px] text-slate-400">아우터는 앞을 연 모습</span>
       </div>
       <div id="figureBox"></div>
-      <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">밑단 높이는 시트에 적은 옷 길이를 따르고, 폭과 형태는 옷 종류별로 단순화한 일러스트입니다. 점선은 각 옷의 밑단 위치, 동그라미는 그 옷의 실제 색입니다.</p>
+      <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">색 면의 배치를 확인하는 단순화한 일러스트입니다. 옷·패턴·신발은 실제 색(hex) 그대로 칠하고, 오른쪽 칩은 보이는 색 면을 위에서 아래 순서로 보여 줍니다.</p>
     </section>
 
     <!-- 4. 학습형 심층 스타일링 리포트 -->
     <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-md space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-sm font-black text-slate-900">🎓 왜 이 점수일까? (복식 원리 해설)</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">선택한 조합의 색채학·소재·트렌드 분석입니다.</p>
+          <h2 class="text-sm font-black text-slate-900">🎓 왜 이 점수일까? (배색 원리 해설)</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">명도·채도·색온도·ΔE00·색 면적만으로 채점합니다.</p>
         </div>
         <div id="toneTags" class="flex flex-wrap gap-1 justify-end max-w-[140px]"></div>
       </div>
@@ -133,34 +142,34 @@
       <div class="space-y-2.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
         <div>
           <div class="flex justify-between mb-1">
-            <span class="font-bold text-slate-700">① 색채 조화 & 명도 분리 (40점)</span>
-            <span id="scoreColor" class="font-black text-indigo-600">38 / 40</span>
+            <span class="font-bold text-slate-700">① 메인 배색 구조 (50점)</span>
+            <span id="scoreStructure" class="font-black text-indigo-600">-- / 50</span>
           </div>
           <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-            <div id="barColor" class="bg-indigo-600 h-full rounded-full transition-all duration-300"></div>
+            <div id="barStructure" class="bg-indigo-600 h-full rounded-full transition-all duration-300"></div>
           </div>
         </div>
         <div>
           <div class="flex justify-between mb-1">
-            <span class="font-bold text-slate-700">② 상의 구성 & 소재 레이어링 (30점)</span>
-            <span id="scoreLayer" class="font-black text-emerald-600">28 / 30</span>
+            <span class="font-bold text-slate-700">② 인접 경계 & 레이어 색 분리 (25점)</span>
+            <span id="scoreEdge" class="font-black text-emerald-600">-- / 25</span>
           </div>
           <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-            <div id="barLayer" class="bg-emerald-500 h-full rounded-full transition-all duration-300"></div>
+            <div id="barEdge" class="bg-emerald-500 h-full rounded-full transition-all duration-300"></div>
           </div>
         </div>
         <div>
           <div class="flex justify-between mb-1">
-            <span class="font-bold text-slate-700">③ 클래식 공식 & 2026 실루엣 (30점)</span>
-            <span id="scoreSilhouette" class="font-black text-amber-600">30 / 30</span>
+            <span class="font-bold text-slate-700">③ 팔레트 밸런스 & 완성도 (25점)</span>
+            <span id="scorePalette" class="font-black text-amber-600">-- / 25</span>
           </div>
           <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-            <div id="barSilhouette" class="bg-amber-500 h-full rounded-full transition-all duration-300"></div>
+            <div id="barPalette" class="bg-amber-500 h-full rounded-full transition-all duration-300"></div>
           </div>
         </div>
       </div>
 
-      <!-- 4단계 심층 학습 카드 -->
+      <!-- 배색 해설 카드 -->
       <div id="learningCards" class="space-y-3 text-xs leading-relaxed"></div>
     </section>
 
@@ -184,8 +193,9 @@
       <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] leading-relaxed text-slate-600">
         <b class="text-slate-800">새 옷 추가 = 시트에 한 줄</b><br>
         필수: <b>id · category · code · name · hex</b><br>
-        category는 outer / sweat / shirt / bottom 중 하나, hex는 #RRGGBB. 아우터는 style(blazer·coat·blouson·jacket)도 적어주세요.<br>
-        명도·톤·온도는 hex에서 자동 계산되니 비워두면 됩니다.
+        category는 outer / sweat / shirt / bottom / shoes 중 하나, hex는 #RRGGBB.<br>
+        채점은 색(hex)과 pattern만 씁니다. 명도·톤·온도는 hex에서 자동 계산되고, length·chest 같은 예전 열은 남아 있어도 무시합니다.<br>
+        신발(shoes) 행이 하나도 없으면 앱 기본 신발 색 4가지를 씁니다.
       </div>
       <div id="dataCheck" class="max-h-36 overflow-y-auto text-[11px] leading-relaxed space-y-0.5 border border-slate-200 rounded-lg p-2.5"></div>
       <div class="border-t border-slate-100 pt-3">
@@ -198,54 +208,61 @@
 
   <script>
     // ==== PURE LOGIC START (화면과 무관한 데이터·채점 로직) ====
-    const CATEGORIES = ['outer', 'sweat', 'shirt', 'bottom'];
-    const TONES = ['mono', 'navy', 'blue', 'earth', 'green', 'mauve', 'accent'];
+    // 이 앱의 목적: 아침에 '순수 색 조화(배색)'만 빠르게 판정하고 배우는 도구.
+    // 핏·기장·가슴너비·아이템 격식·레이어드 여부는 채점하지 않는다. 화면에 보이는 색 면적의 조화만으로 100점을 겨룬다.
+    const CATEGORIES = ['outer', 'sweat', 'shirt', 'bottom', 'shoes'];
+    const TONES = ['mono', 'navy', 'blue', 'earth', 'green', 'mauve', 'burgundy', 'accent'];
     const NONE_ITEMS = [
-      { id: 'outer_none', category: 'outer', code: 'NONE', name: '아우터 없음', desc: '실내 / 단품 레이어드' },
-      { id: 'sweat_none', category: 'sweat', code: 'NONE', name: '❌ 스웨트 안 입음', desc: '옥스포드 셔츠 단독 착용' },
-      { id: 'shirt_none', category: 'shirt', code: 'NONE', name: '❌ 셔츠 안 입음', desc: '스웨트셔츠 단독 착용' }
+      { id: 'outer_none', category: 'outer', code: 'NONE', name: '아우터 없음', desc: '상의 + 하의만' },
+      { id: 'sweat_none', category: 'sweat', code: 'NONE', name: '❌ 스웨트 안 입음', desc: '옥스포드 셔츠 단독' },
+      { id: 'shirt_none', category: 'shirt', code: 'NONE', name: '❌ 셔츠 안 입음', desc: '스웨트셔츠 단독' },
+      { id: 'shoes_none', category: 'shoes', code: 'NONE', name: '선택 안 함', short: '선택 안 함(배색 제외)', desc: '신발 색을 배색에서 제외' }
     ];
 
     // hex는 화면용 UI 팔레트가 아니라 실물 원단 색에 가깝게 적습니다(블랙·차콜은 청색 기운이 없는 무채색). 2026-12 교정.
-    // 옷 데이터(백업 스냅샷). 평소엔 시트(SHEET_CSV_URL)를 읽고, 시트를 못 읽을 때만 이 값을 씁니다. 마지막 시트 동기화: 2026-10-23 (베스트는 목록에서 제외, 다크 그레이 블루종 추가 예정)
-    // 새 옷은 id/category/code/name/hex만 있으면 됩니다. 명도·톤은 hex에서 자동 계산됩니다.
-    // 실측은 건조기 후 기준입니다(아우터 제외). 모든 수치는 cm.
-    // length(선택): 전체 길이. 아우터·스웨트·셔츠에 적으면 밑단 노출 길이를 계산해 판정합니다.
-    // chest(선택): 가슴너비(옆선에서 옆선까지 평면 실측). 적으면 아우터를 잠글 수 있는지 안내합니다.
-    // style(아우터만): blazer | coat | blouson | vest | jacket — 비우면 이름에서 추정
+    // 옷 데이터(백업 스냅샷). 평소엔 시트(SHEET_CSV_URL)를 읽고, 시트를 못 읽을 때만 이 값을 씁니다.
+    // 새 옷은 id/category/code/name/hex만 있으면 됩니다. 명도·톤·색온도는 hex에서 자동 계산됩니다.
+    // 채점은 색(hex)과 패턴만 씁니다. 시트에 length·chest·style 같은 예전 열이 남아 있어도 채점에는 쓰지 않습니다
+    // (style은 화면의 짧은 이름 '블랙 블루종'과 일러스트 모양에만 씁니다).
     // pattern: solid | stripe | check 등 (solid 외에는 패턴으로 취급)
     const DEFAULT_ITEMS = [
       // 아우터
-      { id: 'outer_31', category: 'outer', code: '31 BEIGE', name: '퍼프텍 쇼트 블루종', desc: '오트밀 베이지 / 경량', hex: '#dfd5c6', style: 'blouson', length: 63.5, chest: 68.5, pattern: 'solid' },
-      { id: 'outer_69', category: 'outer', code: '69 NAVY', name: 'JWA 감탄 블레이저', desc: '프레피 금장 / 네이비', hex: '#1c2438', style: 'blazer', length: 73, chest: 55.5, pattern: 'solid' },
-      { id: 'outer_blouson09', category: 'outer', code: '09 BLACK', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 블랙', hex: '#1f2022', style: 'blouson', length: 63.5, chest: 68.5, pattern: 'solid' },
-      { id: 'outer_blouson08', category: 'outer', code: '08 DARK GRAY', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 다크 그레이', hex: '#3f4245', style: 'blouson', length: 63.5, chest: 68.5, pattern: 'solid' },
-      // 2026-12 구매. 실측(L): 전체 길이 66 · 어깨너비 51 · 가슴너비 65 · 등 중심~소매 91. 채점은 length·chest만 쓴다. 허리 위에서 끝나는 짧은 패딩이라 블루종으로 판정
-      { id: 'outer_padding68', category: 'outer', code: '68 BLUE', name: '패딩 재킷', short: '블루 패딩', desc: '패딩 / 블루 (L)', hex: '#4e5d7c', style: 'blouson', length: 66, chest: 65, pattern: 'solid' },
+      { id: 'outer_31', category: 'outer', code: '31 BEIGE', name: '퍼프텍 쇼트 블루종', desc: '오트밀 베이지 / 경량', hex: '#dfd5c6', style: 'blouson', pattern: 'solid' },
+      { id: 'outer_69', category: 'outer', code: '69 NAVY', name: 'JWA 감탄 블레이저', desc: '프레피 금장 / 네이비', hex: '#1c2438', style: 'blazer', pattern: 'solid' },
+      { id: 'outer_blouson09', category: 'outer', code: '09 BLACK', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 블랙', hex: '#1f2022', style: 'blouson', pattern: 'solid' },
+      { id: 'outer_blouson08', category: 'outer', code: '08 DARK GRAY', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 다크 그레이', hex: '#3f4245', style: 'blouson', pattern: 'solid' },
+      { id: 'outer_padding68', category: 'outer', code: '68 BLUE', name: '패딩 재킷', short: '블루 패딩', desc: '패딩 / 블루 (L)', hex: '#4e5d7c', style: 'blouson', pattern: 'solid' },
 
       // 오버사이즈 스웨트셔츠
-      { id: 'sweat_03', category: 'sweat', code: '03 GRAY', name: '라이트 그레이', desc: '멜란지 기본 회색', hex: '#d1d5db', length: 69.5, chest: 62, pattern: 'solid' },
-      { id: 'sweat_08', category: 'sweat', code: '08 DARK GRAY', name: '차콜 그레이', desc: '먹색 짙은 쥐색', hex: '#3f4245', length: 69.5, chest: 62, pattern: 'solid' },
-      { id: 'sweat_09', category: 'sweat', code: '09 BLACK', name: '쌩 블랙', desc: '선명한 무채색 블랙', hex: '#1f2022', length: 69.5, chest: 62, pattern: 'solid' },
-      { id: 'sweat_31', category: 'sweat', code: '31 BEIGE', name: '크림 베이지', desc: '오트밀 밝은 어스톤', hex: '#e5dec9', length: 69.5, chest: 62, pattern: 'solid' },
-      { id: 'sweat_39', category: 'sweat', code: '39 DARK BROWN', name: '딥 다크 브라운', desc: '깊은 밤색', hex: '#3b2820', length: 69.5, chest: 62, pattern: 'solid' },
-      { id: 'sweat_66', category: 'sweat', code: '66 BLUE', name: '틸 블루', desc: '청록빛 뮤트 블루', hex: '#3b5968', length: 69.5, chest: 62, pattern: 'solid' },
+      { id: 'sweat_03', category: 'sweat', code: '03 GRAY', name: '라이트 그레이', desc: '멜란지 기본 회색', hex: '#d1d5db', pattern: 'solid' },
+      { id: 'sweat_08', category: 'sweat', code: '08 DARK GRAY', name: '차콜 그레이', desc: '먹색 짙은 쥐색', hex: '#3f4245', pattern: 'solid' },
+      { id: 'sweat_09', category: 'sweat', code: '09 BLACK', name: '쌩 블랙', desc: '선명한 무채색 블랙', hex: '#1f2022', pattern: 'solid' },
+      { id: 'sweat_31', category: 'sweat', code: '31 BEIGE', name: '크림 베이지', desc: '오트밀 밝은 어스톤', hex: '#e5dec9', pattern: 'solid' },
+      { id: 'sweat_39', category: 'sweat', code: '39 DARK BROWN', name: '딥 다크 브라운', desc: '깊은 밤색', hex: '#3b2820', pattern: 'solid' },
+      { id: 'sweat_66', category: 'sweat', code: '66 BLUE', name: '틸 블루', desc: '청록빛 뮤트 블루', hex: '#3b5968', pattern: 'solid' },
 
       // 옥스포드 셔츠
-      { id: 'shirt_01', category: 'shirt', code: '01 OFF WHITE', name: '오프 화이트', desc: '크림 화이트 도화지', hex: '#f8f6f0', length: 77, chest: 60, pattern: 'solid' },
-      { id: 'shirt_06', category: 'shirt', code: '06 GRAY', name: '솔리드 그레이', desc: '차분한 중간 회색', hex: '#9ca3af', length: 77, chest: 60, pattern: 'solid' },
-      { id: 'shirt_50', category: 'shirt', code: '50 LIGHT GREEN', name: '라이트 그린', desc: '파스텔 세이지 그린', hex: '#dce5d5', length: 77, chest: 60, pattern: 'solid' },
-      { id: 'shirt_64', category: 'shirt', code: '64 BLUE', name: '삭스 블루', desc: '화사한 고명도 블루', hex: '#93c5fd', length: 77, chest: 60, pattern: 'solid' },
-      { id: 'shirt_69', category: 'shirt', code: '69 NAVY', name: '딥 네이비', desc: '깊게 가라앉은 남색', hex: '#1e293b', length: 77, chest: 60, pattern: 'solid' },
-      { id: 'shirt_07', category: 'shirt', code: '07 GRAY ST', name: '그레이 스트라이프', desc: '연회색 핀 스트라이프', hex: '#cbd5e1', length: 77, chest: 60, pattern: 'stripe-gray' },
-      { id: 'shirt_65', category: 'shirt', code: '65 BLUE ST', name: '블루 스트라이프', desc: '클래식 블루 스트라이프', hex: '#BDCAED', length: 77, chest: 60, pattern: 'stripe-blue' },
+      { id: 'shirt_01', category: 'shirt', code: '01 OFF WHITE', name: '오프 화이트', desc: '크림 화이트 도화지', hex: '#f8f6f0', pattern: 'solid' },
+      { id: 'shirt_06', category: 'shirt', code: '06 GRAY', name: '솔리드 그레이', desc: '차분한 중간 회색', hex: '#9ca3af', pattern: 'solid' },
+      { id: 'shirt_50', category: 'shirt', code: '50 LIGHT GREEN', name: '라이트 그린', desc: '파스텔 세이지 그린', hex: '#dce5d5', pattern: 'solid' },
+      { id: 'shirt_64', category: 'shirt', code: '64 BLUE', name: '삭스 블루', desc: '화사한 고명도 블루', hex: '#93c5fd', pattern: 'solid' },
+      { id: 'shirt_69', category: 'shirt', code: '69 NAVY', name: '딥 네이비', desc: '깊게 가라앉은 남색', hex: '#1e293b', pattern: 'solid' },
+      { id: 'shirt_07', category: 'shirt', code: '07 GRAY ST', name: '그레이 스트라이프', desc: '연회색 핀 스트라이프', hex: '#cbd5e1', pattern: 'stripe-gray' },
+      { id: 'shirt_65', category: 'shirt', code: '65 BLUE ST', name: '블루 스트라이프', desc: '클래식 블루 스트라이프', hex: '#BDCAED', pattern: 'stripe-blue' },
 
       // 하의
-      { id: 'bottom_56', category: 'bottom', code: '56 OLIVE', name: '올리브 치노', desc: '범용성 1위 어스톤 (72cm)', hex: '#555b42', pattern: 'solid' },
-      { id: 'bottom_34', category: 'bottom', code: '34 BROWN', name: '브라운 치노', desc: '황토빛 카멜/탠 브라운 (72cm)', hex: '#D4BD99', pattern: 'solid' },
-      { id: 'bottom_38', category: 'bottom', code: '38 DARK BROWN', name: '다크 브라운 치노', desc: '에스프레소 밤색 (72cm)', hex: '#382821', pattern: 'solid' },
-      { id: 'bottom_08', category: 'bottom', code: '08 DARK GRAY', name: '다크 그레이 치노', desc: '도시적인 차콜 쥐색 (72cm)', hex: '#3f4245', pattern: 'solid' },
-      { id: 'bottom_65', category: 'bottom', code: '65 MID BLUE', name: '레귤러핏 진 (데님)', desc: '정통 중청 데님 (73cm)', hex: '#3b5980', pattern: 'solid' }
+      { id: 'bottom_56', category: 'bottom', code: '56 OLIVE', name: '올리브 치노', desc: '범용성 1위 어스톤', hex: '#555b42', pattern: 'solid' },
+      { id: 'bottom_34', category: 'bottom', code: '34 BROWN', name: '브라운 치노', desc: '황토빛 카멜/탠 브라운', hex: '#D4BD99', pattern: 'solid' },
+      { id: 'bottom_38', category: 'bottom', code: '38 DARK BROWN', name: '다크 브라운 치노', desc: '에스프레소 밤색', hex: '#382821', pattern: 'solid' },
+      { id: 'bottom_08', category: 'bottom', code: '08 DARK GRAY', name: '다크 그레이 치노', desc: '도시적인 차콜 쥐색', hex: '#3f4245', pattern: 'solid' },
+      { id: 'bottom_65', category: 'bottom', code: '65 MID BLUE', name: '레귤러핏 진 (데님)', desc: '정통 중청 데님', hex: '#3b5980', pattern: 'solid' }
+    ];
+    // 신발 색(하단 앵커): 시트에 category가 shoes인 행이 하나도 없을 때 앱이 기본으로 제공한다. 시트에 shoes가 있으면 시트가 우선.
+    const DEFAULT_SHOES = [
+      { id: 'shoes_white', category: 'shoes', code: 'WHITE', name: '화이트 스니커', short: '화이트', desc: '오프 화이트', hex: '#f4f1ea', pattern: 'solid' },
+      { id: 'shoes_black', category: 'shoes', code: 'BLACK', name: '블랙 슈즈', short: '블랙', desc: '무채색 블랙', hex: '#1f2022', pattern: 'solid' },
+      { id: 'shoes_darkbrown', category: 'shoes', code: 'DARK BROWN', name: '다크 브라운 슈즈', short: '다크 브라운', desc: '에스프레소 가죽', hex: '#3b2820', pattern: 'solid' },
+      { id: 'shoes_gray', category: 'shoes', code: 'GRAY', name: '그레이 스니커', short: '그레이', desc: '미드 그레이', hex: '#9ca3af', pattern: 'solid' }
     ];
 
     // ---------- 색 분석: hex → 지각 명도(L*) / 채도(C) / 색상각(h) ----------
@@ -265,15 +282,22 @@
       return { hex: '#' + m[1].toLowerCase(), L, a, b: bb, C: Math.hypot(a, bb), h: (Math.atan2(bb, a) * 180 / Math.PI + 360) % 360 };
     }
 
-    // 톤 자동 판정: mono(무채색) / navy(짙은 남색) / blue / earth(베이지·브라운·카키·올리브) / green(세이지·그린) / accent(그 외 유채색)
-    // 색상각(h, CIELAB) 기준: 20~105° 베이지·브라운·카키, 105~140°는 어두우면 올리브(어스), 밝으면 세이지 그린, 140~200° 그린
+    // 톤 자동 판정: mono(무채색) / navy(짙은 남색) / blue / earth(베이지·브라운·카키·올리브) / green(세이지·민트·그린)
+    //              mauve(뮤트 퍼플) / burgundy(버건디·와인·옥스블러드) / accent(그 외 쨍한 유채색)
+    // 색상각(h, CIELAB) 기준: 20~105° 베이지·브라운·카키, 105~140°는 어두우면 올리브(어스), 밝으면 세이지 그린, 140~200° 그린,
+    // 200~225° 민트·청록(채도 35 미만이면 green/blue로 분류 — 예전에는 빈 구간이라 무조건 accent였다), 225~300° 블루·네이비
     // 무채색 컷은 채도 6 미만: 채도 6~8의 회색빛 카키(56 올리브, 7.8)처럼 색기가 읽히는 옷을 무채색으로 잘못 보지 않게
-    // 300~340°의 뮤트한 보라(라벤더 그레이·더스티 모브)는 고채도 포인트 컬러가 아니라 차분한 쿨 계열(mauve)이다
+    // 340~20°의 어두운 저채도 레드(명도 35 이하·채도 38 미만)는 쨍한 원색이 아니라 딥 뮤트 계열(burgundy)이다
     function deriveTone(c) {
       if (c.C < 6) return 'mono';
+      if ((c.h >= 340 || c.h < 20) && c.L <= 35 && c.C < 38) return 'burgundy';
       if (c.h >= 225 && c.h <= 300) {
         if (c.C < 12) return 'mono';
         return c.L <= 22 ? 'navy' : 'blue';
+      }
+      if (c.h >= 200 && c.h < 225 && c.C < 35) {
+        if (c.C < 8) return 'mono';
+        return c.h < 212 ? 'green' : (c.L <= 22 ? 'navy' : 'blue');
       }
       if (c.h >= 20 && c.h < 105 && c.C < 35) return 'earth';
       if (c.h >= 105 && c.h < 140 && c.C < 35) return c.L <= 55 ? 'earth' : 'green';
@@ -291,7 +315,7 @@
     const STYLE_KO = { blazer: '블레이저', coat: '코트', blouson: '블루종', vest: '베스트', jacket: '재킷' };
     const COLOR_KO = [['OFF WHITE', '오프화이트'], ['LIGHT GREEN', '라이트그린'], ['DARK GRAY', '차콜'], ['DARK BROWN', '다크브라운'], ['MID BLUE', '미드블루'],
       ['BEIGE', '베이지'], ['BLACK', '블랙'], ['NAVY', '네이비'], ['GRAY', '그레이'], ['WHITE', '화이트'], ['BROWN', '브라운'], ['OLIVE', '올리브'],
-      ['KHAKI', '카키'], ['CAMEL', '카멜'], ['GREEN', '그린'], ['BLUE', '블루'], ['RED', '레드'], ['PINK', '핑크'], ['PURPLE', '퍼플'], ['YELLOW', '옐로']];
+      ['KHAKI', '카키'], ['CAMEL', '카멜'], ['GREEN', '그린'], ['BLUE', '블루'], ['BURGUNDY', '버건디'], ['WINE', '와인'], ['RED', '레드'], ['PINK', '핑크'], ['PURPLE', '퍼플'], ['YELLOW', '옐로']];
     function colorNameKo(code, color, tone) {
       const up = String(code || '').toUpperCase();
       for (const [en, ko] of COLOR_KO) if (up.includes(en)) return ko;
@@ -301,6 +325,7 @@
       if (tone === 'blue') return '블루';
       if (tone === 'green') return '그린';
       if (tone === 'mauve') return '모브';
+      if (tone === 'burgundy') return '버건디';
       return '컬러';
     }
 
@@ -336,7 +361,7 @@
       if (row.some(c => c.trim() !== '')) rows.push(row);
       return rows;
     }
-    // 헤더 이름 기준으로 읽기 때문에 열 순서가 바뀌거나 열이 빠져 있어도 동작합니다.
+    // 헤더 이름 기준으로 읽기 때문에 열 순서가 바뀌거나 열이 빠져 있어도 동작합니다. 모르는 열(length·chest 등)은 그냥 무시합니다.
     function csvToRawItems(text) {
       const rows = parseCsv(text);
       if (rows.length < 2) return [];
@@ -348,31 +373,16 @@
       });
     }
 
-    // 시트 행에 length/chest 값이 비어 있고 같은 id가 코드 백업에 있으면 백업 실측값으로 채운다. 시트에 값이 있으면 그 값이 우선.
-    function withDefaultMeasurements(rawList) {
-      let filled = 0;
-      const out = rawList.map(r => {
-        const d = DEFAULT_ITEMS.find(i => i.id === r.id);
-        if (!d) return r;
-        const x = { ...r };
-        let used = false;
-        ['length', 'chest'].forEach(k => {
-          if ((x[k] === undefined || String(x[k]).trim() === '') && d[k] !== undefined) { x[k] = d[k]; used = true; }
-        });
-        if (used) filled++;
-        return x;
-      });
-      return { raw: out, filled };
-    }
-
     // ---------- 원본 행 → 채점용 아이템 + 데이터 점검 ----------
     function buildWardrobe(rawList) {
       const warnings = [];
       const out = [];
       const seen = new Set();
       NONE_ITEMS.forEach(n => out.push(prepareNone(n)));
+      // 신발: 시트(또는 입력 목록)에 shoes가 한 줄도 없으면 앱 기본 신발 색을 붙인다
+      const list = rawList.some(r => r.category === 'shoes') ? rawList : rawList.concat(DEFAULT_SHOES);
 
-      rawList.forEach((raw, idx) => {
+      list.forEach((raw, idx) => {
         const label = raw.id || `${idx + 2}번째 행`;
         if (!raw.id) { warnings.push(`❌ ${label}: id가 비어 있어 제외했습니다.`); return; }
         if (/_none$/.test(raw.id)) return; // 안 입음 항목은 앱이 자동 관리
@@ -393,28 +403,17 @@
           warnings.push(`ℹ️ ${label}: lightness 입력(${raw.lightness})과 hex 계산값(${lightness})이 다릅니다. 앱은 hex 계산값을 사용합니다.`);
         }
         const pattern = (raw.pattern || 'solid').toLowerCase();
-        let style = (raw.style || '').toLowerCase();
-        if (raw.category === 'outer' && !style) {
-          style = inferOuterStyle(raw.name || '');
-          warnings.push(`ℹ️ ${label}: 아우터 style이 비어 이름으로 "${style}"를 추정했습니다 (blazer/coat/blouson/jacket 중 지정 가능).`);
-        }
-        const readCm = (v, key) => {
-          if (v === undefined || String(v).trim() === '') return null;
-          const n = Number(v);
-          if (!(n > 0 && n < 200)) { warnings.push(`⚠️ ${label}: ${key}는 cm 숫자여야 합니다 (입력: "${v}"). 판정에서 제외합니다.`); return null; }
-          return n;
-        };
-        const len = readCm(raw.length, 'length');
-        const chest = readCm(raw.chest, 'chest');
+        // style은 화면 이름·일러스트 모양에만 쓴다(채점 무관). 비어 있으면 이름에서 조용히 추정한다
+        const style = raw.category === 'outer' ? ((raw.style || '').toLowerCase() || inferOuterStyle(raw.name || '')) : '';
         const finalTone = tone || derivedTone;
         const shortName = (raw.short || '').trim() || (raw.category === 'outer'
           ? `${colorNameKo(raw.code, color, finalTone)} ${STYLE_KO[style] || '아우터'}`
           : (raw.name || raw.id));
         out.push({
           id: raw.id, category: raw.category, code: raw.code || raw.id, name: raw.name || raw.id, short: shortName, desc: raw.desc || '',
-          len, chest, hex: color.hex, none: false, lightness, chroma: Math.round(color.C), hue: Math.round(color.h),
+          hex: color.hex, none: false, lightness, chroma: Math.round(color.C), hue: Math.round(color.h),
           lab: { L: color.L, a: color.a, b: color.b },   // 색차 계산용 정밀값 (화면에는 반올림한 명도·채도·색상각을 씁니다)
-          tone: tone || derivedTone, temp: (raw.temp || '').toLowerCase() || deriveTemp(color),
+          tone: finalTone, temp: (raw.temp || '').toLowerCase() || deriveTemp(color),
           pattern, patterned: pattern !== 'solid' && pattern !== 'none', style
         });
       });
@@ -425,10 +424,11 @@
       return { items: out, warnings };
     }
     function prepareNone(n) {
-      return { ...n, short: n.name, len: null, chest: null, hex: '#f8fafc', none: true, lightness: 95, chroma: 0, hue: 0, lab: { L: 98, a: 0, b: -1 }, tone: 'none', temp: 'neutral', pattern: 'none', patterned: false, style: '' };
+      return { ...n, short: n.short || n.name, hex: '#f8fafc', none: true, lightness: 95, chroma: 0, hue: 0, lab: { L: 98, a: 0, b: -1 }, tone: 'none', temp: 'neutral', pattern: 'none', patterned: false, style: '' };
     }
+    const NONE_SHOES = prepareNone(NONE_ITEMS.find(n => n.category === 'shoes'));
 
-    // 상의 착용 형태 판별 ('layered' | 'sweat_only' | 'shirt_only')
+    // 상의 구성 ('layered' | 'sweat_only' | 'shirt_only'): 어떤 색 면이 보이는지를 정할 뿐, 점수에 유불리는 없다
     function getWearingMode(sweat, shirt) {
       if (!sweat.none && !shirt.none) return 'layered';
       if (!sweat.none && shirt.none) return 'sweat_only';
@@ -436,31 +436,32 @@
     }
 
     // =========================================================
-    // 채점 기준표 (클래식 공식 + 2026 F/W 런웨이 트렌드)
-    // 기준: 무난한 조합 = 70점대 / 검증된 공식을 지킨 조합 = 82+(A) / 공식 + 2026 트렌드가 함께 맞는 조합 = 90+(S) / 상위 2% = 92+(S+)
-    // 색 판정은 명도만이 아니라 색상(보색)·색차(ΔE)까지 보고, 아우터를 입으면 상체의 주된 색을 아우터로 본다.
-    // 남성복의 뉴트럴(네이비·그레이·화이트·크림·베이지·카키·올리브·브라운·데님)은 '포인트 컬러 과다'로 세지 않는다.
-    // 다만 3색 법칙(유채색 계열 수)에서는 무채색만 빼고 모든 색을 계열로 묶어 센다(3계열 -2, 4계열 이상 -4, 포인트 컬러 과다와 큰 쪽 하나만).
-    // 트렌드 근거: 2026 F/W 남성복 — 블랙·차콜·딥초콜릿 지배, 슬림·구조적 테일러링 복귀,
-    //             1960s 초반 프레피 무드, 니트/스웨트 레이어링, 셔츠 칼라 디테일 강조
-    // 모든 규칙은 옷의 번호가 아니라 속성(명도·톤·색상각·패턴·아우터 style)으로 판정합니다.
+    // 채점 기준표 — 100점 전체가 순수 색채 조화 (클래식 배색 공식 + 2026 F/W 컬러 감각)
+    //  ① 메인 배색 구조 50점 (기본 30, 10~50): 대비 트랙(A) vs 톤 트랙(B) 중 높은 쪽
+    //  ② 인접 경계 & 레이어 색 분리 25점 (기본 18, 5~25): 실제로 맞닿는 모든 색 경계의 '평균' 품질 + 문제 경계마다 감점
+    //  ③ 전체 팔레트 밸런스 & 완성도 25점 (기본 22, 5~25): 색 수·채도·언더톤·원톤·신발 앵커
+    // 형평성 원칙: 옷을 2벌 입든 4벌 입든 구조적 유불리가 없다. 경계 가점은 '개수의 합'이 아니라 '평균'이고,
+    //             명도 구조 가점은 3단 리듬과 깔끔한 2단 블록이 같은 점수다.
+    // 모든 규칙은 옷의 번호가 아니라 속성(명도·채도·색상각·색온도·ΔE00·패턴)으로 판정한다.
     // =========================================================
-    // 착용자 키(cm). 셔츠를 빼입었을 때 허용되는 최대 길이를 정하는 기준입니다(키의 약 43%). 화면에는 표시하지 않습니다.
-    const BODY = { height: 174 };
-
     const SCORE_RULES = {
-      base:   { color: 25, layer: 16, silhouette: 16 },   // 각 영역 기본점 (만점: 40 / 30 / 30)
-      limits: { color: [10, 40], layer: [8, 30], silhouette: [8, 30] },
-      single: { sweat: 7, shirt: 7, noOuter: 8 }, // 단품 착용 보정: 레이어가 없는 구성이 구조적으로 불리해지지 않게. noOuter는 아우터 없는 날의 실루엣 점수(셔츠를 받쳐 입든 아니든 겉 실루엣은 같으므로 동일)
-      grade:  [[92, 'S+', '디자이너도 고개를 끄덕일 완성형'], [90, 'S', '공식과 트렌드가 모두 맞는 룩'],
-               [82, 'A', '검증된 공식을 지킨 좋은 코디'], [73, 'B', '무난한 데일리 룩']]  // 73 미만은 C. 대비·톤 두 트랙이 생겨 좋은 조합의 폭이 넓어진 만큼 컷을 1점씩 올림
+      base:   { structure: 30, edge: 18, palette: 22 },
+      limits: { structure: [10, 50], edge: [5, 25], palette: [5, 25] },
+      max:    { structure: 50, edge: 25, palette: 25 },
+      edgeBonus: 7,   // 경계 평균 품질 100%일 때의 가점 (18 + 7 = 25)
+      // 등급 컷: DEFAULT_ITEMS 전수 조합(8,250개) 분포 기준 (node tests/simulate.js로 재확인)
+      // S+ 96+ 상위 약 2% · S 94+ 상위 약 12% · A 91+ 상위 약 46% · B 86+ 상위 약 86% · 그 아래 C
+      grade:  [[96, 'S+', '색만으로 완성된 배색'], [94, 'S', '공식과 2026 감각이 모두 맞는 배색'],
+               [91, 'A', '검증된 공식을 지킨 좋은 배색'], [86, 'B', '무난한 배색']]  // 86 미만은 C
     };
 
     // 기준값은 엔진 공통값과 맞춘다: 무채색 컷(채도 6 미만)·딥 톤 상한(명도 46 이하)
     const isOlive = i => i.tone === 'earth' && i.hue >= 90 && i.hue <= 150 && i.lightness <= 46 && i.chroma >= 6;
     const isCool = i => i.tone === 'blue' || i.tone === 'navy';
+    const isDenim = i => i.tone === 'blue' && /진|데님|denim|jean/i.test(`${i.name} ${i.desc} ${i.code}`);
+    const hueGap = (x, y) => { const d = Math.abs(x.hue - y.hue); return Math.min(d, 360 - d); };
     // 지각 색차(ΔE00, CIEDE2000): 섬유·염색 업계의 표준 색차 공식. 명도·채도·색상 차이를 사람 눈의 민감도에 맞춰 가중한다
-    // (어두운 색·블루 영역의 왜곡이 큰 CIE76보다 정확). 기준: 3 미만 거의 같음 · 6 미만 같은 색 · 8 이상 칼라가 읽힘 · 15 이상 또렷 · 35 이상 선명
+    // (어두운 색·블루 영역의 왜곡이 큰 CIE76보다 정확). 기준: 3 미만 거의 같음 · 6 미만 같은 색 · 8 이상 경계가 읽힘 · 15 이상 또렷 · 35 이상 선명
     const labOf = i => i.lab || ({ L: i.lightness, a: i.chroma * Math.cos(i.hue * Math.PI / 180), b: i.chroma * Math.sin(i.hue * Math.PI / 180) });
     function ciede2000(p, q) {
       const rad = Math.PI / 180, deg = 180 / Math.PI;
@@ -483,30 +484,101 @@
       return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
     }
     const deltaE = (x, y) => Math.round(ciede2000(labOf(x), labOf(y)) * 10) / 10;
-    // 상·하의 한 쌍의 대비 판정.
-    // 명도 차이(d)에 따른 점수는 계단이 아니라 연속으로 오른다: 10포인트 +2 → 25포인트 +6 → 40포인트 이상 +10(만점).
-    // 39와 40처럼 한 끗 차이로 점수가 4점씩 갈리는 일이 없다. 그 위에 배색의 종류(톤온톤·보색)가 최저점을 보장한다.
+
+    // ---------- 색 관계 도우미 ----------
+    // 정확히 같은 색: 같은 계열 + 명도 차 8 이하 + ΔE00 6 미만
+    const sameColor = (x, y) => x.tone === y.tone && Math.abs(x.lightness - y.lightness) <= 8 && deltaE(x, y) < 6;
+    // 같은 계열: 톤이 같거나, 둘 다 유채색이고 색상각이 20° 이내
+    const sameFamily = (x, y) => x.tone === y.tone || (x.tone !== 'mono' && y.tone !== 'mono' && x.chroma >= 6 && y.chroma >= 6 && hueGap(x, y) <= 20);
+    const tonalNeutral = i => ['mono', 'navy', 'earth'].includes(i.tone) && i.chroma < 25;
+    // 남성복의 뉴트럴: 무채색·네이비·어스(베이지·카키·올리브·브라운)·데님, 그리고 채도 10 미만의 회색빛 색
+    const neutralish = i => i.tone === 'mono' || i.chroma < 10 || i.tone === 'navy' || i.tone === 'earth' || isDenim(i);
+    // 두 색의 색상 관계: neutral(한쪽이 뉴트럴 받침) · analog(유사색 45° 이내) · temp(같은 색온도 90° 이내)
+    //                    · complement(150° 이상 마주 보는 뮤트 보색) · clash(어울리지 않는 유채색끼리)
+    function hueRelation(x, y) {
+      if (neutralish(x) || neutralish(y)) return 'neutral';
+      const g = hueGap(x, y);
+      if (g <= 45) return 'analog';
+      if (x.temp === y.temp && g <= 90) return 'temp';
+      if (g >= 150 && x.chroma <= 25 && y.chroma <= 25) return 'complement';
+      return 'clash';
+    }
+    // 밝은 뉴트럴 언더톤: 쿨(b* 2 이하) × 웜·크림(b* 10 이상)이 ΔE00 6~15로 애매하게 붙으면 같은 흰색 계열을 맞추다 어긋난 것처럼 보인다
+    const paleNeutral = i => !i.none && i.lightness >= 75 && ['mono', 'earth'].includes(i.tone) && i.chroma < 25;
+    const underToneClash = (x, y) => {
+      if (!paleNeutral(x) || !paleNeutral(y)) return false;
+      const d = deltaE(x, y), bx = labOf(x).b, by = labOf(y).b;
+      return ((bx <= 2 && by >= 10) || (by <= 2 && bx >= 10)) && d >= 6 && d < 15;
+    };
+
+    // 상·하의 한 쌍의 명도 대비 판정 (메인 배색 구조, 0~10점).
+    // 명도 차이(d)에 따른 점수는 계단이 아니라 연속으로 오른다: 8 이하 0 → 25 → +3 → 40 → +6 → 60 이상 +10(만점).
+    // 그 위에 배색의 종류(톤온톤·색온도 대비·밝은 색끼리)가 최저점을 보장한다.
+    const CONTRAST_FULL = 60, CONTRAST_MAX = 10;
     function pairContrast(top, btm) {
       const d = Math.abs(top.lightness - btm.lightness);
-      // 같은 계열·같은 밝기라도 색 자체가 눈에 띄게 다르면(틸 스웨트와 중청 데님처럼) '같은 색'이 아니라 톤인톤으로 본다
       if (top.tone === btm.tone && d <= 8 && deltaE(top, btm) < 6) return { kind: 'clash', pts: 0, d };
-      const ramp = Math.round(d >= 40 ? 10 : d >= 25 ? 6 + (d - 25) * 4 / 15 : d >= 10 ? 2 + (d - 10) * 4 / 15 : 1);
-      if (d >= 40) return { kind: 'strong', pts: 10, d };
+      const ramp = Math.max(0, Math.min(CONTRAST_MAX, Math.round((d - 8) * CONTRAST_MAX / (CONTRAST_FULL - 8))));
+      if (d >= 40) return { kind: 'strong', pts: ramp, d };
       // 톤온톤: 같은 계열 안에서 한 단계(18포인트) 이상 밝기 차이
-      if (top.tone === btm.tone && d >= 18) return { kind: 'tonal', pts: Math.max(ramp, 8), d };
-      // 보색: 블루·네이비 ↔ 카키·브라운·올리브. 둘 다 아주 어둡고 밝기까지 비슷하면 색의 온도 차이가 잘 안 보여 절반만 인정한다
+      if (top.tone === btm.tone && d >= 18) return { kind: 'tonal', pts: Math.max(ramp, 5), d };
+      // 색온도 대비: 블루·네이비 ↔ 카키·브라운·올리브. 둘 다 아주 어둡고 밝기까지 비슷하면 온도 차이가 잘 안 보여 낮춘다
       const greenPair = (c, e) => c.hue < 255 && e.hue > 100;   // 청록 × 올리브: 보색이 아니라 초록 기운을 공유하는 유사색
       if ((isCool(top) && btm.tone === 'earth' && !greenPair(top, btm)) || (top.tone === 'earth' && isCool(btm) && !greenPair(btm, top))) {
         const deep = Math.max(top.lightness, btm.lightness) < 30 && d < 15;
-        return { kind: 'complement', pts: Math.max(ramp, deep ? 5 : 8), d, deep };
+        return { kind: 'complement', pts: Math.max(ramp, deep ? 3 : 6), d, deep };
       }
       if (d >= 25) return { kind: 'mid', pts: ramp, d };
-      // 밝은 색끼리(둘 다 명도 70 이상)는 경계가 흐려도 답답하지 않다. 그레이 스웨트 + 카키 치노 같은 조합의 최저점을 보장한다
-      const soft = top.lightness >= 70 && btm.lightness >= 70;
-      if (soft) return { kind: 'soft', pts: Math.max(ramp, 4), d };
+      // 밝은 색끼리(둘 다 명도 70 이상)는 경계가 흐려도 답답하지 않다
+      if (top.lightness >= 70 && btm.lightness >= 70) return { kind: 'soft', pts: Math.max(ramp, 3), d };
       if (top.tone !== btm.tone && d < 15) return { kind: 'flat', pts: ramp, d };
       return { kind: 'plain', pts: ramp, d };
     }
+
+    // 맞닿은 두 색 면의 경계 판정 (인접 경계 영역).
+    // type: 'big'(아우터↔이너, 이너↔하의) · 'collar'(스웨트↔셔츠 칼라) · 'collarOuter'(아우터↔셔츠 칼라) · 'shoe'(하의↔신발)
+    // q: 경계 품질 0~3 (평균을 내 가점으로), pen: 그 경계 하나의 감점
+    function edgeEval(x, y, type) {
+      const d = deltaE(x, y), dl = Math.abs(x.lightness - y.lightness);
+      const darkBoth = Math.max(x.lightness, y.lightness) <= 32;
+      const paleBoth = x.lightness >= 70 && y.lightness >= 70;
+      const collar = type === 'collar' || type === 'collarOuter';
+      const fam = sameFamily(x, y), rel = hueRelation(x, y), under = underToneClash(x, y);
+      const r = (q, pen, kind, note) => ({ q, pen, kind, note, d, dl, rel });
+      // 같은 색(ΔE00 6 미만)
+      if (sameColor(x, y) || d < 6) {
+        if (collar) return darkBoth || Math.max(x.lightness, y.lightness) <= 40 ? r(0, -3, 'dead', '칼라가 같은 어두운 색에 완전히 묻힘')
+          : paleBoth ? r(1, 0, 'softTone', '밝은 같은 톤 — 칼라가 은은하게만 읽힘') : r(0, -1, 'hidden', '칼라가 같은 색에 묻힘');
+        if (type === 'shoe') return r(2, 0, 'extend', '같은 색 신발 — 다리선이 끊기지 않고 이어짐');
+        return r(tonalNeutral(x) && tonalNeutral(y) ? 2 : 1, 0, 'same', '정확히 같은 색 — 경계 대신 한 면으로 읽힘');
+      }
+      // ΔE00 6~8: 같은 계열이면 '맞추다 만 색'
+      if (d < 8) {
+        if (collar) return Math.max(x.lightness, y.lightness) <= 40 ? r(0, -3, 'dead', '명도와 색이 모두 뭉개져 칼라가 사라짐')
+          : paleBoth ? (under ? r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)') : r(1, 0, 'softTone', '밝은 톤끼리 은은한 칼라'))
+          : r(0, -2, 'near', '칼라가 흐릿하게 묻힘');
+        if (fam) return r(0, type === 'shoe' ? -2 : -4, 'near', '같은 계열인데 ΔE00 6~8 — 맞추다 만 색');
+        if (under) return r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)');
+        return r(1, 0, darkBoth ? 'darkDuo' : 'soft', darkBoth ? '계열이 다른 다크 톤끼리의 은은한 분리' : '은은한 분리');
+      }
+      // 같은 계열·같은 밝기에서 색상만 어긋난 유사색(틸 ↔ 중청 데님): 톤 단계도 같은 색도 아닌 어정쩡한 거리
+      if (!collar && fam && dl < 5 && hueGap(x, y) >= 15 && d < 12) return r(0, type === 'shoe' ? -2 : -3, 'offHue', '같은 밝기에서 색상만 어긋난 유사색');
+      if (collar && Math.max(x.lightness, y.lightness) <= 32 && d < 12) return r(0, -2, 'darkCollar', '어두운 칼라가 어두운 면에 묻힘');
+      if (rel === 'clash') return r(0, collar ? -1 : -2, 'clash', `어울리지 않는 유채색끼리(색상 차 ${hueGap(x, y)}°) — 색차만 크고 궁합이 없음`);
+      if (under && d < 15) return r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)');
+      if (collar) {
+        let q = d >= 15 ? 2 : 1;
+        if (d >= 35 && rel === 'neutral') q = 3;
+        if (x.patterned || y.patterned) q = Math.min(3, q + 1);
+        const why = rel === 'neutral' ? '뉴트럴 받침' : rel === 'analog' ? '유사색' : rel === 'temp' ? '같은 색온도' : '뮤트 보색';
+        return r(q, 0, 'collar', `${why} · ${d >= 35 ? '선명한' : d >= 15 ? '또렷한' : '은은한'} 칼라${x.patterned || y.patterned ? ' (패턴이 경계를 강조)' : ''}`);
+      }
+      // 어두운 색끼리(둘 다 명도 32 이하) ΔE00 8~15: 계열이 다르면 네이비 × 블랙, 블랙 × 에스프레소 같은 세련된 다크 배색
+      if (darkBoth && d < 15) return fam ? r(1, 0, 'darkStep', '같은 계열 다크 톤의 한 단계') : r(2, 0, 'darkDuo', '계열이 다른 다크 톤 — 현대 클래식의 딥 배색');
+      const q = d >= 35 ? 3 : d >= 15 ? 2 : 1;
+      return r(q, 0, 'clear', d >= 35 ? '선명한 분리' : d >= 15 ? '또렷한 분리' : '은은한 분리');
+    }
+
     // 한국어 조사: 앞말의 받침 유무에 맞춰 고른다 (예: '블루종이' / '블레이저가'). 괄호·기호로 끝나면 그 앞 글자를 본다
     function josa(word, pair) {
       const w = String(word).replace(/[^가-힣0-9A-Za-z]+$/, '');
@@ -521,396 +593,289 @@
     }
     const P = { ga: w => josa(w, '이/가'), eul: w => josa(w, '을/를'), eun: w => josa(w, '은/는'), wa: w => josa(w, '과/와'), ro: w => josa(w, '으로/로') };
     const J = { ga: w => w + P.ga(w), eul: w => w + P.eul(w), eun: w => w + P.eun(w), wa: w => w + P.wa(w) };
-    const isDenim = i => i.tone === 'blue' && /진|데님|denim|jean/i.test(`${i.name} ${i.desc} ${i.code}`);
+    const shoeName = s => s.none ? '신발' : (/(신발|슈즈|스니커|부츠|로퍼|더비|구두)/.test(s.short || s.name) ? (s.short || s.name) : `${s.short || s.name} 신발`);
+    const TONE_KO = { mono: '무채색', navy: '네이비', blue: '블루', earth: '어스(베이지·브라운·카키)', green: '그린(세이지·민트)', mauve: '모브(뮤트 퍼플)', burgundy: '버건디(딥 와인)', accent: '유채색' };
 
-    // 명도 차이를 말로 바꾼다
-    const gapLabel = g => g >= 40 ? '선명' : (g >= 25 ? '적정' : (g >= 12 ? '약함' : '묻힘'));
-    const cm = v => `${Math.round(v * 10) / 10}cm`;
-
-    // 레이어 밑단 노출(cm). 길이(length)가 시트에 있는 층끼리만 계산한다.
-    // sweatBelowOuter: 스웨트가 아우터 밑단 아래로 나오는 길이(음수면 아우터에 가려짐)
-    // shirtBelowSweat: 셔츠가 스웨트 밑단 아래로 나오는 길이(음수면 스웨트에 가려짐)
-    // 셔츠의 '전체 길이' 실측은 뒤 중심(셔츠테일에서 가장 긴 곳) 기준이다. 앞에서 보이는 기장은 보통 약 4cm 짧다.
-    const SHIRT_TAIL = 4;
-    const shirtFront = shirt => shirt.len ? shirt.len - SHIRT_TAIL : null;
-    // 셔츠 밑단이 바깥 옷 아래로 이 정도까지 보이면 의도된 레이어로 읽힌다(그 이상이면 넣어 입기 권장)
-    const SHIRT_PEEK_MAX = 10;
-
-    function getHem(outer, sweat, shirt, mode) {
-      const hem = { sweatBelowOuter: null, shirtBelowSweat: null };
-      if (mode !== 'shirt_only' && !outer.none && outer.len && sweat.len) hem.sweatBelowOuter = Math.round((sweat.len - outer.len) * 10) / 10;
-      if (mode === 'layered' && sweat.len && shirt.len) hem.shirtBelowSweat = Math.round((shirtFront(shirt) - sweat.len) * 10) / 10;
-      return hem;
-    }
-
-    // 넣어 입기 / 빼입기 가이드: 아우터 종류·착용 방식·밑단 길이로 판정
-    function getWearGuide(outer, sweat, shirt, mode, hem) {
-      const style = outer.none ? 'none' : (outer.style || 'jacket');
-      const structured = style === 'blazer' || style === 'coat';
-      if (mode === 'shirt_only') {
-        const front = shirtFront(shirt);
-        const over = (outer.len && front) ? Math.round((front - outer.len) * 10) / 10 : null;
-        if (structured) {
-          const num = over !== null && over > 0 ? ` 셔츠 앞 기장(약 ${cm(front)})이 ${outer.short}(${cm(outer.len)})보다 ${cm(over)} 길어 빼입으면 밑단이 아우터 밖으로 나옵니다.` : '';
-          return { target: '셔츠', action: '넣어 입기', icon: '👔', short: over !== null && over > 0 ? `셔츠가 아우터보다 ${cm(over)} 김` : '구조적 아우터 안은 깔끔하게',
-            reason: `${outer.short} 안에서 셔츠 밑단이 삐져나오면 아우터의 라인이 무너집니다.${num} 바지 안에 넣고 가죽 벨트로 허리선을 잡아주세요.` };
-        }
-        if (style === 'none') {
-          const maxUntucked = Math.round(BODY.height * 0.43);
-          if (front && front > maxUntucked) {
-            return { target: '셔츠', action: '넣어 입기', icon: '👔', short: '빼입기엔 기장이 김',
-              reason: `셔츠 앞 기장(약 ${cm(front)})이 빼입기 적정 기장을 넘어 허벅지 위까지 내려옵니다. 다리가 짧아 보이므로 바지에 넣어 입으세요. 단정한 느낌이 부담되면 앞쪽만 넣는 반넣입도 좋습니다.` };
-          }
-          return { target: '셔츠', action: '빼입기', icon: '👕', short: '셔츠테일 그대로, 앞만 살짝 넣어도 OK',
-            reason: `옥스포드 셔츠는 셔츠테일(앞뒤가 둥근 밑단)이라 빼입도록 만들어진 캐주얼 셔츠입니다.${front ? ` 앞 기장 약 ${cm(front)}로 빼입기에 적당합니다.` : ''} 맨 위 단추 1개를 풀고 소매를 팔꿈치 아래까지 걷어 올리세요. 앞쪽만 1~2cm 살짝 넣으면 다리가 더 길어 보입니다.` };
-        }
-        if (over !== null && over <= SHIRT_PEEK_MAX) {
-          return { target: '셔츠', action: '빼입기', icon: '👕', short: over > 0 ? `아우터 아래로 셔츠 ${cm(over)} 레이어` : '아우터 안에 가려짐',
-            reason: over > 0
-              ? `셔츠 밑단이 ${outer.short} 아래로 약 ${cm(over)} 보이는 캐주얼 레이어드입니다. 짧은 아우터 아래로 셔츠테일이 보이는 것은 흔한 스타일링이라 빼입어도 좋습니다. 더 단정하고 다리가 길어 보이길 원하면 넣어 입으세요.`
-              : `셔츠 밑단이 ${outer.short} 안에 가려지므로 빼입어도 깔끔합니다.` };
-        }
-        const num = over !== null && over > 0 ? ` 셔츠 앞 기장(약 ${cm(front)})이 ${outer.short}(${cm(outer.len)})보다 ${cm(over)} 길어` : ` ${outer.short}은 기장이 짧아`;
-        return { target: '셔츠', action: '넣어 입기', icon: '👔', short: over !== null && over > 0 ? `셔츠가 아우터보다 ${cm(over)} 김` : '아우터 기장이 짧아 밑단이 튀어나옴',
-          reason: `${num} 셔츠를 빼입으면 밑단이 아우터 밖으로 길게 나와 하체 비율이 짧아 보입니다. 바지 안에 넣어 입거나, 최소한 앞쪽만 넣으세요.` };
-      }
-      if (mode === 'layered') {
-        const bridge = sweat.lightness <= 36 && shirt.lightness >= 75;
-        let short = bridge ? '셔츠 밑단 스웨트 아래로 2cm' : '셔츠 밑단 1cm 이내로 정리';
-        // ① 셔츠(스웨트 안)
-        let shirtLine;
-        if (hem.shirtBelowSweat !== null) {
-          const g = hem.shirtBelowSweat;
-          shirtLine = g < 0
-            ? `셔츠 앞 기장이 스웨트(${cm(sweat.len)})보다 ${cm(-g)} 짧아 밑단이 가려집니다. 셔츠 밑단으로 상·하의를 끊는 효과는 없습니다.`
-            : `셔츠 앞 밑단이 스웨트(${cm(sweat.len)}) 아래로 약 ${cm(g)} 나옵니다. ${bridge ? (g >= 1 && g <= 4 ? '상·하의를 끊어주는 브릿지로 딱 좋은 길이입니다.' : (g > 4 ? '셔츠테일이 보이는 레이어드로 자연스럽게 읽힙니다.' : '거의 안 보이므로 한 번 빼서 정리하세요.')) : (g > 4 ? '셔츠테일이 보이는 레이어드입니다.' : '색 대비가 약해 은은하게 보입니다.')}`;
-          short = g < 0 ? '셔츠 밑단이 스웨트에 가려짐' : `셔츠 밑단 스웨트 아래로 ${cm(g)}`;
-        } else {
-          shirtLine = bridge
-            ? '셔츠 밑단이 스웨트 아래로 2cm 정도 보이게 하면 상·하의를 끊어주는 브릿지가 됩니다.'
-            : '셔츠 밑단은 스웨트 아래로 1cm 이내만 보이게 정리하세요. 색 대비가 약해 많이 빼도 효과가 없습니다.';
-        }
-        // ② 스웨트(아우터 안)
-        let sweatLine = '';
-        if (hem.sweatBelowOuter !== null) {
-          const g = hem.sweatBelowOuter;
-          if (structured) {
-            sweatLine = g < 0
-              ? ` 스웨트(${cm(sweat.len)})는 ${outer.short}(${cm(outer.len)})보다 ${cm(-g)} 짧아 아우터 안에 가려져 깔끔합니다.`
-              : ` 스웨트(${cm(sweat.len)})가 ${outer.short}(${cm(outer.len)}) 밖으로 ${cm(g)} 나와 라인이 흐트러집니다. 구조적 아우터 안에서는 이너가 아우터보다 짧아야 깔끔하므로, 더 짧은 이너나 더 긴 아우터로 바꾸는 것이 가장 확실합니다. 그대로 입겠다면 스웨트 앞쪽만 살짝 넣는 방법이 있습니다.`;
-          } else {
-            sweatLine = g >= 3 && g <= 8
-              ? ` 스웨트(${cm(sweat.len)})가 ${outer.short}(${cm(outer.len)}) 밑단 아래로 ${cm(g)} 보여 층이 자연스럽게 읽힙니다.`
-              : (g < 3 && g >= 0
-                ? ` 스웨트가 ${outer.short} 밑단 아래로 ${cm(g)}만 나와 어정쩡합니다. 층이 의도로 읽히려면 3cm 이상 차이가 나야 하니, 스웨트 밑단을 아래로 당겨 3cm 이상 보이게 하거나 아우터가 더 긴 구성으로 바꿔 보세요.`
-                : (g > 8 ? ` 스웨트가 ${outer.short} 밑단 아래로 ${cm(g)}나 나와 아우터가 짧아 보입니다.` : ` 스웨트가 ${outer.short}에 가려져 층 대비는 약합니다.`));
-          }
-        } else if (structured) {
-          sweatLine = ` 스웨트와 셔츠 모두 ${outer.short} 밑단 밖으로는 나오지 않게 앞쪽을 정리하세요.`;
-        }
-        if (hem.shirtBelowSweat !== null && hem.shirtBelowSweat > SHIRT_PEEK_MAX) {
-          return { target: '셔츠', action: '넣어 입기', icon: '👔', short: `셔츠가 스웨트보다 ${cm(hem.shirtBelowSweat)} 김`,
-            reason: `셔츠 앞 밑단이 스웨트(${cm(sweat.len)})보다 ${cm(hem.shirtBelowSweat)} 길어 빼입으면 밑단이 한 뼘 넘게 나와 단정치 못합니다. 셔츠는 바지에 넣어 입으세요(스웨트는 평소처럼 빼입습니다). 스웨트가 허리를 덮어 셔츠를 넣은 부피가 드러나지 않습니다. 밑단 브릿지는 쓸 수 없으니 칼라와 소매 커프스로 대신합니다.${sweatLine}` };
-        }
-        return { target: '셔츠', action: '빼입기', icon: '👕', short,
-          reason: `스웨트 안의 셔츠는 빼입습니다. 넣으면 두 겹이 허리에 몰려 부해 보입니다. ${shirtLine}${sweatLine}` };
-      }
-      let sweatOnly = `오버사이즈 스웨트는 바지에 넣지 않고 밑단 시보리를 골반에 살짝 걸쳐 입습니다. 넣으면 볼륨이 허리에 뭉쳐 비율이 무너집니다.`;
-      if (hem.sweatBelowOuter !== null && !structured) {
-        const g = hem.sweatBelowOuter;
-        sweatOnly += g >= 3 && g <= 8 ? ` ${outer.short} 밑단 아래로 ${cm(g)} 보여 층이 자연스럽습니다.` : (g >= 0 ? ` ${outer.short} 밑단과 ${cm(g)}밖에 차이 나지 않아 층이 어정쩡합니다.` : '');
-      }
-      return { target: '스웨트', action: '그대로 입기', icon: '👕', short: '시보리를 골반에 걸치기', reason: sweatOnly };
-    }
-
-    // 핵심 학습형 채점 엔진
-    function evaluateOutfit(outer, sweat, shirt, bottom) {
+    // 핵심 채점 엔진: 100점 전체가 순수 색채 조화
+    function evaluateOutfit(outer, sweat, shirt, bottom, shoes) {
+      shoes = shoes || NONE_SHOES;
       const mode = getWearingMode(sweat, shirt);
       const mainTop = mode === 'shirt_only' ? shirt : sweat;
-      const B = SCORE_RULES.base;
+      const R = SCORE_RULES, B = R.base;
 
-      // 점수 장부: 모든 가점·감점을 여기에 기록한다. 해설에 적히는 숫자도 이 함수가 돌려주므로 실제 계산과 항상 일치한다
-      const sc = { color: B.color, layer: B.layer, silhouette: B.silhouette };
-      const led = { color: [], layer: [], silhouette: [] };
-      // track: 색 영역에서만 쓴다. 'A' 대비 트랙, 'B' 톤 트랙, 생략하면 두 트랙 공통
-      const pt = (cat, n, label, track) => { if (cat !== 'color') sc[cat] += n; if (n) led[cat].push({ n, label, track }); return `${n > 0 ? '+' : (n < 0 ? '' : '±')}${n}점`; };
-
+      // 점수 장부: 모든 가점·감점을 여기에 기록한다. 해설의 숫자도 이 장부에서 나오므로 실제 계산과 항상 일치한다
+      const sc = { structure: B.structure, edge: B.edge, palette: B.palette };
+      const led = { structure: [], edge: [], palette: [] };
+      const fmt = n => `${n > 0 ? '+' : (n < 0 ? '' : '±')}${n}점`;
+      // track: 메인 배색 구조에서만 쓴다. 'A' 대비 트랙, 'B' 톤 트랙
+      const pt = (cat, n, label, track) => { if (cat !== 'structure') sc[cat] += n; if (n) led[cat].push({ n, label, track }); return fmt(n); };
       const tags = [];
-      let layerLesson = '';
-      let classicTrendLesson = '';
 
-      // 해설용 이름: 옷 종류를 붙여 무엇을 가리키는지 분명하게 한다
+      // 해설용 이름
       const oN = outer.short, bN = bottom.name;
       const sN = `${sweat.name} 스웨트`, hN = `${shirt.name} 셔츠`;
       const tN = mode === 'shirt_only' ? hN : sN;
+      const fN = shoeName(shoes);
+      const nameOf = i => i === outer ? oN : i === bottom ? bN : i === shoes ? fN : i === shirt ? hN : i === sweat ? sN : (i.short || i.name);
 
-      const hem = getHem(outer, sweat, shirt, mode);
-
-      // 실제로 보이는 아이템 (아우터 포함, '안 입음' 제외)
-      const visible = [outer, sweat, shirt, bottom].filter(i => !i.none);
-      // 면적이 큰 옷(아우터·겉 상의·하의). 스웨트 안에 받친 셔츠는 칼라와 밑단만 보이는 포인트라 여기서는 뺀다
+      const clothes = [outer, sweat, shirt, bottom].filter(i => !i.none);
+      const visible = shoes.none ? clothes : clothes.concat(shoes);
+      // 큰 색 면(아우터·겉 상의·하의). 스웨트 안 셔츠는 칼라·커프스만 보이는 작은 면이라 뺀다
       const major = [outer, mainTop, bottom].filter(i => !i.none);
 
       // =========================================================
-      // 1. 색채학 & 명도 대비 원리 (40점)
+      // ① 메인 배색 구조 (50점 | 기본 30, 10~50) — 대비 트랙(A) vs 톤 트랙(B)
       // =========================================================
-      // 상체의 주된 색은 아우터를 입으면 아우터다. 아우터↔하의와 이너↔하의 중 더 잘 분리되는 쪽으로 판정하고,
-      // 나머지 한쪽이 하의와 같은 색일 때의 경우의 수(원톤·컬러 컬럼·프레임)는 아래에서 따로 다룬다.
       const innerPair = pairContrast(mainTop, bottom);
       const outerPair = outer.none ? null : pairContrast(outer, bottom);
-      const useOuter = outerPair && outerPair.kind !== 'clash' && outerPair.pts > innerPair.pts;
-      const pair = useOuter ? outerPair : innerPair;
-      const TONE_KO = { mono: '무채색', navy: '네이비', blue: '블루', earth: '어스(베이지·브라운·카키)', green: '그린(세이지)', mauve: '모브(뮤트 퍼플)', accent: '유채색' };
-      // 한 쌍의 대비를 점수와 해설로 바꾼다 (who: 상체 쪽 옷 이름, it: 그 옷)
-      const pairText = (p, who, it) => {
-        const vs = `${who}(명도 ${it.lightness})${P.wa(who)} ${bN}(명도 ${bottom.lightness})`;
-        if (p.kind === 'strong') {
-          tags.push('#고명도대비');
-          return `<b>[명도 대비의 정석 (${pt('color', p.pts, '상·하의 명도 대비', 'A')})]</b> ${vs}의 명도 차이가 <b>${p.d}포인트</b>입니다. 40포인트 이상이면 상체와 하체가 또렷하게 분리되어 비율이 안정적으로 읽힙니다.`;
-        }
-        if (p.kind === 'tonal') {
-          tags.push('#톤온톤정석');
-          return `<b>[톤온톤 배색 (${pt('color', p.pts, '톤온톤', 'A')})]</b> ${J.wa(who)} ${J.ga(bN)} 같은 ${TONE_KO[it.tone]} 계열 안에서 밝기 차이 <b>${p.d}포인트</b>를 둡니다. 색 수는 절제하면서 깊이감을 내는 배색입니다.`;
-        }
-        if (p.kind === 'complement' && p.deep) {
-          tags.push('#보색대비');
-          return `<b>[어두운 네이비 ↔ 브라운 (${pt('color', p.pts, '어두운 보색', 'A')})]</b> ${vs}${P.eun(bN)} 차가운 블루 계열과 따뜻한 어스 계열의 클래식한 조합이지만, 둘 다 아주 어두워 색의 온도 차이가 눈에 잘 띄지 않습니다. 공식은 맞고 효과는 절반입니다. 한쪽을 밝게 가면 제대로 살아납니다.`;
-        }
-        if (p.kind === 'complement') {
-          tags.push('#보색대비');
-          return `<b>[블루 ↔ 카키·브라운 보색 (${pt('color', p.pts, '블루↔어스 보색', 'A')})]</b> ${J.wa(who)} ${J.eun(bN)} 차가운 블루 계열과 따뜻한 어스 계열의 조합입니다. 블루 셔츠에 카키 치노, 네이비에 브라운처럼 명도가 비슷해도 색의 온도로 분리되는 클래식 공식입니다.`;
-        }
-        if (p.kind === 'mid') {
-          tags.push('#중간명도대비');
-          return `<b>[명확한 명도 분리 (${pt('color', p.pts, '상·하의 명도 대비', 'A')})]</b> ${vs}의 명도 차이가 ${p.d}포인트로 충분히 구분됩니다. 차이가 클수록 점수가 오르고 40포인트부터 만점(+10점)입니다.`;
-        }
-        if (p.kind === 'soft') {
-          tags.push('#밝은톤배색');
-          return `<b>[밝은 색끼리의 부드러운 배색 (${pt('color', p.pts, '밝은 색끼리의 배색', 'A')})]</b> ${vs}의 밝기 차이는 ${p.d}포인트로 작지만, 밝은 색끼리는 경계가 흐려도 답답하지 않고 부드럽게 이어집니다. 그레이 스웨트나 화이트 셔츠에 카키 치노처럼 아이비 스타일에서 오래 써 온 조합입니다. 또렷한 대비만큼의 힘은 없어 점수는 중간입니다.`;
-        }
-        if (p.kind === 'flat') {
-          tags.push('#톤인톤배색');
-          return `<b>[대비가 약한 배색 (${pt('color', p.pts, '약한 명도 대비', 'A')})]</b> ${vs}${P.eun(bN)} 계열은 다르지만 밝기 차이가 ${p.d}포인트뿐이라 경계가 흐리고 가라앉은 인상입니다. 밝은 셔츠 칼라나 대비되는 아우터로 분리를 만들어 주세요.`;
-        }
-        return `<b>[무난한 배색 (${pt('color', p.pts, '무난한 명도 대비', 'A')})]</b> ${vs}${P.eun(bN)} 충돌 없이 이어지지만 명도 차이가 ${p.d}포인트로 크지 않아 인상이 평범합니다.`;
-      };
+      // 상체 색 면: 아우터를 입으면 열린 아우터(면적 약 70%)와 앞판 이너(약 30%)를 면적 비율로 함께 본다.
+      // 둘 중 더 좋은 쪽만 고르면 아우터를 걸치는 것만으로 '두 번의 기회'가 생겨 구조적으로 유리해지기 때문이다.
+      // 단, 한쪽이 하의와 정확히 같은 색이면(컬러 컬럼·프레임 배색 — ③에서 판정) 그 면은 빼고 다른 한쪽만 본다.
+      const OUTER_W = 0.7;
+      const surfaces = !outerPair ? [{ it: mainTop, name: tN, p: innerPair, w: 1 }]
+        : innerPair.kind === 'clash' && outerPair.kind !== 'clash' ? [{ it: outer, name: oN, p: outerPair, w: 1 }]
+        : outerPair.kind === 'clash' && innerPair.kind !== 'clash' ? [{ it: mainTop, name: tN, p: innerPair, w: 1 }]
+        : [{ it: outer, name: oN, p: outerPair, w: OUTER_W }, { it: mainTop, name: tN, p: innerPair, w: 1 - OUTER_W }];
+      const blend = f => Math.round(surfaces.reduce((sum, x) => sum + x.w * f(x), 0));
+      const pair = surfaces[0].p, pTop = surfaces[0].it, pTopN = surfaces[0].name;
+      const wPct = x => `${Math.round(x.w * 100)}%`;
+      let lessonA = '', lessonB = '';
+      const tagsA = [], tagsB = [];   // 트랙별 태그: 판정된 트랙의 것만 화면에 남긴다
 
-      // 해설은 세 갈래로 모은다: lessonA(대비 트랙) · lessonB(톤 트랙) · lessonG(두 트랙 공통). 마지막에 판정된 트랙의 것만 보여 준다
-      let colorLesson = '', lessonA = '', lessonB = '', lessonG = '';
-      // ---- 의도된 같은 색: 경우의 수 (공통) ----
-      // 원칙: 같은 색이면 '정확히' 맞추거나, 아니면 확실히 대비시킨다. 어정쩡하게 비슷한 것이 가장 나쁘다.
-      // 정확히 맞춘 같은 색은 소재가 다르고(기모·능직·나일론) 뉴트럴이면 의도된 룩으로 읽힌다.
-      const sameColor = (x, y) => x.tone === y.tone && Math.abs(x.lightness - y.lightness) <= 8 && deltaE(x, y) < 6;
-      const tonalNeutral = i => ['mono', 'navy', 'earth'].includes(i.tone) && i.chroma < 25;
-      // 셔츠의 칼라·밑단이 원톤을 끊어 주는가 (하의와 명도 40 이상 차이)
-      const shirtBreak = mode === 'layered' && Math.abs(shirt.lightness - bottom.lightness) >= 40;
-      if (innerPair.kind === 'clash' && mainTop.category === 'sweat') {
-        const fullMono = outer.none || sameColor(outer, bottom);
-        if (fullMono && tonalNeutral(bottom)) {
-          tags.push('#의도된원톤');
-          lessonG += `<br><br>🟫 <b>의도된 원톤 (${pt('color', 2, '의도된 원톤')}):</b> ${outer.none ? '' : oN + ', '}${sN}, ${J.eul(bN)} 같은 색으로 정확히 맞췄습니다. ${outer.none ? '기모 스웨트와 치노 능직' : '나일론·기모·능직'}처럼 소재가 달라 '한 벌'이 아니라 일부러 한 톤으로 맞춘 룩으로 읽히고, 2026 F/W 런웨이에도 머리부터 발끝까지 한 톤으로 맞춘 룩이 많습니다. 명도 대비가 없는 대신 실루엣과 질감이 주인공입니다.`
-            + (shirtBreak ? ` <b>${hN}의 칼라와 밑단이 원톤을 한 번씩 끊어 줘(${pt('color', 3, '원톤을 끊는 셔츠')})</b> 단조롭지 않습니다.` : ` 밝은 셔츠 깃이나 흰 스니커로 원톤을 한 번 끊어 주면 한 단계 올라갑니다.`);
+      // ---- 대비 트랙(A): 명도·색온도 대비로 상·하를 나누는 클래식·프레피 공식 ----
+      {
+        const KIND = { strong: '명도 대비', tonal: '톤온톤', complement: '블루↔어스 색온도 대비', mid: '명도 분리', soft: '밝은 색끼리', flat: '약한 대비', plain: '평범한 대비', clash: '같은 색' };
+        const kindOf = x => x.p.kind === 'complement' && x.p.deep ? '어두운 색온도 대비' : KIND[x.p.kind];
+        const TAG = { strong: '#고명도대비', tonal: '#톤온톤', complement: '#색온도대비', mid: '#중간명도대비', soft: '#밝은톤배색', flat: '#약한대비' };
+        if (TAG[pair.kind]) tagsA.push(TAG[pair.kind]);
+        const n = blend(x => x.p.pts);
+        if (surfaces.length === 1) {
+          const p = pair, vs = `${pTopN}(명도 ${pTop.lightness})${P.wa(pTopN)} ${bN}(명도 ${bottom.lightness})`;
+          const why = {
+            clash: `${J.wa(pTopN)} ${J.ga(bN)} 같은 색(ΔE00 6 미만)이라 명도 대비 가점은 없습니다. 의도된 원톤 여부는 ③에서 판정합니다.`,
+            strong: `${vs}의 명도 차이 <b>${p.d}</b>. 40 이상이면 위아래 두 색 면이 또렷하게 갈리고, ${CONTRAST_FULL} 이상에서 만점(+${CONTRAST_MAX})입니다.`,
+            tonal: `${vs}${P.eun(bN)} 같은 ${TONE_KO[pTop.tone]} 계열 안에서 명도만 ${p.d} 차이 납니다. 색 수는 하나로 절제하면서 깊이를 만드는 배색입니다.`,
+            complement: p.deep ? `${vs}${P.eun(bN)} 차가운 블루 계열과 따뜻한 어스 계열이지만 둘 다 명도 30 미만이라 온도 차이가 잘 드러나지 않습니다. 이런 조합은 톤 트랙(B)에서 제값을 받습니다.`
+              : `${vs}${P.eun(bN)} 차가운 블루 계열과 따뜻한 어스 계열입니다. 명도가 가까워도 색온도로 분리되는 클래식 공식이라 최소 +6점을 보장합니다.`,
+            mid: `${vs}의 명도 차이 ${p.d}. 차이가 클수록 연속으로 오르고 ${CONTRAST_FULL}부터 만점(+${CONTRAST_MAX})입니다.`,
+            soft: `${vs}${P.eun(bN)} 둘 다 명도 70 이상이라 차이(${p.d})가 작아도 답답하지 않게 이어집니다. 다만 대비의 힘은 약해 중간 점수입니다.`,
+            flat: `${vs}${P.eun(bN)} 계열은 다르지만 명도 차이가 ${p.d}뿐이라 위아래가 흐리게 붙습니다.`,
+            plain: `${vs}의 명도 차이가 ${p.d}로 크지 않습니다.`
+          }[p.kind];
+          lessonA += `<b>[${kindOf(surfaces[0])} (${p.kind === 'clash' ? '±0점' : pt('structure', n, kindOf(surfaces[0]), 'A')})]</b> ${why}`;
+          if (outerPair) lessonA += ` (${surfaces[0].it === outer ? tN : oN}${P.eun(surfaces[0].it === outer ? tN : oN)} 하의와 같은 색이라 이 대비에서 빼고 ③에서 컬러 컬럼·프레임 배색으로 판정합니다.)`;
         } else {
-          tags.push('#모노크롬');
-          lessonG += fullMono
-            ? `<br><br>🟫 <b>채도 있는 색의 원톤 (±0점):</b> ${J.wa(sN)} ${J.ga(bN)} 같은 색입니다. 뉴트럴이 아닌 색을 위아래로 맞추면 개성은 강하지만 호불호가 큽니다.`
-            : `<br><br>🟫 <b>이너와 하의가 같은 색 (±0점):</b> ${J.wa(sN)} ${J.ga(bN)} 같은 색입니다. 기모 스웨트와 치노 능직처럼 소재가 달라 한 벌로 보이지는 않습니다.`;
+          lessonA += `<b>[상체 ↔ 하의 대비 (${pt('structure', n, '상체(아우터·이너) ↔ 하의 대비', 'A')})]</b> 앞을 연 아우터와 이너가 함께 상체 색 면을 이루므로 면적 비율로 합산합니다.<br>`
+            + surfaces.map(x => `· ${x.name}(명도 ${x.it.lightness}, 면적 약 ${wPct(x)}) ↔ ${bN}(명도 ${bottom.lightness}): 차이 ${x.p.d} · ${kindOf(x)} ${x.p.pts}점`).join('<br>')
+            + `<br>두 면이 모두 하의와 잘 갈려야 만점(+${CONTRAST_MAX})입니다. 더 좋은 한쪽만 고르지 않으므로 아우터를 걸친다고 유리해지지 않습니다.`;
         }
-        if (outerPair && outerPair.kind !== 'clash') {
-          lessonA += `${J.ga(oN)} 하의와 분리를 만들어 줍니다. ${pairText(outerPair, oN, outer)}`;
-          // 컬러 컬럼: 이너와 하의가 한 색으로 이어지고, 앞을 연 아우터가 대비되며 양옆을 감싼다
-          if (Math.abs(outer.lightness - bottom.lightness) >= 25) {
-            tags.push('#컬러컬럼');
-            lessonG += `<br><br>🏛️ <b>컬러 컬럼 (${pt('color', 4, '컬러 컬럼')}):</b> ${J.wa(sN)} ${J.ga(bN)} 같은 색으로 목부터 발목까지 한 줄로 이어지고, 앞을 연 ${J.ga(oN)} 양옆을 대비색으로 감쌉니다. 세로선이 하나로 길게 읽혀 키가 커 보이는, 스타일리스트들이 일부러 쓰는 기법입니다.`;
-          }
-        } else {
-          lessonA += `상·하의가 같은 색이라 명도 대비 가점은 없습니다.`;
-        }
-      } else if (innerPair.kind === 'clash') {
-        tags.push('#톤겹침주의');
-        lessonG += `<br><br>⚠️ <b>셔츠와 하의가 같은 색 (${pt('color', outer.none ? -6 : -4, '셔츠 = 하의 색')}):</b> ${hN}(명도 ${shirt.lightness})${P.wa(hN)} ${bN}(명도 ${bottom.lightness})${P.ga(bN)} 사실상 같은 색입니다. 스웨트와 달리 셔츠와 바지는 둘 다 매끈한 직물이라, 같은 색이면 원톤이 아니라 짝이 안 맞는 셋업처럼 보이기 쉽습니다.`;
-        lessonA += (outerPair && outerPair.kind !== 'clash') ? `${J.ga(oN)} 하의와 분리를 만들어 줍니다. ${pairText(outerPair, oN, outer)}` : `상·하의가 같은 색이라 명도 대비 가점은 없습니다.`;
-      } else {
-        lessonA += pairText(pair, useOuter ? oN : tN, useOuter ? outer : mainTop);
-        if (useOuter) lessonA += ` 아우터를 입으면 상체의 주된 색은 아우터라서 ${oN} 기준으로 판정했습니다(${tN} 기준이면 +${innerPair.pts}점).`;
       }
-      // 정면 배색 보정: 아우터는 앞을 열어 입으므로 정면에서는 이너와 하의가 넓게 맞닿는다.
-      // 아우터↔하의 점수를 채택했더라도 이너↔하의가 대비 없이 흐리거나(flat) 어정쩡한 근접색(ΔE00 6~8)이면 그 몫을 덜어 낸다.
-      // 이너 = 하의(clash)는 의도된 원톤·컬러 컬럼 판정에서 다루므로 여기서는 제외한다
-      const innerBottomDE = deltaE(mainTop, bottom);
-      const innerNear = innerBottomDE >= 6 && innerBottomDE < 8;
-      if (useOuter && innerPair.kind !== 'clash' && (innerPair.kind === 'flat' || innerNear)) {
-        tags.push('#정면배색주의');
-        lessonA += `<br><br>⚠️ <b>정면 배색 보정 (${pt('color', -2, '정면 이너 ↔ 하의 배색', 'A')}):</b> 아우터는 앞을 열어 입어서 정면에서는 ${J.wa(tN)} ${J.ga(bN)} 넓게 맞닿습니다. ${oN} 덕분에 바깥 윤곽은 분리되지만, 가운데 ${innerNear ? `두 옷의 색차가 ${innerBottomDE}로 같은 색(6 미만)도 확실히 다른 색(8 이상)도 아닌 어정쩡한 거리라 맞추다 만 것처럼 보입니다` : `두 옷은 계열이 다른데 밝기 차이가 ${innerPair.d}포인트뿐이라 경계가 흐립니다`}. 아우터 점수가 이 부분까지 가려 주지는 못합니다.`;
-      }
-      const tailored = ['blazer', 'coat', 'jacket'].includes(outer.style || 'jacket');
-      if (outerPair && outerPair.kind === 'clash' && tailored) {
-        tags.push('#셋업착시');
-        lessonG += `<br><br>⚠️ <b>아우터와 하의가 같은 색 (${pt('color', -4, '아우터 = 하의 색')}):</b> ${J.wa(oN)} ${J.ga(bN)} 같은 색이라 셋업처럼 보이지만, 원단이 달라 짝이 안 맞는 정장으로 읽힙니다.`;
-      }
-      // 프레임 배색: 블루종이 하의와 같은 계열로 바깥 틀을 만들고 이너가 대비된다
-      const outerBlendsWithBottom = !outer.none && outer.tone === bottom.tone && Math.abs(outer.lightness - bottom.lightness) <= 12;
-      if (outerBlendsWithBottom && !tailored && Math.abs(mainTop.lightness - bottom.lightness) >= 25) {
-        tags.push('#프레임배색');
-        lessonG += `<br><br>🖼️ <b>프레임 배색 (±0점):</b> ${J.wa(oN)} ${J.ga(bN)} 같은 계열로 바깥 틀을 만들고, 가운데 ${J.ga(tN)} 포인트가 됩니다. 의도된 배색이라 감점은 없습니다. 다만 눈에 보이는 큰 면적(아우터와 하의)이 같은 색이라, 블루 × 카키 같은 추가 배색 가점은 주지 않습니다.`;
-      }
-
-      // ---- 대비 트랙(A): 명도 차이로 상·하의를 나누는 클래식·프레피 공식 ----
-      // 명도 3단 구성: 서로 18포인트 이상 떨어진 세 단계(어두움·중간·밝음)가 모두 있으면 입체감이 생긴다
-      // 면적을 반영한다: 큰 면적(아우터·겉 상의·하의)만으로 세 단계가 서면 +3,
-      // 스웨트 안 셔츠(목선 1.5cm 칼라·밑단)를 넣어야만 세 단계가 되면 작은 면적이라 +1
+      // 명도 구조: 큰 색 면을 18 미만 간격끼리 한 블록으로 묶는다.
+      // 서로 18 이상 떨어진 세 블록(3단 리듬)이든, 35 이상 떨어진 두 블록(깔끔한 2단)이든 같은 +3 — 2벌 단품이 구조적으로 불리하지 않다
       const STEP = 18;
-      const findSteps = list => {
-        const Ls = [...new Set(list.map(i => i.lightness))].sort((a, b) => a - b);
-        for (let i = 0; i < Ls.length; i++) for (let j = i + 1; j < Ls.length; j++) for (let k = j + 1; k < Ls.length; k++) {
-          if (Ls[j] - Ls[i] >= STEP && Ls[k] - Ls[j] >= STEP) return [Ls[i], Ls[j], Ls[k]];
+      const blocks = (() => {
+        const Ls = major.map(i => i.lightness).sort((a, b) => a - b), out = [[Ls[0]]];
+        for (let k = 1; k < Ls.length; k++) { if (Ls[k] - Ls[k - 1] < STEP) out[out.length - 1].push(Ls[k]); else out.push([Ls[k]]); }
+        return out;
+      })();
+      const blockGap = blocks.length === 2 ? Math.min(...blocks[1]) - Math.max(...blocks[0]) : 0;
+      if (blocks.length >= 3) {
+        tagsA.push('#명도3단리듬');
+        lessonA += `<br><br>🎚️ <b>명도 3단 리듬 (${pt('structure', 3, '명도 3단 리듬', 'A')}):</b> 큰 색 면이 어두움(${blocks[0].join('·')})·중간(${blocks[1].join('·')})·밝음(${blocks[2].join('·')}) 세 단계로 18 이상씩 떨어져 있습니다.`;
+      } else if (blocks.length === 2 && blockGap >= 30) {
+        const n = blockGap >= 40 ? 3 : 1;
+        tagsA.push('#명도2단블록');
+        lessonA += `<br><br>🎚️ <b>깔끔한 2단 명도 블록 (${pt('structure', n, '깔끔한 2단 명도 블록', 'A')}):</b> 큰 색 면이 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')}) 두 덩어리로 ${blockGap} 떨어져 갈립니다. 간격 40 이상이면 3단 리듬과 같은 +3점입니다(30~39는 +1) — 옷을 몇 벌 입었는지가 아니라 명도 구조가 정돈됐는지를 봅니다.`;
+      } else if (major.length >= 2) {
+        lessonA += `<br><br>🎚️ <b>명도 구조 (±0점):</b> 큰 색 면의 명도(${major.map(i => i.lightness).join('·')})가 18 이상 간격의 3단도, 30 이상 갈린 2단 블록도 아니라 구조 가점은 없습니다.`;
+      }
+      // 색상·색온도 궁합: 명도 대비와 별개로 '어떤 색끼리' 만났는가. 상체 색 면마다 해당하는 공식 중 가장 큰 하나를 고르고 면적 비율로 합산
+      // 블루 × 어스 색온도 대비(7/6) > 올리브·데님의 중화(5) > 같은 계열 톤온톤(4) > 화이트 캔버스(3) > 무채색 × 어스(2) > 무채색끼리 명도만(1) > 그 외 0
+      {
+        const greenPair = (c, e) => c.hue < 255 && e.hue > 100;
+        const harmonyFor = x => {
+          const top = x.it, p = x.p, cands = [];
+          if (p.kind === 'clash') return null;
+          if (bottom.tone === 'earth' && isCool(top) && !greenPair(top, bottom)) {
+            const khaki = bottom.lightness >= 60;
+            cands.push({ n: p.kind === 'complement' ? 3 : (khaki ? 7 : 6), label: khaki ? '블루 × 카키 색온도 대비' : '블루 × 다크 어스 색온도 대비', tag: '#블루어스',
+              text: `${khaki ? '블루·네이비 × 카키·카멜' : '블루·네이비 × 브라운·올리브'} — 차가운 색과 따뜻한 색이 서로를 살리는 가장 오래 검증된 색온도 대비${p.kind === 'complement' ? '(대비 판정에서 이미 최소점을 보장받아 덤 +3)' : ''}` });
+          }
+          if (isOlive(bottom) && (['mono', 'navy'].includes(top.tone) || top.lightness >= 70)) cands.push({ n: 5, label: '올리브의 중화 작용', tag: '#올리브', text: `채도가 빠진 올리브(채도 ${bottom.chroma})는 무채색·네이비·밝은 색 어디에나 붙는 '제2의 데님'` });
+          if (isDenim(bottom) && ['mono', 'earth'].includes(top.tone)) cands.push({ n: 5, label: '데님 × 뉴트럴', tag: '#데님', text: `중청 데님의 푸른 기가 무채색·어스 색과 색온도로 분리를 만듦` });
+          if (top.tone !== 'mono' && sameFamily(top, bottom) && p.d >= 18) cands.push({ n: 4, label: '같은 계열 톤온톤', tag: '#톤온톤', text: `같은 ${TONE_KO[bottom.tone]} 계열에서 명도만 ${p.d} 차이 — 색상은 하나로 통일` });
+          if (((bottom.tone === 'earth' && top.tone === 'mono') || (bottom.tone === 'mono' && top.tone === 'earth')) && p.d >= 25) cands.push({ n: 2, label: '무채색 × 어스 뉴트럴', tag: '#뉴트럴', text: `무채색과 따뜻한 어스 뉴트럴이 명도 차이 ${p.d}로 갈림 — 무채색끼리보다 온기가 있음` });
+          // 화이트 캔버스: 명도 90 이상·채도 8 미만의 화이트·오프화이트는 어떤 하의 색과도 부딪히지 않는 보편 뉴트럴
+          if (top.lightness >= 90 && top.chroma < 8 && bottom.lightness < 90) cands.push({ n: 3, label: '화이트 캔버스', tag: '#화이트캔버스', text: `화이트·오프화이트(명도 ${top.lightness})는 어떤 하의 색도 받아 주는 보편 뉴트럴 캔버스` });
+          if (bottom.lightness <= 30 && bottom.tone === 'mono' && top.tone === 'mono' && top.lightness >= 70) cands.push({ n: 1, label: '무채색 명도 대비', tag: '#무채색', text: `밝은 무채색 × 딥 차콜·블랙의 그레이스케일 — 깔끔하지만 색온도의 이야기가 없음` });
+          return cands.length ? cands.reduce((m, c) => (c.n > m.n ? c : m)) : null;
+        };
+        const hs = surfaces.map(x => ({ x, h: harmonyFor(x) }));
+        const n = blend(x => (hs.find(e => e.x === x).h || { n: 0 }).n);
+        const main = hs.filter(e => e.h).sort((u, v) => v.h.n * v.x.w - u.h.n * u.x.w)[0];
+        if (main) tagsA.push(main.h.tag);
+        if (n) {
+          lessonA += `<br><br>🌡️ <b>색상·색온도 궁합 (${pt('structure', n, surfaces.length > 1 ? `색상 궁합 (${main.h.label} 중심)` : main.h.label, 'A')}):</b> `
+            + (surfaces.length === 1 ? `${main.h.text}.`
+              : hs.map(e => `${e.x.name}(면적 약 ${wPct(e.x)}) × ${bN}: ${e.h ? `${e.h.label} ${e.h.n}점 — ${e.h.text}` : '검증된 공식 없음 0점'}`).join('<br>') + '<br>상체 두 면의 궁합을 면적 비율로 합산했습니다.');
+        } else {
+          lessonA += `<br><br>🌡️ <b>색상·색온도 궁합 (±0점):</b> 상·하의 색상 관계가 블루 × 어스, 올리브·데님 중화, 톤온톤 같은 검증된 공식에 해당하지 않습니다.`;
         }
-        return null;
-      };
-      const majorSteps = major.length >= 3 ? findSteps(major) : null;
-      const steps = majorSteps || findSteps(visible);
-      if (steps) {
-        tags.push('#명도3단구성');
-        lessonA += majorSteps
-          ? `<br><br>🎚️ <b>명도 3단 구성 (${pt('color', 3, '명도 3단 구성', 'A')}):</b> 큰 면적의 옷만으로 어두움(${steps[0]})·중간(${steps[1]})·밝음(${steps[2]})이 서로 ${STEP}포인트 이상 떨어져 세 단계로 읽힙니다. 두 가지 밝기만 있는 룩보다 평면적이지 않고 입체감이 생깁니다.`
-          : `<br><br>🎚️ <b>칼라가 만드는 명도 3단 (${pt('color', 1, '명도 3단 (셔츠 칼라·밑단 포함)', 'A')}):</b> 어두움(${steps[0]})·중간(${steps[1]})·밝음(${steps[2]})의 세 단계가 있지만, 그중 한 단계는 ${hN}의 칼라와 밑단이 만듭니다. 목선 1.5cm·밑단 몇 cm의 작은 면적이라 큰 옷만으로 세 단계를 세운 룩(+3)보다 입체감이 약해 +1로 봅니다.`;
       }
-      // 전신 다크: 대비 트랙에서는 밝은 면이 없으면 윤곽이 묻힌다고 본다 (톤 트랙에서는 톤 단계로 따로 평가)
-      const allDark = visible.length >= 3 && visible.every(i => i.lightness < 32);
-      if (allDark) {
-        tags.push('#전신다크');
-        lessonA += `<br><br>⚠️ <b>밝은 포인트 없는 전신 다크 (${pt('color', -3, '전신 다크', 'A')}):</b> 명도 대비로 보면 밝은 면이 없어 윤곽이 묻힙니다. 셔츠 깃·밑단으로 밝은 면을 하나 두면 대비 트랙 점수가 오릅니다.`;
+      // 상·하 색상 충돌: 둘 다 뉴트럴이 아닌 유채색인데 유사·같은 온도·뮤트 보색 어느 것도 아니면 (상체 면적 비율로)
+      {
+        const clashes = surfaces.filter(x => hueRelation(x.it, bottom) === 'clash');
+        const n = blend(x => (clashes.includes(x) ? -3 : 0));
+        if (n < 0) {
+          tagsA.push('#색상충돌');
+          lessonA += `<br><br>⚠️ <b>상·하 색상 충돌 (${pt('structure', n, '상·하 색상 충돌', 'A')}):</b> ${clashes.map(x => `${x.name} × ${bN} (색상 차 ${hueGap(x.it, bottom)}°)`).join(', ')} — 유사색도 같은 색온도도 뮤트 보색도 아닌 유채색끼리입니다.`;
+        }
       }
-      // 블루·네이비 상의 × 카키·카멜 하의: 아이비부터 네오프레피까지 이어지는 남성복의 기본 공식
-      // 이중 가점 방지: 상·하의 대비 판정이 이미 '블루↔어스 보색'으로 이 배색을 인정했으면 다시 더하지 않는다(±0).
-      // 명도 대비 만점(strong)을 받은 쌍은 분리는 이미 반영됐고 색온도 대비만 덤이라 +1, 그 밖에는 +2
-      const khaki = bottom.tone === 'earth' && bottom.lightness >= 60;
-      const coolOuter = !outer.none && isCool(outer);
-      if (khaki && (isCool(mainTop) || coolOuter) && !outerBlendsWithBottom) {
-        tags.push('#블루카키클래식');
-        const who = coolOuter ? oN : tN;
-        const bk = pair.kind === 'complement' ? 0 : pair.kind === 'strong' ? 1 : 2;
-        lessonA += `<br><br>🇺🇸 <b>블루 × 카키 아메리칸 클래식 (${pt('color', bk, '블루 × 카키 클래식', 'A')}):</b> ${J.wa(who)} ${J.eun(bN)} '블루에 카키'라는 남성복의 기본 공식입니다. 네이비 블레이저에 카키 치노, 블루 옥스포드에 카키 치노가 대표적이고, 아이비 스타일부터 2026 네오프레피까지 디자이너들이 가장 오래 써 온 배색입니다. `
-          + (bk === 0 ? `같은 배색을 위의 '블루↔어스 보색'에서 이미 점수로 인정했으므로 중복 가점은 없습니다.`
-            : bk === 1 ? `상·하의 분리는 위의 명도 대비 만점에 이미 반영됐고, 차가운 색 × 따뜻한 색의 온도 대비만 덤으로 더합니다.`
-            : `명도 대비 점수와 별개로 차가운 색 × 따뜻한 색의 온도 대비를 조금 더합니다.`);
-      }
-      if (isOlive(bottom) && (['mono', 'navy'].includes(mainTop.tone) || mainTop.lightness >= 70)) {
-        lessonA += `<br><br>💡 <b>올리브 하의의 중화 작용 (${pt('color', 2, '올리브 하의', 'A')}):</b> 채도가 빠진 올리브는 무채색·네이비·베이지 어디에나 어울려 '제2의 데님'으로 불립니다.`;
-      }
-      if (isDenim(bottom) && ['mono', 'earth'].includes(mainTop.tone)) {
-        lessonA += `<br><br>👖 <b>데님의 범용성 (${pt('color', 2, '데님 하의', 'A')}):</b> 중청 데님은 그레이·블랙·화이트·크림·브라운 어떤 뉴트럴 상의와도 맞는 남성복의 기본 파트너입니다. 명도가 비슷해도 데님의 푸른 색감이 상의와 분리를 만듭니다.`;
-      }
-      if (bottom.lightness <= 30 && ['mono', 'earth'].includes(bottom.tone) && mainTop.lightness >= 70) {
-        tags.push('#2026딥뉴트럴');
-        lessonA += `<br><br>🖤 <b>딥 뉴트럴 하의 + 밝은 상의 (${pt('color', 3, '딥 뉴트럴 하의 + 밝은 상의', 'A')}):</b> 차콜·딥 초콜릿 하의를 밝은 상의로 받쳐, 어두운 톤의 무게감과 가벼운 상체 대비를 동시에 얻었습니다. 그레이 플란넬 바지에 밝은 상의라는 클래식 공식과도 같습니다.`;
+      // 전신 다크: 대비 트랙에서는 밝은 면이 없으면 윤곽이 묻힌다 (톤 트랙에서는 톤 단계로 따로 평가)
+      if (major.length >= 2 && major.every(i => i.lightness < 32)) {
+        tagsA.push('#전신다크');
+        lessonA += `<br><br>⚠️ <b>밝은 면이 없는 다크 (${pt('structure', -4, '전신 다크', 'A')}):</b> 큰 색 면이 모두 명도 32 미만이라 대비 기준으로는 윤곽이 묻힙니다. 이런 룩은 톤 트랙(B)의 깊이·톤 단계로 평가받습니다.`;
       }
 
-      // ---- 톤 트랙(B): 명도 대비 대신 채도·색온도·톤 단계의 통일로 완성되는 2026 F/W식 배색 ----
-      // 면적이 큰 옷(아우터·겉 상의·하의) 전체를 함께 본다. 한 쌍만 떼어 보지 않는다
+      // ---- 톤 트랙(B): 명도 대비 대신 탁도·색온도·톤 단계·깊이의 통일로 완성되는 2026 F/W식 배색 ----
       const majL = major.map(i => i.lightness);
       const spread = Math.max(...majL) - Math.min(...majL);
-      const mutedOK = i => i.chroma <= 22 || isDenim(i);
+      const mutedOK = i => i.chroma <= 22 || isDenim(i) || i.tone === 'burgundy';
       // 색이 있는 옷 (정확히 같은 색은 한 벌로 센다: 원톤이 '유사색 조화'로 이중 계산되지 않게)
       const chromatic = major.filter(i => i.tone !== 'mono' && i.chroma >= 6).filter((x, k, arr) => !arr.slice(0, k).some(y => sameColor(x, y)));
       const hasNeutralBase = major.some(i => i.tone === 'mono' || i.chroma < 6);
-      const hueGap = (x, y) => { const d = Math.abs(x.hue - y.hue); return Math.min(d, 360 - d); };
       const maxHueGap = chromatic.length >= 2 ? Math.max(...chromatic.flatMap(x => chromatic.map(y => hueGap(x, y)))) : 0;
       const temps = new Set(chromatic.map(i => i.temp).filter(t => t !== 'neutral'));
-      const allDeep = major.every(i => i.lightness <= 46);   // 반올림 명도 45~46(회색빛 카키 등)이 경계에서 떨어지지 않게
-      // 큰 면적끼리 명도 차이가 크면 이미 대비로 읽히는 룩이라 톤 트랙 대상이 아니다.
-      // 경계 절벽 완화: 35까지는 그대로, 36~45는 톤 트랙 가점이 선형으로 줄고, 46부터 해당 없음 (예전 40/41 한 끗 차이의 계단을 없앤다)
+      const allDeep = major.every(i => i.lightness <= 46);
+      // 경계 감쇠: 명도 폭 35까지는 그대로, 36~45는 톤 트랙 가점이 선형으로 줄고, 46부터 해당 없음
       const TONE_FULL = 35, TONE_OFF = 46;
       const toneTrackOn = spread < TONE_OFF;
       const toneFade = spread <= TONE_FULL ? 1 : (TONE_OFF - spread) / (TONE_OFF - TONE_FULL);
       if (toneTrackOn) {
         const parts = [];
-        // ① 탁도(채도의 결) 통일: 모두 채도 22 이하의 뮤트 톤이면 고급스럽게 가라앉는다
-        // 탁도 통일은 톤 트랙의 전제 조건이라 가점은 작게, 깨지면 크게 본다
-        if (major.every(mutedOK)) parts.push(`<b>탁도 통일 (${pt('color', 1, '탁도 통일', 'B')})</b> 큰 면적의 옷이 모두 채도를 낮춘 뮤트 톤이라 결이 하나로 모입니다.`);
+        // ① 탁도(채도의 결) 통일
+        if (major.every(mutedOK)) parts.push(`<b>탁도 통일 (${pt('structure', 1, '탁도 통일', 'B')})</b> 큰 색 면이 모두 채도 22 이하의 뮤트 톤이라 결이 하나로 모입니다.`);
         else {
           const loud = major.filter(i => !mutedOK(i));
-          parts.push(`<b>탁도 불일치 (${pt('color', -3, '탁도 불일치', 'B')})</b> ${loud.map(i => i.short || i.name).join(', ')}의 채도가 튀어 뮤트 톤의 결이 깨집니다.`);
+          parts.push(`<b>탁도 불일치 (${pt('structure', -4, '탁도 불일치', 'B')})</b> ${loud.map(i => `${nameOf(i)}(채도 ${i.chroma})`).join(', ')}의 채도가 튀어 뮤트 톤의 결이 깨집니다.`);
         }
         // ② 색상·색온도 조화
-        let hueHarmony = false;   // 색이 있는 옷 2벌 이상이 색상·온도로 조화를 이루는가
-        if (chromatic.length === 1 && !hasNeutralBase) parts.push(`<b>한 색의 원톤 (±0점)</b> 큰 면적이 모두 같은 색이라 색의 조화는 원톤 판정에서 다룹니다.`);
-        else if (chromatic.length === 1 && mutedOK(chromatic[0]) && ['earth', 'navy', 'green', 'blue', 'mauve'].includes(chromatic[0].tone) && (hueHarmony = true)) parts.push(`<b>무채색 + 뮤트 한 색 (${pt('color', 4, '무채색 + 뮤트 한 색', 'B')})</b> 그레이·블랙 바탕에 ${chromatic[0].short || chromatic[0].name}의 가라앉은 색 하나를 얹었습니다. 그레이 × 브라운, 차콜 × 더스티 블루처럼 무채색이 뮤트 컬러 하나를 조용히 받치는 조합입니다.`);
-        else if (chromatic.length <= 1) parts.push(`<b>무채색 바탕 (${pt('color', 1, '무채색 바탕', 'B')})</b> 색이 있는 옷이 ${chromatic.length ? '한 가지뿐이라' : '없어'} 무채색이 나머지를 조용히 받쳐 줍니다.`);
-        // 유사색이라도 밝기가 거의 같은데(명도 차 5 이하) 색상이 15° 이상 어긋나면(틸 스웨트 ↔ 중청 데님) 같은 색을 맞추다 만 것처럼 보인다.
-        // 이때는 유사색 가점을 줄이고(+2) '조화'로 인정하지 않아, 딥 톤·키 컬러 가점이 연쇄로 붙지 않게 한다
+        let hueHarmony = false;
+        if (chromatic.length === 1 && !hasNeutralBase) parts.push(`<b>한 색의 원톤 (±0점)</b> 큰 색 면이 모두 같은 색이라 색의 조화는 ③ 원톤 판정에서 다룹니다.`);
+        else if (chromatic.length === 1 && mutedOK(chromatic[0]) && ['earth', 'navy', 'green', 'blue', 'mauve', 'burgundy'].includes(chromatic[0].tone) && (hueHarmony = true)) parts.push(`<b>무채색 + 뮤트 한 색 (${pt('structure', 4, '무채색 + 뮤트 한 색', 'B')})</b> 무채색 바탕에 ${nameOf(chromatic[0])}의 가라앉은 색 하나를 얹었습니다. 블랙 × 네이비, 그레이 × 브라운처럼 무채색이 뮤트 컬러 하나를 조용히 받칩니다.`);
+        else if (chromatic.length <= 1) parts.push(`<b>무채색 바탕 (${pt('structure', 1, '무채색 바탕', 'B')})</b> 색이 있는 면이 ${chromatic.length ? '한 가지뿐이고 뮤트하지 않아' : '없어'} 무채색이 나머지를 받칩니다.`);
         else if (maxHueGap <= 60) {
-          const offHue = chromatic.flatMap((x, k) => chromatic.slice(k + 1).map(y => [x, y]))
-            .find(([x, y]) => Math.abs(x.lightness - y.lightness) <= 5 && hueGap(x, y) >= 15);
+          const offHue = chromatic.flatMap((x, k) => chromatic.slice(k + 1).map(y => [x, y])).find(([x, y]) => Math.abs(x.lightness - y.lightness) <= 5 && hueGap(x, y) >= 15);
           if (offHue) {
             const [x, y] = offHue;
-            parts.push(`<b>같은 밝기의 어긋난 유사색 (${pt('color', 2, '유사색 (같은 밝기·색상 어긋남)', 'B')})</b> ${x.short || x.name}(명도 ${x.lightness})${P.wa(x.short || x.name)} ${y.short || y.name}(명도 ${y.lightness})${P.eun(y.short || y.name)} 같은 계열이지만 밝기가 거의 같은 채 색상만 ${hueGap(x, y)}° 어긋나, 톤 단계도 정확한 같은 색도 아닌 '맞추다 만 색'으로 읽힙니다. 유사색 가점은 절반만 주고, 깊이·트렌드 가점으로 이어지는 '조화'로는 보지 않습니다. 둘 중 하나를 한 단계(명도 10 이상) 밝게·어둡게 가르면 제대로 살아납니다.`);
-          } else { hueHarmony = true; parts.push(`<b>유사색 조화 (${pt('color', 4, '유사색 조화', 'B')})</b> 색이 있는 옷들의 색상 차이가 ${maxHueGap}° 이내라 같은 계열로 이어집니다.`); }
+            tagsB.push('#어긋난유사색');
+            parts.push(`<b>같은 밝기의 어긋난 유사색 (${pt('structure', 1, '유사색 (같은 밝기·색상 어긋남)', 'B')})</b> ${nameOf(x)}(명도 ${x.lightness})${P.wa(nameOf(x))} ${nameOf(y)}(명도 ${y.lightness})${P.eun(nameOf(y))} 명도가 거의 같은 채 색상만 ${hueGap(x, y)}° 어긋나 '맞추다 만 색'으로 읽힙니다. 유사색 가점은 절반만 주고, 깊이·키 컬러 가점으로 이어지는 '조화'로는 보지 않습니다.`);
+          } else { hueHarmony = true; parts.push(`<b>유사색 조화 (${pt('structure', 5, '유사색 조화', 'B')})</b> 색이 있는 면들의 색상 차이가 ${maxHueGap}° 이내라 같은 계열로 이어집니다.`); }
         }
-        else if (temps.size <= 1) { hueHarmony = true; parts.push(`<b>색온도 통일 (${pt('color', 4, '색온도 통일', 'B')})</b> 색상은 다르지만 모두 ${[...temps][0] === 'warm' ? '따뜻한' : '차가운'} 쪽이라 온도가 맞습니다.`); }
-        // 한난(차가운 색 × 따뜻한 색) 조화는 '채도의 결'이 같을 때 성립한다. 깊이에 따라 두 가지로 나눈다
-        //  - 딥(색이 있는 옷이 모두 명도 46 이하·뮤트): 저대비 보색. 깊이를 같이 맞춘 배색이라 가장 높게(+5)
-        //  - 중간 명도 톤인톤(모두 명도 58 이하·뮤트, 서로의 명도 차 25 이하): 토프·슬레이트·미드 카키·더스티 모브처럼
-        //    채도를 낮춘 중간 톤끼리 온도만 다르게 맞춘 배색(+4). 밝은 베이지·파스텔이나 아주 깊은 색과 섞이면 명도 결이 달라 해당하지 않는다
-        //  깊이 자체의 가점은 ④ 딥 톤에서 따로 준다
+        else if (temps.size <= 1) { hueHarmony = true; parts.push(`<b>색온도 통일 (${pt('structure', 4, '색온도 통일', 'B')})</b> 색상은 ${maxHueGap}° 다르지만 모두 ${[...temps][0] === 'warm' ? '따뜻한' : '차가운'} 쪽이라 온도가 맞습니다.`); }
         else if (chromatic.every(i => mutedOK(i) && i.lightness <= 46)) {
           hueHarmony = true;
           const greenish = chromatic.some(i => i.tone === 'earth' && i.hue > 100) && chromatic.some(i => isCool(i) && i.hue < 255);
           parts.push(greenish
-            ? `<b>청록 × 올리브 뮤트 조화 (${pt('color', 4, '청록 × 올리브 조화', 'B')})</b> 둘 다 초록 기운을 품은 가라앉은 색이라, 차가움과 따뜻함이 부딪히지 않고 이어집니다.`
-            : `<b>딥 저대비 보색 (${pt('color', 5, '딥 저대비 보색', 'B')})</b> 깊게 가라앉은 차가운 색(네이비·차콜·블루)과 따뜻한 색(에스프레소·올리브)을 같은 깊이로 맞췄습니다. 이탈리안 클래식과 현대 테일러링에서 가장 지적인 저대비 배색으로 꼽힙니다.`);
+            ? `<b>청록 × 올리브 뮤트 조화 (${pt('structure', 5, '청록 × 올리브 조화', 'B')})</b> 둘 다 초록 기운을 품은 가라앉은 색이라 차가움과 따뜻함이 부딪히지 않습니다.`
+            : `<b>딥 저대비 보색 (${pt('structure', 6, '딥 저대비 보색', 'B')})</b> 깊게 가라앉은 차가운 색과 따뜻한 색(에스프레소·올리브·버건디)을 같은 깊이(명도 46 이하)로 맞췄습니다. 가장 지적인 저대비 배색입니다.`);
         } else if (chromatic.every(i => mutedOK(i) && i.lightness <= 58)
                    && Math.max(...chromatic.map(i => i.lightness)) - Math.min(...chromatic.map(i => i.lightness)) <= 25) {
           hueHarmony = true;
-          parts.push(`<b>뮤트 한난 조화 (${pt('color', 4, '뮤트 한난 조화', 'B')})</b> 차가운 색과 따뜻한 색이 섞였지만, 둘 다 채도를 낮춘 중간 톤이라 결이 같습니다(톤인톤). 토프·슬레이트·더스티 모브처럼 회색기를 머금은 색끼리는 온도가 달라도 부딪히지 않고 부드럽게 이어집니다.`);
-        } else parts.push(`<b>색 계열이 따로 놂 (${pt('color', -2, '색 계열이 따로 놂', 'B')})</b> 차가운 색과 따뜻한 색이 밝기나 채도의 결까지 달라(밝은 색과 깊은 색이 섞이거나 채도가 튐) 하나의 톤으로 묶이지 않습니다.`);
-        // ③ 톤 단계: 맞닿은 옷끼리 '정확히 같거나(색차 6 미만, 의도된 원톤)' '눈에 보이게 다른(8 이상)' 것이 좋다. 6~8은 맞추다 만 것처럼 보인다.
-        //    단계는 밝기 차이(5 이상)가 있어야 성립한다. 밝기는 같고 색만 다르면(틸 ↔ 데님) 단계가 아니라 평탄한 배색이다
+          parts.push(`<b>뮤트 한난 조화 (${pt('structure', 4, '뮤트 한난 조화', 'B')})</b> 차가운 색과 따뜻한 색이 섞였지만 둘 다 채도를 낮춘 중간 톤이라 결이 같습니다.`);
+        } else parts.push(`<b>색 계열이 따로 놂 (${pt('structure', -3, '색 계열이 따로 놂', 'B')})</b> 차가운 색과 따뜻한 색이 명도나 채도의 결까지 달라 하나의 톤으로 묶이지 않습니다.`);
+        // ③ 톤 단계: 맞닿은 큰 면끼리 '정확히 같거나(ΔE00 6 미만)' '눈에 보이게 다르고 명도 차 5 이상'이면 단계.
+        //    6~8 근접색은 ② 경계에서 감점하므로 여기서는 단계로 인정하지 않기만 한다(이중 감점 방지)
+        //    명도가 같아도 계열이 다른 색(네이비 ↔ 블랙처럼 같은 깊이의 다른 색)은 '색상 단계'로 인정하고,
+        //    같은 계열에서 색상만 어긋난 경우(틸 ↔ 중청 데님)만 평탄으로 본다
         const adj = [];
         if (!outer.none) adj.push([outer, mainTop]);
         adj.push([mainTop, bottom]);
-        const rel = adj.map(([x, y]) => { const d = deltaE(x, y), dl = Math.abs(x.lightness - y.lightness); return { d, kind: d < 6 ? 'same' : d < 8 ? 'near' : dl >= 5 ? 'step' : 'flat' }; });
-        const near = rel.filter(r => r.kind === 'near'), hasStep = rel.some(r => r.kind === 'step');
-        if (near.length) parts.push(`<b>어정쩡한 근접색 (${pt('color', -3, '어정쩡한 근접색', 'B')})</b> 맞닿은 옷의 색차가 ${near.map(r => r.d).join(', ')}로, 같은 색(6 미만)도 확실히 다른 색(8 이상)도 아닌 애매한 거리입니다.`);
-        else if (hasStep) parts.push(`<b>톤 단계 (${pt('color', 3, '톤 단계', 'B')})</b> 맞닿은 옷끼리 색차 ${rel.map(r => r.d).join(' · ')}로, 같은 톤 안에서 밝기가 한 단계씩 달라집니다.`);
-        else if (rel.some(r => r.kind === 'flat')) parts.push(`<b>명도 평탄 (±0점)</b> 색은 다르지만 밝기가 거의 같아(차이 5 미만) 톤의 단계가 생기지 않습니다.`);
-        // ④ 깊이: 딥 뉴트럴(2026 F/W) 또는 윈터 화이트. 단계가 실제로 있어야(딥 톤) / 어정쩡한 근접색이 없어야 인정한다
+        const rel = adj.map(([x, y]) => { const d = deltaE(x, y), dl = Math.abs(x.lightness - y.lightness); return { d, kind: d < 6 ? 'same' : d < 8 ? 'near' : (dl >= 5 || !sameFamily(x, y)) ? 'step' : 'flat' }; });
+        const near = rel.filter(r => r.kind === 'near'), hasStep = rel.some(r => r.kind === 'step'), hasFlat = rel.some(r => r.kind === 'flat');
+        if (near.length) parts.push(`<b>근접색 (±0점)</b> 맞닿은 면의 색차가 ${near.map(r => r.d).join(', ')}로 같은 색도 다른 색도 아닙니다. 감점은 ② 인접 경계에서 한 번만 적용합니다.`);
+        else if (hasStep && !hasFlat) parts.push(`<b>톤 단계 (${pt('structure', 4, '톤 단계', 'B')})</b> 맞닿은 면끼리 색차 ${rel.map(r => r.d).join(' · ')}로, 같은 깊이 안에서 명도나 색상이 한 단계씩 달라집니다.`);
+        else if (hasStep) parts.push(`<b>부분 톤 단계 (${pt('structure', 2, '부분 톤 단계', 'B')})</b> 맞닿은 면 중 일부(색차 ${rel.map(r => r.d).join(' · ')})는 명도가 한 단계 달라지지만, 나머지는 같은 계열에서 명도 차이 5 미만으로 평탄합니다.`);
+        else if (rel.some(r => r.kind === 'flat')) parts.push(`<b>명도 평탄 (±0점)</b> 같은 계열인데 명도가 거의 같아(차이 5 미만) 톤의 단계가 생기지 않습니다.`);
+        // ④ 깊이: 2026 F/W 딥 톤 또는 윈터 화이트
         const lightNeutral = i => i.lightness >= 70 && ['mono', 'earth'].includes(i.tone) && i.chroma < 25;
-        if (allDeep && !near.length && (hasStep || hueHarmony)) { tags.push('#2026딥톤'); parts.push(`<b>2026 F/W 딥 톤 (${pt('color', 3, '딥 톤', 'B')})</b> 큰 면적이 모두 깊은 톤(명도 46 이하)이면서 ${hasStep ? '밝기 단계가' : '색의 조화가'} 분명합니다. 차콜·딥 초콜릿·올리브·페트롤을 저대비로 겹치는 이번 시즌 런웨이의 핵심 배색입니다.`); }
-        else if (major.length >= 2 && major.every(lightNeutral) && !near.length) { tags.push('#윈터화이트톤'); parts.push(`<b>윈터 화이트 (${pt('color', 3, '윈터 화이트', 'B')})</b> 큰 면적을 크림·화이트·베이지·라이트 그레이로만 맞췄습니다. 원단 질감(기모·옥스포드·능직)이 달라 밋밋하지 않습니다.`); }
-        // ⑤ 2026 F/W 키 컬러: 딥 초콜릿 브라운·차콜·올리브·페트롤(틸) 중 서로 다른 두 가지 이상을 저대비로 겹쳤는가 (블랙은 이번 시즌 비중이 줄어 제외)
-        const keyFamily = i => i.tone === 'earth' && i.lightness < 35 && i.hue < 90 ? '딥 초콜릿 브라운'
+        if (allDeep && !near.length && (hasStep || hueHarmony)) { tagsB.push('#2026딥톤'); parts.push(`<b>2026 F/W 딥 톤 (${pt('structure', 3, '딥 톤', 'B')})</b> 큰 색 면이 모두 명도 46 이하이면서 ${hasStep ? '명도 단계가' : '색의 조화가'} 분명합니다. 블랙·차콜·딥 초콜릿·올리브를 저대비로 겹치는 이번 시즌의 핵심 배색입니다.`); }
+        else if (major.length >= 2 && major.every(lightNeutral) && !near.length) { tagsB.push('#윈터화이트'); parts.push(`<b>윈터 화이트 (${pt('structure', 3, '윈터 화이트', 'B')})</b> 큰 색 면을 크림·화이트·베이지·라이트 그레이(명도 70 이상)로만 맞췄습니다.`); }
+        // ⑤ 2026 F/W 키 컬러 조합: 블랙도 포함한다. 블랙 × 딥 브라운 · 블랙 × 올리브 · 블랙 × 차콜 · 블랙 × 네이비는
+        //    클래식과 2026 F/W 모두에서 검증된 다크 톤 핵심 조합이다 (네이비는 블랙과 짝일 때만 키 컬러로 센다)
+        const keyFamily = i => i.tone === 'mono' && i.lightness < 20 ? '블랙'
+          : i.tone === 'earth' && i.lightness < 35 && i.hue < 90 ? '딥 초콜릿 브라운'
           : i.tone === 'mono' && i.lightness >= 20 && i.lightness <= 46 ? '차콜'
           : isOlive(i) ? '올리브'
-          : isCool(i) && i.hue < 255 && i.lightness <= 46 && !isDenim(i) ? '페트롤·틸' : null;
-        const keys = [...new Set(major.map(keyFamily).filter(Boolean))];
-        if (keys.length >= 2 && !near.length && hueHarmony) { tags.push('#2026키컬러'); parts.push(`<b>2026 F/W 키 컬러 조합 (${pt('color', 3, '2026 키 컬러 조합', 'B')})</b> ${keys.join(' × ')}. 이번 시즌 런웨이가 블랙 대신 내세운 깊은 색들을 서로 겹쳐, 트렌드의 핵심을 정확히 짚었습니다.`); }
-        // 깊은 톤 위의 밝은 칼라는 '상의 구성' 영역의 브릿지 점수로 평가하므로 여기서 다시 더하지 않는다
-        // ⑥ 경계 감쇠: 큰 옷끼리 명도 폭이 36~45이면 톤 트랙 가점(+)만 비율대로 줄인다. 감점은 그대로 둔다
-        const gainB = led.color.filter(i => i.track === 'B' && i.n > 0).reduce((s, i) => s + i.n, 0);
+          : i.tone === 'burgundy' ? '버건디'
+          : isCool(i) && i.hue < 255 && i.lightness <= 46 && !isDenim(i) ? '페트롤·틸'
+          : i.tone === 'navy' ? '네이비' : null;
+        let keys = [...new Set(major.map(keyFamily).filter(Boolean))];
+        if (keys.includes('네이비') && !keys.includes('블랙')) keys = keys.filter(k => k !== '네이비');
+        // 큰 색 면이 모두 키 컬러(서로 다른 2가지 이상)면 +5, 일부만 키 컬러면 +3 — 옷 벌 수가 아니라 팔레트 전체가 시즌 색인지를 본다
+        const allKey = major.every(i => keys.includes(keyFamily(i)));
+        if (keys.length >= 2 && !near.length && (hueHarmony || hasStep)) { const n = allKey ? 5 : 3; tagsB.push('#2026키컬러'); parts.push(`<b>2026 F/W 키 컬러 조합 (${pt('structure', n, allKey ? '2026 키 컬러 팔레트' : '2026 키 컬러 일부', 'B')})</b> ${keys.join(' × ')}. 이번 시즌 런웨이와 클래식 양쪽에서 검증된 깊은 색들을 저대비로 겹쳤습니다${allKey ? ' — 큰 색 면 전체가 키 컬러로만 이뤄진 시그니처 팔레트입니다' : ' (큰 색 면 일부만 키 컬러라 +3)'}.`); }
+        // ⑥ 경계 감쇠: 큰 면끼리 명도 폭이 36~45이면 톤 트랙 가점(+)만 비율대로 줄인다
+        const gainB = led.structure.filter(i => i.track === 'B' && i.n > 0).reduce((s, i) => s + i.n, 0);
         const cut = Math.round(gainB * (1 - toneFade));
-        if (cut > 0) {
-          parts.push(`<b>톤 트랙 경계 감쇠 (${pt('color', -cut, '톤 트랙 경계 감쇠', 'B')})</b> 큰 옷끼리 명도 폭이 ${spread}로, 저대비 룩(${TONE_FULL} 이하)과 대비 룩(${TONE_OFF} 이상)의 경계에 있습니다. 톤 트랙 가점 ${gainB}점 중 ${Math.round(toneFade * 100)}%만 인정해, 명도 폭 1포인트 차이로 점수가 계단처럼 뚝 떨어지지 않게 합니다.`);
-        }
+        if (cut > 0) parts.push(`<b>톤 트랙 경계 감쇠 (${pt('structure', -cut, '톤 트랙 경계 감쇠', 'B')})</b> 큰 면끼리 명도 폭이 ${spread}로 저대비(${TONE_FULL} 이하)와 대비(${TONE_OFF} 이상)의 경계에 있어 톤 트랙 가점 ${gainB}점 중 ${Math.round(toneFade * 100)}%만 인정합니다.`);
         lessonB = parts.join('<br>');
       }
+      // 트랙 판정: 두 트랙을 각각 합산해 높은 쪽
+      const trackSum = t => B.structure + led.structure.filter(i => i.track === t).reduce((x, i) => x + i.n, 0);
+      const colorA = trackSum('A'), colorB = toneTrackOn ? trackSum('B') : null;
+      const colorTrack = colorB !== null && colorB > colorA ? 'B' : 'A';
+      sc.structure = colorTrack === 'B' ? colorB : colorA;
+      led.structure = led.structure.filter(i => i.track === colorTrack);
+      tags.push(...(colorTrack === 'A' ? tagsA : tagsB));
+      const TRACK_NAME = { A: '대비 트랙 (클래식·프레피)', B: '톤 트랙 (2026 저대비·뮤트)' };
+      const structureLesson = `<div class="mb-1.5">🎯 <b>판정: ${TRACK_NAME[colorTrack]}</b> — 대비 트랙 ${colorA}점 · 톤 트랙 ${colorB === null ? `해당 없음(큰 면끼리 명도 폭 ${spread})` : colorB + '점'} 중 높은 쪽으로 채점합니다. ${colorTrack === 'A' ? '명도·색온도 차이로 위아래 색 면을 또렷하게 나누는 배색입니다.' : '명도 차이보다 탁도·색온도·톤 단계의 통일로 완성되는 배색입니다.'}</div>`
+        + (colorTrack === 'A' ? lessonA : lessonB);
 
-      // 대비 트랙: 큰 면적(아우터·겉 상의·하의)에 채도 45 이상의 쨍한 색이 있으면, 칼라 같은 작은 포인트와 달리 캡슐 워드로브의 정제된 결을 깬다
-      const loudMajor = major.filter(i => i.chroma >= 45 && !isDenim(i));
-      if (loudMajor.length) {
-        tags.push('#큰면적고채도');
-        lessonA += `<br><br>⚠️ <b>큰 면적의 고채도 (${pt('color', -3, '큰 면적 고채도', 'A')}):</b> ${loudMajor.map(i => i.short || i.name).join(', ')}의 채도(${loudMajor.map(i => i.chroma).join(', ')})가 높아, 나머지 뮤트 톤 옷들과 결이 갈립니다. 같은 색이라도 셔츠 칼라처럼 작은 면적이면 포인트가 되지만, 아우터·하의처럼 큰 면적이면 옷차림 전체를 끌고 갑니다. 블랙·차콜·화이트처럼 강하게 눌러 주는 색과 입으세요.`;
+      // =========================================================
+      // ② 인접 경계 & 레이어 색 분리 (25점 | 기본 18, 5~25)
+      // 몸에서 실제로 맞닿는 모든 색 경계를 판정한다. 가점은 경계 품질의 '가중 평균'이라 경계가 많다고(레이어드) 유리하지 않고,
+      // 문제가 있는 경계는 하나하나 감점한다.
+      // =========================================================
+      const edges = [];
+      const addEdge = (x, y, type, label, w) => edges.push({ x, y, type, label, w, ...edgeEval(x, y, type) });
+      if (!outer.none) addEdge(outer, mainTop, 'big', `${oN} ↔ ${tN}`, 1);
+      addEdge(mainTop, bottom, 'big', `${tN} ↔ ${bN}${outer.none ? '' : ' (정면)'}`, 1);
+      if (mode === 'layered') {
+        addEdge(sweat, shirt, 'collar', `${sN} ↔ ${shirt.name} 칼라`, 0.6);
+        if (!outer.none) addEdge(outer, shirt, 'collarOuter', `${oN} ↔ ${shirt.name} 칼라`, 0.4);
       }
+      if (!shoes.none) addEdge(bottom, shoes, 'shoe', `${bN} ↔ ${fN}`, 0.6);
+      // 아우터 ↔ 칼라가 묻혀도, 칼라가 스웨트 쪽에서 또렷하게 읽히면 감점하지 않는다
+      const collarMain = edges.find(e => e.type === 'collar');
+      edges.filter(e => e.type === 'collarOuter' && e.pen < 0 && collarMain && collarMain.q >= 2).forEach(e => { e.pen = 0; e.note += ' (칼라는 스웨트 쪽에서 또렷이 읽혀 감점 없음)'; });
+      const wSum = edges.reduce((s, e) => s + e.w, 0);
+      const quality = edges.reduce((s, e) => s + e.w * Math.max(0, e.q), 0) / (3 * wSum);
+      const edgeBonus = Math.round(R.edgeBonus * quality);
+      const GRADE_KO = q => ['약함', '은은', '또렷', '선명'][Math.max(0, Math.min(3, q))];
+      const edgeRows = edges.map(e => `· ${e.label} <b>ΔE00 ${e.d}</b> — ${e.pen < 0 ? `<span class="text-rose-700">${e.note}</span>` : `${GRADE_KO(e.q)} (${e.note})`}`);
+      let edgeLesson = `<b>[경계 분리 품질 (${pt('edge', edgeBonus, `경계 ${edges.length}곳 평균 품질 ${Math.round(quality * 100)}%`)})]</b> 맞닿는 색 경계 ${edges.length}곳의 품질(0~3)을 면적 가중 평균해 최대 +${R.edgeBonus}점을 줍니다. 평균이라 경계 수가 많다고 유리하지 않습니다 — 단품도 상·하의와 하의·신발이 깔끔하면 만점권입니다.<br>${edgeRows.join('<br>')}`;
+      edges.filter(e => e.pen < 0).forEach(e => {
+        const tag = { near: '#근접색주의', offHue: '#어긋난유사색', dead: '#칼라묻힘', darkCollar: '#칼라묻힘', clash: '#색상충돌', hidden: '#칼라묻힘' }[e.kind];
+        if (tag && !tags.includes(tag)) tags.push(tag);
+        edgeLesson += `<br><br>⚠️ <b>${e.label} (${pt('edge', e.pen, `${e.label.replace(/ \(정면\)/, '')} ${({ near: '근접색', offHue: '어긋난 유사색', dead: '칼라 소멸', darkCollar: '어두운 칼라 묻힘', clash: '색상 충돌', hidden: '칼라 묻힘' })[e.kind] || '경계 문제'}`)}):</b> ${e.note}. `
+          + ({ near: '같은 계열에서 ΔE00 6~8은 정확히 맞춘 같은 색(6 미만)도, 확실히 다른 색(8 이상)도 아닌 가장 어색한 거리입니다.',
+               offHue: `명도 차 ${e.dl}로 밝기는 같은데 색상만 ${hueGap(e.x, e.y)}° 어긋나 톤 단계로도 같은 색으로도 읽히지 않습니다. 한쪽을 명도 10 이상 밝게·어둡게 가르세요.`,
+               dead: '칼라의 존재 이유는 경계를 만드는 것인데, 명도와 색이 모두 뭉개져 경계가 완전히 사라집니다.',
+               darkCollar: '어두운 면 위의 어두운 칼라는 색차 12 미만이면 거의 보이지 않습니다.',
+               clash: '색차는 크지만 유사색·같은 색온도·뉴트럴 받침 어느 쪽도 아니라 서로 밀어냅니다.',
+               hidden: '받쳐 입은 칼라가 바깥 색과 같아 경계가 생기지 않습니다.' }[e.kind] || '');
+      });
 
-      // ---- 공통: 포인트 컬러 과다 ----
-      // 네이비·그레이·화이트·크림·베이지·카키·올리브·브라운·데님·파스텔 셔츠(명도 70 이상)는 뉴트럴로 본다
-      const isAccentColor = i => i.tone === 'accent' || (i.chroma >= 28 && i.lightness < 70 && !isDenim(i));
+      // =========================================================
+      // ③ 전체 팔레트 밸런스 & 완성도 (25점 | 기본 22, 5~25)
+      // =========================================================
+      let paletteLesson = '';
+      // ---- 색 수 · 채도: 3색 법칙 / 포인트 컬러 과다 / 큰 면적 고채도 — 같은 '색이 많다·튄다'는 사실이라 가장 큰 감점 하나만 ----
+      const isAccentColor = i => i.tone === 'accent' || (i.chroma >= 28 && i.lightness < 70 && !isDenim(i) && i.tone !== 'burgundy');
       const accents = visible.filter(isAccentColor);
-      const hueSpread = accents.length >= 2 ? Math.max(...accents.map(x => Math.min(...accents.map(y => { const d = Math.abs(x.hue - y.hue); return x === y ? 999 : Math.min(d, 360 - d); })))) : 0;
-      const accentPen = accents.length >= 2 && hueSpread > 60 ? -4 : 0;
-      // ---- 공통: 유채색 계열 수 (3색 법칙) ----
-      // 채도와 무관하게, 무채색(mono)을 뺀 보이는 옷의 색을 계열로 묶어 센다. 셔츠 칼라도 눈에 보이는 색이라 포함한다.
-      // 같은 계열(tone)이거나 색상각 차이 20° 이내의 유사색(네이비 ↔ 중청 데님, 라이트 그린 ↔ 올리브)은 한 계열로 묶는다
+      const accentSpread = accents.length >= 2 ? Math.max(...accents.map(x => Math.min(...accents.filter(y => y !== x).map(y => hueGap(x, y))))) : 0;
+      const accentPen = accents.length >= 2 && accentSpread > 60 ? -4 : 0;
       const FAMILY_HUE = 20;
       const colored = visible.filter(i => i.tone !== 'mono' && i.chroma >= 6);
       const families = [];
@@ -921,338 +886,94 @@
         families.push(merged);
       });
       const familyPen = families.length >= 4 ? -4 : families.length === 3 ? -2 : 0;
-      // 포인트 컬러 과다와 같은 '색이 많다'는 사실이라 이중으로 빼지 않는다: 둘 중 큰 감점 하나만 적용한다
-      if (accentPen || familyPen) {
+      const loudMajor = major.filter(i => i.chroma >= 45 && !isDenim(i));
+      const loudPen = loudMajor.length ? -3 : 0;
+      const famText = families.map(f => f.map(nameOf).join('·')).join(' / ');
+      const countPen = Math.min(accentPen, familyPen, loudPen);
+      if (countPen < 0) {
         tags.push('#색수과다');
-        const famText = families.map(f => f.map(i => i.short || i.name).join('·')).join(' / ');
-        if (accentPen <= familyPen) {
-          lessonG += `<br><br>⚠️ <b>포인트 컬러 과다 (${pt('color', accentPen, '포인트 컬러 과다')}):</b> 채도가 높은 색(${accents.map(i => i.short || i.name).join(', ')})이 서로 다른 계열로 섞여 시선이 흩어집니다. 포인트 컬러는 한 가지로 줄이고 나머지는 뉴트럴로 받치세요.`
-            + (familyPen ? ` 유채색 계열도 ${families.length}개(${famText})라 같은 이유이므로, 감점은 한 번만 적용합니다.` : '');
-        } else {
-          lessonG += `<br><br>⚠️ <b>유채색 계열 과다 (${pt('color', familyPen, `유채색 ${families.length}계열`)}):</b> 무채색을 뺀 색이 ${families.length}개 계열(${famText})로 나뉩니다. 하나하나는 채도가 낮거나 밝아 튀지 않아도, 서로 다른 색이 ${families.length}가지 섞이면 시선이 머물 곳이 없어집니다. 무채색을 뺀 색은 두 계열 이내(3색 법칙: 바탕 뉴트럴 + 주색 + 포인트)로 줄이면 정돈됩니다.`
-            + (accentPen ? ` 채도가 높은 포인트 컬러가 겹치는 문제도 같은 이유라 감점은 한 번만 적용합니다.` : '');
-        }
+        const also = [accentPen, familyPen, loudPen].filter(n => n < 0).length > 1 ? ' 같은 이유의 다른 감점(포인트 과다·계열 과다·큰 면적 고채도)과 겹쳐 가장 큰 하나만 적용합니다.' : '';
+        if (countPen === familyPen) paletteLesson += `⚠️ <b>3색 법칙 초과 (${pt('palette', familyPen, `유채색 ${families.length}계열`)}):</b> 무채색을 뺀 색이 ${families.length}개 계열(${famText})로 나뉩니다. 바탕 뉴트럴 + 주색 + 포인트, 유채색은 두 계열 이내가 정돈됩니다.${also}<br><br>`;
+        else if (countPen === accentPen) paletteLesson += `⚠️ <b>포인트 컬러 과다 (${pt('palette', accentPen, '포인트 컬러 과다')}):</b> 채도 높은 색(${accents.map(nameOf).join(', ')})이 서로 다른 계열로 섞여 시선이 흩어집니다.${also}<br><br>`;
+        else paletteLesson += `⚠️ <b>큰 면적 고채도 (${pt('palette', loudPen, '큰 면적 고채도')}):</b> ${loudMajor.map(i => `${nameOf(i)}(채도 ${i.chroma})`).join(', ')}처럼 넓은 면의 채도가 45 이상이면 전체 팔레트를 끌고 갑니다.${also}<br><br>`;
+      } else {
+        paletteLesson += `✅ <b>색 수 정돈 (±0점):</b> 유채색 ${families.length}계열${families.length ? `(${famText})` : ''} — 3색 법칙(유채색 두 계열 이내) 안에 있습니다.<br><br>`;
       }
-
-      // ---- 공통: 레이어드 셔츠 밑단 ↔ 하의 ----
-      // 셔츠 밑단이 스웨트 아래로 나와(넣어 입을 만큼 길지는 않게) 바지와 바로 맞닿으면, 둘 사이의 어정쩡한 근접색(ΔE00 6~8)이 눈에 띈다
-      if (mode === 'layered' && hem.shirtBelowSweat !== null && hem.shirtBelowSweat > 0 && hem.shirtBelowSweat <= SHIRT_PEEK_MAX) {
-        const dSB = deltaE(shirt, bottom);
-        if (dSB >= 6 && dSB < 8) {
-          tags.push('#밑단근접색');
-          lessonG += `<br><br>⚠️ <b>셔츠 밑단 ↔ 하의 근접색 (${pt('color', -2, '셔츠 밑단 ≈ 하의 색')}):</b> 스웨트 아래로 약 ${cm(hem.shirtBelowSweat)} 나온 ${hN} 밑단이 ${J.wa(bN)} 바로 맞닿는데, 두 색의 차이가 ${dSB}로 같은 색(6 미만)도 확실히 다른 색(8 이상)도 아닙니다. 맞추다 만 것처럼 보이니, 밑단을 스웨트 안으로 정리하거나 하의와 확실히 다른 셔츠를 받치세요.`;
-        }
-      }
-
-      // ---- 공통: 밝은 뉴트럴끼리의 언더톤 충돌 ----
-      // 둘 다 밝은 뉴트럴(명도 75 이상)인데 한쪽은 푸른 기의 쿨(b* 2 이하), 한쪽은 노란 기의 웜·크림(b* 10 이상)이고,
-      // 색차가 '확실히 다른 색'(15 이상)에 못 미치면 같은 흰색 계열을 맞추다 어긋난 것처럼 보인다.
-      // 색차 15 이상(그레이 스웨트 × 카키 치노 18.6처럼)은 의도된 배색으로 읽혀 해당하지 않는다. 큰 면적끼리면 -2, 칼라·밑단이 끼면 -1
-      const paleNeutral = i => !i.none && i.lightness >= 75 && ['mono', 'earth'].includes(i.tone) && i.chroma < 25;
+      // ---- 밝은 뉴트럴 언더톤 충돌 ----
       const touch = [];
       if (!outer.none) touch.push([outer, mainTop, true]);
       touch.push([mainTop, bottom, true]);
-      if (mode === 'layered') {
-        touch.push([sweat, shirt, false]);
-        if (!outer.none) touch.push([outer, shirt, false]);
-        if (hem.shirtBelowSweat !== null && hem.shirtBelowSweat > 0 && hem.shirtBelowSweat <= SHIRT_PEEK_MAX) touch.push([shirt, bottom, false]);
-      }
-      const underClash = touch.map(([x, y, big]) => ({ x, y, big, d: deltaE(x, y) })).filter(({ x, y, d }) => paleNeutral(x) && paleNeutral(y)
-        && ((labOf(x).b <= 2 && labOf(y).b >= 10) || (labOf(y).b <= 2 && labOf(x).b >= 10)) && d >= 6 && d < 15);
+      if (mode === 'layered') { touch.push([sweat, shirt, false]); if (!outer.none) touch.push([outer, shirt, false]); }
+      const underClash = touch.filter(([x, y]) => underToneClash(x, y)).map(([x, y, big]) => ({ x, y, big, d: deltaE(x, y) }));
       if (underClash.length) {
         const big = underClash.some(r => r.big);
         const cl = underClash.find(r => r.big) || underClash[0];
         const [cool, warm] = labOf(cl.x).b <= 2 ? [cl.x, cl.y] : [cl.y, cl.x];
         tags.push('#언더톤주의');
-        lessonG += `<br><br>⚠️ <b>밝은 뉴트럴의 언더톤 충돌 (${pt('color', big ? -2 : -1, '밝은 뉴트럴 언더톤 충돌')}):</b> ${cool.short || cool.name}${P.eun(cool.short || cool.name)} 푸른 기가 도는 쿨 뉴트럴, ${warm.short || warm.name}${P.eun(warm.short || warm.name)} 노란 기가 도는 웜·크림 뉴트럴인데, 색차가 ${cl.d}로 확실히 다른 색(15 이상)으로 읽힐 만큼 떨어져 있지 않아 같은 흰색 계열을 맞추다 어긋난 것처럼 보입니다. ${big ? '큰 면적끼리 맞닿아 있어' : '칼라·밑단 같은 작은 면적이라 영향은 작지만'} 한쪽이 칙칙하거나 누렇게 보일 수 있습니다. 언더톤을 한쪽(모두 크림 또는 모두 쿨 그레이)으로 맞추면 깔끔합니다.`;
+        paletteLesson += `⚠️ <b>밝은 뉴트럴 언더톤 충돌 (${pt('palette', big ? -2 : -1, '밝은 뉴트럴 언더톤 충돌')}):</b> ${nameOf(cool)}${P.eun(nameOf(cool))} 푸른 기의 쿨 뉴트럴(b* ${labOf(cool).b.toFixed(1)}), ${nameOf(warm)}${P.eun(nameOf(warm))} 노란 기의 웜·크림 뉴트럴(b* ${labOf(warm).b.toFixed(1)})인데 ΔE00 ${cl.d}로 확실히 다른 색(15 이상)만큼 떨어지지 않아, 같은 흰색 계열을 맞추다 어긋난 것처럼 보입니다. ${big ? '큰 면끼리라 -2' : '칼라 같은 작은 면이라 -1'}입니다.<br><br>`;
       }
-      const lightNeutral = i => i.lightness >= 70 && ['mono', 'earth'].includes(i.tone) && i.chroma < 25;
-
-      // =========================================================
-      // 2. 상의 구성 & 소재 레이어링 역학 (30점)
-      // =========================================================
-      if (mode === 'layered') {
-        pt('layer', 3, '셔츠 + 스웨트 레이어드');
-        const bridge = sweat.lightness <= 36 && shirt.lightness >= 75;
-        // 밑단 브릿지: 셔츠가 스웨트 밑단 아래로 1~4cm 나올 때만 성립. 너무 길면 셔츠를 넣어 입고 칼라·커프스가 브릿지를 대신한다
-        const gS = hem.shirtBelowSweat;
-        const hemBridgeText = gS === null
-          ? `<b>② 스웨트 아래로 나오는 셔츠 밑단</b>이 상·하의를 끊어주는 '시각적 완충재' 역할을 합니다.`
-          : (gS >= 1 && gS <= 4
-            ? `<b>② 스웨트 밑단 아래로 약 ${cm(gS)} 나오는 셔츠 밑단</b>이 상·하의를 끊어줍니다.`
-            : (gS > SHIRT_PEEK_MAX
-              ? `<b>② 셔츠 앞 밑단이 스웨트보다 ${cm(gS)} 길어</b> 밑단 브릿지로는 너무 깁니다. 셔츠를 바지에 넣어 허리선을 정리하고, 칼라와 소매 커프스가 브릿지를 대신합니다.`
-              : gS > 4
-              ? `<b>② 스웨트 아래로 약 ${cm(gS)} 보이는 셔츠테일</b>이 층을 만들며 상·하의를 나눕니다.`
-              : `<b>② 셔츠 밑단은 스웨트에 가려져</b> 칼라와 소매 커프스가 브릿지 역할을 합니다.`));
-
-        const dE = deltaE(sweat, shirt);
-        const whiteShirt = shirt.lightness >= 93 && shirt.chroma < 8;
-        if (bridge && shirt.patterned) {
-          tags.push('#브릿지분리법', '#패턴포인트');
-          layerLesson = `<b>[어두운 스웨트 + 패턴 셔츠 칼라 (${pt('layer', 8, '어두운 스웨트 + 밝은 패턴 칼라')})]</b> 어두운 ${sN} 위로 <b>${hN}</b>의 <b>① 칼라</b>가 1.5cm 올라와 얼굴을 밝힙니다. ${hemBridgeText} 줄무늬의 질감까지 더해져, 2026 F/W의 '셔츠 칼라 디테일 강조'에 가장 가까운 구성입니다.`;
-        } else if (bridge) {
-          tags.push('#브릿지분리법');
-          layerLesson = `<b>[어두운 스웨트 + 밝은 칼라 브릿지 (${pt('layer', 7, '어두운 스웨트 + 밝은 칼라')})]</b> 어두운 ${sN} 안쪽에 밝은 ${J.eul(hN)} 받쳤습니다. <b>① 목선 위로 올라오는 칼라</b>가 시선을 얼굴로 끌어올리고, ${hemBridgeText}`;
-        } else if (shirt.patterned && dE >= 15) {
-          tags.push('#패턴포인트');
-          layerLesson = `<b>[패턴 칼라의 질감 대비 (${pt('layer', 6, '패턴 칼라 대비')})]</b> 단색 ${sN} 목선 안쪽의 <b>${hN}</b> 줄무늬가 밋밋할 수 있는 스웨트 룩에 프레피한 디테일을 더합니다.`;
-        } else if (shirt.lightness <= 25 && sweat.lightness <= 35) {
-          layerLesson = `<b>[어두운 스웨트 + 어두운 칼라 (${pt('layer', -4, '어두운 칼라가 묻힘')})]</b> 어두운 ${sN} 안에 아주 어두운 ${J.eul(hN)} 넣으면 칼라가 보이지 않고 목 주위만 무겁고 답답해집니다. 이 셔츠는 단독으로 입거나 밝은 스웨트 안에서 진가를 발휘합니다.`;
-        } else if (dE >= 15) {
-          tags.push('#프레피칼라');
-          layerLesson = `<b>[칼라가 또렷이 분리되는 레이어드 (${pt('layer', 5, '칼라가 또렷한 레이어드')})]</b> ${J.wa(sN)} ${hN}의 색차(${dE})가 커서 목선에서 칼라가 분명하게 읽힙니다. 그레이 크루넥에 블루 옥스포드를 받치는 아메리칸 프레피의 기본 공식과 같은 원리입니다. 어두운 스웨트에 밝은 셔츠를 받친 '브릿지'보다 대비는 부드럽습니다.`;
-        } else if (shirt.patterned && dE >= 8) {
-          tags.push('#패턴포인트');
-          layerLesson = `<b>[은은한 패턴 칼라 (${pt('layer', 5, '은은한 패턴 칼라')})]</b> ${J.wa(sN)} ${hN}의 색 차이(색차 ${dE})는 크지 않지만, 줄무늬의 질감이 목선에서 칼라를 구분해 줍니다. 조용하지만 디테일이 살아 있는 프레피 레이어드입니다.`;
-        } else if (whiteShirt && lightNeutral(sweat) && shirt.lightness - sweat.lightness >= 8) {
-          tags.push('#화이트칼라정석');
-          layerLesson = `<b>[밝은 크루넥 + 화이트 칼라 (${pt('layer', 4, '밝은 크루넥 + 화이트 칼라')})]</b> 밝은 ${sN} 목선 위로 올라온 화이트 옥스포드 칼라는 아이비 스타일의 기본입니다. 대비(색차 ${dE})는 은은하지만 가장 깨끗하고 실패가 없는 조합입니다.`;
-        } else if (dE < 8 && lightNeutral(sweat) && lightNeutral(shirt)) {
-          tags.push('#톤레이어링');
-          layerLesson = `<b>[밝은 톤 레이어링 (${pt('layer', 3, '밝은 톤 레이어링')})]</b> ${J.wa(sN)} ${J.ga(hN)} 같은 밝은 뉴트럴이라 칼라가 은은하게만 드러납니다. 윈터 화이트처럼 톤의 통일을 노린 룩에서는 이 은은함이 의도입니다. 대신 칼라의 존재감은 약합니다.`;
-        } else if (dE < 8) {
-          layerLesson = `<b>[레이어드 경계 흐림 (${pt('layer', 0, '칼라가 보이지 않음')})]</b> ${J.wa(sN)} ${J.ga(hN)} 밝기와 색 모두 비슷해(색차 ${dE}) 칼라가 보이지 않습니다. 받쳐 입은 효과가 없으니 밝기나 색이 확실히 다른 셔츠로 바꾸세요.`;
+      // ---- 의도된 원톤 · 컬러 컬럼 · 프레임 배색 ----
+      const innerSame = sameColor(mainTop, bottom);
+      if (innerSame) {
+        const fullMono = outer.none || sameColor(outer, bottom);
+        if (fullMono && tonalNeutral(bottom)) {
+          tags.push('#의도된원톤');
+          paletteLesson += `🟫 <b>의도된 원톤 (${pt('palette', 2, '의도된 원톤')}):</b> ${J.wa(tN)} ${J.ga(bN)} ΔE00 ${deltaE(mainTop, bottom)}로 정확히 같은 뉴트럴입니다. 어정쩡하게 비슷한 것이 아니라 정확히 맞춘 한 톤이라 의도된 배색으로 읽힙니다.<br><br>`;
+        } else if (!fullMono && Math.abs(outer.lightness - bottom.lightness) >= 25) {
+          tags.push('#컬러컬럼');
+          paletteLesson += `🏛️ <b>컬러 컬럼 (${pt('palette', 3, '컬러 컬럼')}):</b> ${J.wa(tN)} ${J.ga(bN)} 같은 색으로 목부터 발목까지 한 줄로 이어지고, 앞을 연 ${J.ga(oN)} 양옆을 명도 차 ${Math.abs(outer.lightness - bottom.lightness)}의 대비색으로 감쌉니다. 세로 색 면이 하나로 길게 읽힙니다.<br><br>`;
         } else {
-          layerLesson = `<b>[은은한 레이어드 (${pt('layer', 3, '은은한 레이어드')})]</b> ${J.wa(sN)} ${hN}의 차이(색차 ${dE})가 은은해 칼라가 조용히 받쳐 주는 정도입니다. 차분한 룩으로는 충분하지만 포인트는 약합니다.`;
+          paletteLesson += `🟫 <b>같은 색 상·하 (±0점):</b> ${J.wa(tN)} ${J.ga(bN)} 같은 색입니다. ${tonalNeutral(bottom) ? '' : '채도가 있는 색을 위아래로 맞추면 개성은 강하지만 호불호가 큽니다.'}<br><br>`;
         }
-        // 아우터 ↔ 셔츠 칼라: 목선에서 칼라가 아우터에 묻히는지 확인
-        if (!outer.none) {
-          const collarGap = deltaE(outer, shirt);
-          if (collarGap >= 35) {
-            tags.push('#칼라대비');
-            layerLesson += `<br><br>🧣 <b>칼라가 아우터와 또렷하게 대비 (${pt('layer', 2, '칼라 ↔ 아우터 대비')}):</b> ${oN}(명도 ${outer.lightness})${P.wa(oN)} ${shirt.name} 칼라(명도 ${shirt.lightness})의 색차(${collarGap})가 커서 목선이 선명합니다.`;
-          } else if (collarGap <= 7) {
-            tags.push('#칼라묻힘');
-            layerLesson += `<br><br>🧣 <b>칼라가 아우터에 묻힘 (${pt('layer', -3, '칼라가 아우터에 묻힘')}):</b> ${oN}(명도 ${outer.lightness})${P.wa(oN)} ${shirt.name} 칼라(명도 ${shirt.lightness})의 색차가 ${collarGap}뿐이라 목선의 칼라가 보이지 않습니다.`;
-          }
-        }
-      } else if (mode === 'sweat_only') {
-        tags.push('#미니멀릴랙스');
-        layerLesson = `<b>[스웨트 단독 (${pt('layer', SCORE_RULES.single.sweat, '스웨트 단독')})]</b> ${sN}만 입은 미니멀 구성입니다. 레이어가 없는 대신 상의 한 장의 색과 비율로 승부하는 룩이라, 점수는 색 대비가 얼마나 정확한지가 좌우합니다. 더블페이스 원단이라 어깨선이 살아나고, 흰색 크루넥 티를 0.5cm만 목 끝에 보이게 받치면 목선이 정돈됩니다.`;
-      } else if (mode === 'shirt_only') {
-        tags.push('#옥스포드단품');
-        layerLesson = `<b>[옥스포드 셔츠 단독 (${pt('layer', SCORE_RULES.single.shirt, '셔츠 단독')})]</b> <b>${hN}</b> 한 장으로도 옥스포드 원단이 탄탄한 실루엣을 잡아줍니다. 단순한 대신 실패 확률이 낮은 클래식 구성입니다.`;
       }
-
-      // =========================================================
-      // 3. 아우터 & 2026 트렌드 / 클래식 복식 공식 (30점)
-      // =========================================================
-      const style = outer.none ? 'none' : (outer.style || 'jacket');
-      const outerGap = Math.abs(outer.lightness - mainTop.lightness);
-      // 어두운 아우터와 어두운 이너가 '뭉치는' 경우: 밝기가 비슷하고 색으로도 구분되지 않을 때만(차콜 × 다크브라운 14.9처럼 색이 확실히 다르면 톤 레이어링)
-      const darkMerge = !outer.none && outer.lightness <= 30 && mainTop.lightness <= 30 && outerGap <= 8 && deltaE(outer, mainTop) < 12;   // 어두운 영역에서는 색차 12 미만이면 눈으로 잘 구분되지 않는다(네이비 ↔ 블랙 9.8)
-      const sameBlock = !outer.none && outer.tone === mainTop.tone && outerGap <= 10 && deltaE(outer, mainTop) < 10;   // 계열·밝기가 같고 실제 색도 비슷할 때만
-
-      if (style === 'blazer' || style === 'coat') {
-        const isBlazer = style === 'blazer';
-        const label = isBlazer ? '블레이저' : '코트';
-        if (mode === 'shirt_only') {
-          if (darkMerge) {
-            classicTrendLesson = `<b>[어두운 ${label} + 어두운 셔츠 (${pt('silhouette', 2, `어두운 ${label} + 어두운 셔츠`)})]</b> ${oN} 안에 같은 밝기의 ${J.eul(hN)} 입으면 ${label}의 라펠 라인이 셔츠에 묻히고 상체가 한 덩어리로 뭉칩니다. ${label} 안의 셔츠는 밝은 색이 교과서입니다.`;
-          } else if (isBlazer) {
-            tags.push('#아이비리그정석');
-            classicTrendLesson = `<b>[클래식 공식: 1960s 아이비리그 프레피 (${pt('silhouette', 11, '블레이저 + 옥스포드 셔츠')})]</b> ${oN} + 옥스포드 셔츠 + ${J.eun(bN)} 남성 복식의 교과서입니다. 2026 F/W의 '1960년대 초 수트·프레피 무드', 구조적 테일러링 복귀 흐름과도 정확히 맞습니다.`;
-          } else {
-            tags.push('#롱코트정석');
-            classicTrendLesson = `<b>[구조적 롱 아우터 + 셔츠 (${pt('silhouette', 11, '코트 + 셔츠')})]</b> ${oN}의 긴 수직선과 셔츠의 깔끔한 칼라가 만드는 클래식한 실루엣입니다. 2026 F/W의 구조적 아우터 흐름에 맞습니다.`;
-          }
-        } else if (darkMerge) {
-          classicTrendLesson = `<b>[${label}와 스웨트의 명도 겹침 (${pt('color', -5, `${label} ≈ 스웨트 명도`)})]</b> ${oN}(명도 ${outer.lightness}) 안에 ${sN}(명도 ${sweat.lightness})${P.eul(sN)} 입으면 두 어두운 색이 뭉개져 ${label}의 라인이 죽습니다. 안쪽은 밝은 그레이나 크림이 맞습니다. (색이 뭉치는 문제라 색 점수에서 뺍니다.)`;
-        } else {
-          const bright = sweat.lightness >= 70;
-          const n = isBlazer ? (bright ? 8 : 5) : (bright ? 7 : 4);
-          tags.push(isBlazer ? '#2026네오프레피' : '#2026레이어드코트');
-          classicTrendLesson = `<b>[2026 하이-로우 믹스: ${isBlazer ? '네오 프레피' : '코트 레이어링'} (${pt('silhouette', n, `${label} + 스웨트`)})]</b> 구조적인 ${label} 안에 부드러운 스웨트를 넣는 스타일링입니다. ${bright ? `밝은 ${J.ga(sN)} 아우터와 명확히 대비되어 ${label}의 라인이 또렷합니다.` : `${J.ga(sN)} 어두워 아우터와의 대비가 약합니다. 밝은 스웨트였다면 ${isBlazer ? '+8' : '+7'}점입니다.`}`;
-        }
-        // 구조적 아우터는 하의의 격을 맞출수록 좋다
-        if (isDenim(bottom)) {
-          classicTrendLesson += `<br><br>👖 <b>${label} + 데님 (${pt('silhouette', -1, `${label} + 데님`)}):</b> 스마트 캐주얼로는 좋지만, 격식의 결을 맞춘 치노보다 한 단계 캐주얼합니다.`;
-        } else {
-          classicTrendLesson += `<br><br>👖 <b>${label} + 치노 (${pt('silhouette', 2, `${label} + 치노`)}):</b> 격식의 결이 맞는 클래식 하의 선택입니다.`;
-        }
-      } else if (style === 'blouson') {
-        const exactTop = sameBlock && outerGap <= 8 && deltaE(outer, mainTop) < 6;
-        const collarCut = mode === 'layered' && Math.abs(shirt.lightness - outer.lightness) >= 40;
-        if (exactTop) {
-          // 상체 원톤: 정확히 같은 색으로 맞춘 아우터와 이너는 '덩어리'가 아니라 한 면으로 읽힌다.
-          // 하의까지 같은 색인 전신 원톤이면 같은 사실을 두 번 감점하지 않는다
-          // 전신 다크로 이미 감점된 룩도 마찬가지다(밝은 면이 없다는 같은 이유)
-          const pen = collarCut || sameColor(outer, bottom) || allDark ? 0 : -3;
-          tags.push('#상체원톤', '#숏블루종실루엣');
-          classicTrendLesson = `<b>[상체 원톤 (대비 트랙 ${pt('color', pen, '상체 원톤', 'A')})]</b> ${J.wa(oN)} ${J.eul(tN)} 정확히 같은 색으로 맞췄습니다. 비슷하게 어긋난 색과 달리 일부러 한 톤으로 묶은 상체로 읽히고, 나일론과 기모의 질감 차이가 층을 대신합니다. `
-            + (collarCut ? `${hN}의 칼라가 목선에서 원톤을 끊어 줘 레이어가 살아 있습니다.` : sameColor(outer, bottom) ? `하의까지 같은 색인 전신 원톤이라 색 항목의 원톤 판정에서 함께 다뤘습니다.` : allDark ? `밝은 면이 없는 점은 '전신 다크' 항목에서 이미 감점했으므로 여기서 다시 빼지 않습니다.` : `다만 아우터와 이너 사이의 명도 차이가 없어 레이어의 깊이는 줄어듭니다. 밝은 셔츠를 받치면 이 감점이 사라집니다.`)
-            + ` 짧은 블루종이 허리선을 높여 주는 비율 효과(${pt('silhouette', 3, '크롭 아우터 비율')})는 그대로입니다.`;
-        } else if (sameBlock) {
-          classicTrendLesson = `<b>[아우터와 이너의 어정쩡한 같은 색 (${pt('color', -8, '아우터 ≈ 이너 색')})]</b> ${oN} 안에 비슷하지만 정확히 같지는 않은 ${J.eul(tN)} 입으면, 의도한 원톤도 대비도 아닌 어긋난 매칭으로 보이고 상체가 부해 보입니다. 정확히 같은 색으로 맞추거나, 이너를 한 단계 이상 밝게·어둡게 확실히 바꾸세요.`;
-        } else if (darkMerge) {
-          classicTrendLesson = `<b>[어두운 아우터 + 어두운 이너 (${pt('color', -5, '아우터 ≈ 이너 명도')})]</b> ${J.wa(oN)} ${J.ga(tN)} 둘 다 어둡고 밝기가 거의 같아(차이 ${outerGap}) 아우터의 입체감이 사라집니다.`;
-        } else if (outerGap >= 35) {
-          // 밝기 차이 45 이상 +7, 35~44 +6: 중간 명도 아우터(45~51)가 어떤 이너와 입어도 +7에 못 닿는 계단을 완화
-          const n = outerGap >= 45 ? 7 : 6;
-          tags.push('#숏블루종실루엣');
-          classicTrendLesson = `<b>[크롭 아우터 + 대비되는 이너 (${pt('silhouette', n, '크롭 아우터 + 대비 이너')})]</b> 짧은 ${oN}(명도 ${outer.lightness})${P.ga(oN)} 허리선을 높이고, 명도 ${mainTop.lightness}의 ${J.ga(tN)} 뚜렷하게 대비되어 ${J.ga(bN)} 일자로 떨어지는 비율이 길어 보입니다. 2026 F/W의 유틸리티·블루종 흐름에 맞습니다.`;
-        } else if (deltaE(outer, mainTop) >= 12) {
-          tags.push('#숏블루종실루엣');
-          classicTrendLesson = `<b>[크롭 아우터 + 색으로 구분되는 이너 (${pt('silhouette', 5, '크롭 아우터 + 톤 레이어링')})]</b> 짧은 ${J.ga(oN)} 허리선을 높이고, ${J.eun(tN)} 밝기 차이(${outerGap})는 크지 않지만 색 자체가 달라(색차 ${deltaE(outer, mainTop)}) 층이 읽힙니다. 차콜 위에 브라운, 블랙 위에 네이비처럼 비슷한 깊이의 다른 색을 겹치는 2026 F/W식 톤 레이어링입니다.`;
-        } else {
-          tags.push('#숏블루종실루엣');
-          classicTrendLesson = `<b>[크롭 아우터 (${pt('silhouette', 3, '크롭 아우터 비율')})]</b> 짧은 블루종이 허리선을 높여 주는 비율은 좋습니다. 다만 아우터와 이너의 명도 차이가 ${outerGap}포인트로, 추가 가점 기준인 35포인트에는 못 미칩니다. ${outer.lightness >= 50 ? '이너를 더 어둡게' : '이너를 더 밝게'} 가면 +6~7점까지 오릅니다.`;
-        }
-      } else if (style === 'vest') {
-        // 소매 없는 경량 패딩: 이너의 소매·칼라가 그대로 보이므로 이너와의 명도 대비가 핵심
-        if (sameBlock || darkMerge) {
-          classicTrendLesson = `<b>[베스트와 이너의 색 겹침 (${pt('color', -6, '베스트 ≈ 이너 색')})]</b> ${J.wa(oN)} ${tN}의 명도가 비슷해 베스트의 윤곽이 이너에 묻힙니다. 소매가 그대로 보이는 아우터라서 이너를 밝게 가야 구조가 읽힙니다.`;
-        } else if (outerGap >= 50) {
-          tags.push('#스포티프레피');
-          classicTrendLesson = `<b>[경량 베스트 + 대비되는 이너 (${pt('silhouette', 6, '베스트 + 대비 이너')})]</b> ${oN}(명도 ${outer.lightness}) 옆으로 명도 ${mainTop.lightness}의 ${tN} 소매와 밑단이 드러나 몸통과 팔이 또렷하게 분리됩니다. 2026 F/W의 퍼퍼 복귀와 스포티 프레피 흐름에 맞는 구성입니다.`;
-        } else {
-          classicTrendLesson = `<b>[경량 베스트 (${pt('silhouette', 3, '베스트')})]</b> 충돌은 없지만 베스트와 이너의 명도 차이가 ${outerGap}포인트로, 가산 기준인 50포인트에는 못 미칩니다. ${outer.lightness >= 50 ? '이너를 어둡게' : '이너를 밝게'} 바꾸면 한 단계 올라갑니다.`;
-        }
-      } else if (style === 'jacket') {
-        if (sameBlock || darkMerge) {
-          classicTrendLesson = `<b>[아우터-이너 색 겹침 (${pt('color', -6, '아우터 ≈ 이너 색')})]</b> ${J.wa(oN)} ${tN}의 명도가 비슷해 아우터의 윤곽이 묻힙니다. 이너와 명도 차이를 25포인트 이상 두세요.`;
-        } else if (outerGap >= 30) {
-          tags.push('#아우터대비');
-          classicTrendLesson = `<b>[아우터-이너 명도 대비 (${pt('silhouette', 5, '아우터 ↔ 이너 대비')})]</b> ${J.wa(oN)} ${tN}의 명도 차이가 ${outerGap}포인트로 선명해, 아우터의 실루엣이 또렷하게 살아납니다.`;
-        } else {
-          classicTrendLesson = `<b>[무난한 아우터 레이어링 (${pt('silhouette', 2, '아우터 레이어링')})]</b> 충돌은 없지만 아우터와 이너의 대비가 약해 인상이 평범합니다.`;
-        }
+      if (!outer.none && !innerSame && outer.tone === bottom.tone && Math.abs(outer.lightness - bottom.lightness) <= 12 && Math.abs(mainTop.lightness - bottom.lightness) >= 25) {
+        tags.push('#프레임배색');
+        paletteLesson += `🖼️ <b>프레임 배색 (±0점):</b> ${J.wa(oN)} ${J.ga(bN)} 같은 계열로 바깥 틀을 만들고 가운데 ${J.ga(tN)} 포인트가 됩니다. 의도된 배색이라 감점은 없습니다.<br><br>`;
+      }
+      // ---- 신발 색(하단 앵커) ----
+      if (shoes.none) {
+        paletteLesson += `👟 <b>신발 색 제외:</b> 신발을 '선택 안 함'으로 두어 하단 앵커 판정은 건너뜁니다(감점 없음).`;
       } else {
-        // 아우터 없음: 겉 실루엣은 맨 바깥 상의 한 장이 결정한다. 셔츠를 받쳐 입어도 겉모습의 비율은 같으므로 같은 점수를 준다
-        const n = SCORE_RULES.single.noOuter;
-        classicTrendLesson = mode === 'layered'
-          ? `<b>[아우터 없는 레이어드 (${pt('silhouette', n, '아우터 없는 1:1 비율')})]</b> 아우터가 없으면 겉 실루엣은 맨 바깥의 스웨트 한 장이 결정합니다. 셔츠를 받쳐 입어도 상·하의 1:1 비율은 스웨트만 입은 날과 같아서 같은 점수를 줍니다. 칼라가 더하는 완성도는 '상의 구성' 점수에서 따로 평가했습니다. 구조적 아우터가 주는 '격'이 더해지면 한 단계 더 오릅니다.`
-          : `<b>[한 장으로 완결된 데일리 룩 (${pt('silhouette', n, '아우터 없는 1:1 비율')})]</b> 상의 한 장과 ${bN}만으로 입는 날의 구성입니다. 레이어와 아우터가 없는 만큼 상·하의 색 선택이 점수를 거의 전부 좌우합니다. 색이 정확하면 A 상단까지 오르고, 칼라 레이어나 구조적 아우터가 더해지면 S까지 올라갑니다.`;
-      }
-
-      // 밑단 리듬: 스웨트가 아우터 밑단 아래로 보이는 길이 (시트에 length가 있을 때만)
-      if (hem.sweatBelowOuter !== null) {
-        const g = hem.sweatBelowOuter;
-        if (style === 'blazer' || style === 'coat') {
-          if (g >= 0) {
-            tags.push('#밑단삐져나옴');
-            classicTrendLesson += `<br><br>📏 <b>스웨트가 ${oN} 밖으로 나옴 (${pt('silhouette', -3, '스웨트 밑단 노출')}):</b> 스웨트(${cm(sweat.len)})가 ${oN}(${cm(outer.len)})보다 길어 구조적 라인이 흐트러집니다.`;
-          } else {
-            classicTrendLesson += `<br><br>📏 <b>밑단 정리됨 (±0점):</b> 스웨트(${cm(sweat.len)})가 ${oN}(${cm(outer.len)})보다 ${cm(-g)} 짧아 아우터 안에 깔끔히 가려집니다.`;
-          }
-        } else if (style !== 'none') {
-          if (g >= 3 && g <= 8) {
-            classicTrendLesson += `<br><br>📏 <b>밑단 리듬 적정 (±0점):</b> 스웨트(${cm(sweat.len)})가 ${oN}(${cm(outer.len)}) 아래로 ${cm(g)} 보여 층이 자연스럽게 읽힙니다. 3~8cm가 가장 좋은 구간이며, 이 구간이면 감점이 없습니다.`;
-          } else if (g >= 0 && g < 3) {
-            tags.push('#밑단애매');
-            classicTrendLesson += `<br><br>📏 <b>밑단이 어정쩡 (${pt('silhouette', -3, '어정쩡한 밑단')}):</b> 스웨트가 ${oN} 아래로 ${cm(g)}만 나와 의도한 층인지 실수인지 모호합니다.`;
-          } else if (g > 8) {
-            tags.push('#밑단과다');
-            classicTrendLesson += `<br><br>📏 <b>스웨트가 너무 길게 나옴 (${pt('silhouette', -3, '스웨트 밑단 과다')}):</b> ${oN}(${cm(outer.len)}) 아래로 스웨트가 ${cm(g)} 나와 아우터가 더 짧아 보입니다.`;
-          }
+        const allDarkClothes = clothes.every(i => i.lightness < 40);
+        const oneToneLook = major.length >= 2 && spread <= 12;
+        const lightShoe = shoes.lightness >= 85 && shoes.chroma < 10;
+        const tops = [outer, mainTop].filter(i => !i.none);
+        const sandwichTop = tops.find(t => deltaE(t, shoes) < 15 && Math.abs(t.lightness - shoes.lightness) <= 12);
+        const dBS = deltaE(bottom, shoes);
+        if (lightShoe && (allDarkClothes || oneToneLook)) {
+          tags.push('#화이트슈즈브레이크');
+          paletteLesson += `👟 <b>밝은 신발이 무게를 끊음 (${pt('palette', 2, '밝은 신발 브레이크')}):</b> ${allDarkClothes ? '옷이 모두 명도 40 미만의 다크 톤' : `큰 면의 명도 폭이 ${spread}뿐인 원톤`}인데 명도 ${shoes.lightness}의 ${J.ga(fN)} 맨 아래에서 한 번 끊어 줘, 전신이 한 덩어리로 가라앉지 않습니다.`;
+        } else if (sandwichTop && dBS >= 15) {
+          tags.push('#샌드위치배색');
+          paletteLesson += `👟 <b>샌드위치 배색 (${pt('palette', 2, '샌드위치 배색')}):</b> ${J.ga(fN)} ${nameOf(sandwichTop)}${P.wa(nameOf(sandwichTop))} 같은 톤(ΔE00 ${deltaE(sandwichTop, shoes)})으로 위아래에서 ${J.eul(bN)} 감쌉니다. 위·아래 색이 호응해 전체가 한 팔레트로 묶입니다.`;
+        } else if (dBS < 6 || (sameFamily(bottom, shoes) && shoes.lightness < bottom.lightness - 8)) {
+          paletteLesson += `👟 <b>하의와 톤 연결 (${pt('palette', 1, '신발 톤 연결')}):</b> ${J.ga(fN)} ${dBS < 6 ? `${bN}${P.wa(bN)} 같은 색이라 다리선이 끊기지 않고 이어집니다` : `${bN}${P.wa(bN)} 같은 계열의 한 단계 짙은 색이라 하단을 차분히 마무리합니다`}.`;
+        } else if (!allDarkClothes && clothes.every(i => i.lightness >= 65) && shoes.lightness < 25) {
+          paletteLesson += `👟 <b>하단만 무거움 (${pt('palette', -1, '밝은 옷 + 어두운 신발')}):</b> 옷이 모두 명도 65 이상으로 가벼운데 ${fN}(명도 ${shoes.lightness})만 무거워 시선이 발끝으로 떨어집니다.`;
+        } else {
+          paletteLesson += `👟 <b>신발 색 (±0점):</b> ${fN}(명도 ${shoes.lightness})${P.eun(fN)} 충돌 없이 받쳐 주지만, 원톤 브레이크·샌드위치·톤 연결 같은 추가 효과는 없습니다.`;
         }
-      }
-      if (hem.shirtBelowSweat !== null && mode === 'layered') {
-        const g = hem.shirtBelowSweat;
-        const bridge = sweat.lightness <= 36 && shirt.lightness >= 75;
-        if (bridge && g >= 1 && g <= 4) {
-          tags.push('#브릿지길이');
-          layerLesson += `<br><br>📏 <b>셔츠 밑단 브릿지 확인 (±0점):</b> 셔츠 앞 밑단이 스웨트 아래로 약 ${cm(g)} 나와 상·하의를 끊어주는 길이입니다.`;
-        } else if (bridge && g < 1) {
-          layerLesson += `<br><br>📏 <b>브릿지 길이 부족 (${pt('layer', -2, '밑단 브릿지 길이 부족')}):</b> 셔츠 밑단이 스웨트 아래로 ${g < 0 ? '나오지 않아' : cm(g) + '만 나와'} 상·하의를 끊는 효과가 없습니다.`;
-        } else if (g > SHIRT_PEEK_MAX) {
-          layerLesson += `<br><br>📏 <b>셔츠가 스웨트보다 ${cm(g)} 김 (±0점):</b> 빼입으면 밑단이 너무 길게 나와 단정치 못합니다. 셔츠를 바지에 넣어 입는 것으로 정리되므로 감점은 없지만, 밑단 브릿지 효과는 쓸 수 없습니다.`;
-        }
-      }
-
-      // 레이어 점검표: 겹쳐 입은 층 사이의 색차(ΔE)를 한눈에. 채점과 같은 기준(밝기뿐 아니라 색상·채도 차이까지)을 쓴다
-      if (mode === 'layered') {
-        const rows = [];
-        const row = (label, x, y) => { const g = deltaE(x, y); rows.push(`· ${label} <b>${g}</b> (${g >= 35 ? '선명' : (g >= 15 ? '또렷' : (g >= 8 ? '은은' : '묻힘'))})`); };
-        if (!outer.none) {
-          row(`${oN} ↔ 스웨트`, outer, sweat);
-          row(`${oN} ↔ 셔츠 칼라`, outer, shirt);
-        }
-        row('스웨트 ↔ 셔츠 칼라', sweat, shirt);
-        layerLesson += `<br><br>🔎 <b>레이어 점검 (층 사이 색차 ΔE00)</b> 35 이상 선명 · 15 이상 또렷 · 8 이상 은은 · 그 아래 묻힘<br>${rows.join('<br>')}`;
       }
 
       // =========================================================
-      // 4. 실전 착용 디테일 처방전
+      // 합계 · 등급
       // =========================================================
-      const wear = getWearGuide(outer, sweat, shirt, mode, hem);
-      const tips = [];
-      const pushTip = (label, text) => tips.push({ label, text });
-      const cuffRule = '셔츠 커프스는 아우터·스웨트 소매 끝 밖으로 1cm 보이게 하세요.';
-
-      // ① 목선·칼라
-      if (mode === 'layered') {
-        pushTip('칼라', `${shirt.name} 버튼다운 단추를 잠근 채 입으면 칼라 끝은 스웨트 목선 안으로 들어가고, 칼라 윗부분만 목선 위로 1.5cm 아치형(Roll)으로 섭니다. 칼라를 꺼내 스웨트 위에 펼치지 마세요. 단추를 풀면 칼라가 눕고 시보리에 눌립니다.`);
-      } else if (mode === 'shirt_only') {
-        pushTip('칼라', style === 'none' || style === 'vest' || style === 'blouson'
-          ? '맨 위 단추 1개를 풀어 칼라가 목에서 살짝 떠 있게 하세요. 베스트·블루종의 지퍼선 위로 칼라가 보이는 높이가 가장 균형이 좋습니다.'
-          : '맨 위 단추 1개를 풀고 칼라 끝이 재킷 라펠 위로 포개지게 펴 주세요.');
-      } else {
-        pushTip('목선', '크루넥 시보리가 목에 딱 붙게 입고, 목선이 늘어났다면 흰색 티를 0.5cm만 보이게 받쳐 입으세요.');
-      }
-      // ② 아우터 여밈 (가슴너비 실측이 있으면 잠글 수 있는지 계산)
-      const innerChestItem = mode === 'shirt_only' ? shirt : sweat;
-      const closeGap = (!outer.none && outer.chest && innerChestItem.chest) ? Math.round((outer.chest - innerChestItem.chest) * 10) / 10 : null;
-      // 평면 실측은 옷이 몸에서 접히는 양을 반영하지 않으므로, 5cm 넘게 좁을 때만 '열어서', 그 안쪽은 '빠듯함'으로 안내한다
-      if (closeGap !== null && closeGap < -5) {
-        pushTip('여밈', `${outer.short} 가슴너비(${cm(outer.chest)})가 ${innerChestItem.name}(${cm(innerChestItem.chest)})보다 ${cm(-closeGap)} 좁아 잠그면 이너가 눌려 부풉니다. 열어서 입으세요. ${style === 'vest' || style === 'blouson' ? '지퍼를 열면 이너의 소매와 칼라가 그대로 보여 오히려 대비가 살아납니다.' : '앞을 열어도 라인이 서는 구조라 이너가 그대로 보이는 것이 의도된 룩입니다.'}`);
-      } else if (closeGap !== null && closeGap < 3) {
-        const rel = closeGap < 0 ? `${cm(-closeGap)} 좁아` : `${cm(closeGap)}만 넓어`;
-        pushTip('여밈', `${outer.short} 가슴너비(${cm(outer.chest)})가 ${innerChestItem.name}(${cm(innerChestItem.chest)})보다 ${rel} 잠그면 빠듯합니다. ${style === 'blazer' ? '단추는 맨 위 1개만 잠그거나 열어 두세요.' : '지퍼는 가슴 아래까지만 올리세요.'}`);
-      } else if (style === 'blazer') pushTip('여밈', '단추는 맨 위 1개만 잠그세요(금장 단추 2개면 위 하나). 모두 잠그면 어깨선과 가슴선이 당겨 보입니다.');
-      else if (style === 'coat') pushTip('여밈', '코트는 단추를 열어 두는 편이 세로선이 길게 살아납니다. 추울 때만 위 단추 1개를 잠그세요.');
-      else if (style === 'vest') pushTip('여밈', mode === 'sweat_only' || mode === 'layered'
-        ? '지퍼는 가슴 아래까지만 올리세요. 오버사이즈 스웨트 위에서는 끝까지 올리면 몸통이 눌려 소매 부피만 도드라집니다.'
-        : '지퍼는 가슴 높이까지만 올려 셔츠 칼라와 소매가 보이게 하세요.');
-      else if (style === 'blouson') pushTip('여밈', '지퍼는 가슴 높이까지만 올리세요. 끝까지 올리면 목이 답답해 보이고 칼라·이너 목선이 가려집니다.');
-      else if (style === 'jacket') pushTip('여밈', '여밈을 열어 이너의 색이 보이게 하세요. 열린 폭만큼 이너의 대비가 살아납니다.');
-      if (closeGap !== null && closeGap >= 3 && tips.length && tips[tips.length - 1].label === '여밈') {
-        tips[tips.length - 1].text += ` (가슴너비 여유 ${cm(closeGap)}라 잠가도 이너가 눌리지 않습니다.)`;
-      }
-      // ③ 소매
-      if (mode === 'layered') pushTip('소매', '스웨트 소매 시보리 밖으로 셔츠 커프스를 1cm 정도만 빼 주세요. 스웨트 소매를 밀어 올리면 커프스가 너무 많이 드러나 단정함이 깨집니다.');
-      else if (mode === 'shirt_only') pushTip('소매', style === 'blazer' || style === 'coat'
-        ? `${cuffRule} 블레이저 소매가 손목뼈를 많이 넘으면 2~3cm 수선하는 편이 낫습니다.`
-        : '소매를 팔꿈치 아래까지 두 번 걷어 올리세요(Roll-up). 베스트·블루종처럼 팔이 드러나는 아우터에서는 걷은 소매가 포인트가 됩니다.');
-      else pushTip('소매', '소매를 한 번 밀어 올려 손목을 드러내면 오버사이즈 볼륨이 가벼워 보입니다.');
-      // ④ 넣어 입기 / 빼입기
-      pushTip(`${wear.target} ${wear.action}`, wear.reason);
-      // ⑤ 하의·마무리
-      if (isDenim(bottom)) pushTip('하의', '데님은 밑단이 신발 위에 쌓이지 않게 노브레이크로 입으세요. 기장이 길 때만 한 번 접고, 이미 발목에 닿는 기장이면 그대로 두세요.');
-      else pushTip('하의', '치노 밑단은 노브레이크로 발목이 살짝 보이게 입으세요. 양말은 하의나 신발 색에 맞추면 다리선이 끊기지 않습니다.');
-
-      // 점수 보정
-      // 색 영역: 대비 트랙(A)과 톤 트랙(B)을 각각 합산해 높은 쪽으로 판정한다
-      const trackSum = t => B.color + led.color.filter(i => !i.track || i.track === t).reduce((x, i) => x + i.n, 0);
-      const colorA = trackSum('A'), colorB = toneTrackOn ? trackSum('B') : null;
-      const colorTrack = colorB !== null && colorB > colorA ? 'B' : 'A';
-      sc.color = colorTrack === 'B' ? colorB : colorA;
-      led.color = led.color.filter(i => !i.track || i.track === colorTrack);
-      const TRACK_NAME = { A: '대비 트랙 (클래식·프레피)', B: '톤 트랙 (2026 저대비·뮤트)' };
-      colorLesson = `<div class="mb-1.5">🎯 <b>판정: ${TRACK_NAME[colorTrack]}</b> — 대비 트랙 ${colorA}점 · 톤 트랙 ${colorB === null ? `해당 없음(큰 옷끼리 명도 차이 ${spread})` : colorB + '점'} 중 높은 쪽으로 채점합니다. ${colorTrack === 'A' ? '명도 차이로 상·하의를 또렷하게 나누는 룩입니다.' : '명도 차이보다 채도·색온도·톤 단계의 통일로 완성되는 룩입니다.'}</div>`
-        + (colorTrack === 'A' ? lessonA : lessonB) + lessonG;
-      const L = SCORE_RULES.limits;
+      const L = R.limits;
       const clampTo = k => Math.min(L[k][1], Math.max(L[k][0], sc[k]));
-      const colorScore = clampTo('color'), layerScore = clampTo('layer'), silhouetteScore = clampTo('silhouette');
-      const total = colorScore + layerScore + silhouetteScore;
-      // 영역별 계산 내역: 기본점 + 가점·감점 = 합계 (상한·하한을 넘으면 잘라낸 값이 최종 점수)
+      const structureScore = clampTo('structure'), edgeScore = clampTo('edge'), paletteScore = clampTo('palette');
+      const total = structureScore + edgeScore + paletteScore;
       const ledger = {};
-      for (const k of ['color', 'layer', 'silhouette']) ledger[k] = { base: B[k], items: led[k], raw: sc[k], score: clampTo(k), min: L[k][0], max: L[k][1] };
+      for (const k of ['structure', 'edge', 'palette']) ledger[k] = { base: B[k], items: led[k], raw: sc[k], score: clampTo(k), min: L[k][0], max: L[k][1] };
 
-      let grade = 'C';
-      let mood = '색상/명도 분리 보완 필요';
-      for (const [min, g, m] of SCORE_RULES.grade) {
-        if (total >= min) { grade = g; mood = m; break; }
-      }
-
-      const modeLabel = mode === 'layered' ? '스웨트+셔츠 레이어드' : (mode === 'sweat_only' ? '스웨트 단독' : '옥스포드 셔츠 단독');
+      let grade = 'C', mood = '배색 보완이 필요한 조합';
+      for (const [min, g, m] of R.grade) { if (total >= min) { grade = g; mood = m; break; } }
+      const modeLabel = mode === 'layered' ? '스웨트+셔츠' : (mode === 'sweat_only' ? '스웨트 단독' : '셔츠 단독');
 
       return {
-        total, colorScore, layerScore, silhouetteScore,
+        total, structureScore, edgeScore, paletteScore,
         grade, mood, modeLabel, tags,
-        colorLesson, layerLesson, classicTrendLesson, tips,
-        wear, ledger, colorTrack, colorA, colorB
+        structureLesson, edgeLesson, paletteLesson,
+        ledger, colorTrack, colorA, colorB, edges: edges.map(e => ({ label: e.label, type: e.type, d: e.d, q: e.q, pen: e.pen, kind: e.kind }))
       };
     }
     // ==== PURE LOGIC END ====
@@ -1261,7 +982,7 @@
     // 옷 목록의 원본 시트(웹에 게시된 CSV). 이 주소가 있으면 누가 접속해도 같은 시트를 읽습니다.
     // 시트를 못 읽으면 아래 DEFAULT_ITEMS(백업 스냅샷)로 동작합니다. 비워두면 시트창에 입력한 주소(이 브라우저에만 저장)를 사용합니다.
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSmEH4B6exktXDoAkVTcwCBsdX7F49rvBeozcBmznPHnk4OxYB1Bu0xlEP-38pLVykx9Is3GxZyY9EE/pub?output=csv';
-    const DEFAULT_BADGE = '클래식 공식 + 2026 F/W 트렌드 룰 엔진';
+    const DEFAULT_BADGE = '순수 배색 엔진 · 클래식 공식 + 2026 F/W 컬러';
 
     const CODE_ONLY_IDS = ['outer_blouson08', 'outer_padding68'];   // 시트에 행을 추가하기 전에도 쓸 수 있게 코드에서 보충하는 옷
     // 색(hex)만은 시트보다 코드가 우선하는 옷: 시트에 남아 있는 화면용 팔레트 값(푸른 기운이 섞인 #111827·#374151) 대신
@@ -1273,7 +994,8 @@
       outer: 'outer_69',
       sweat: 'sweat_03',
       shirt: 'shirt_64',
-      bottom: 'bottom_56'
+      bottom: 'bottom_56',
+      shoes: 'shoes_white'
     };
 
     // 시트 설정은 주소 뒤에 ?admin 을 붙였을 때만 보인다 (예: .../index.html?admin). 일반 방문자에게는 숨김.
@@ -1351,10 +1073,11 @@
       `;
     }
 
-    // ---------- 착용 모습 일러스트 (정면 패션 일러스트) ----------
-    // 세로 밑단 위치는 시트의 length(cm)를 그대로 쓰고, 가로 폭과 형태는 옷 종류별 실루엣으로 양식화한다.
-    // 단위는 cm, 원점은 머리 꼭대기 중앙. 아우터는 모두 앞을 열어 안쪽 레이어가 보이게 그린다.
+    // ---------- 배색 블록 일러스트 (정면) ----------
+    // 색 면의 배치만 확인하는 용도라 옷 길이는 종류별 고정값을 쓴다(시트의 length는 쓰지 않는다).
+    // 옷·패턴·신발은 실제 hex 그대로 칠한다. 단위는 cm, 원점은 머리 꼭대기 중앙. 아우터는 앞을 열어 안쪽 색이 보이게 그린다.
     const DEFAULT_LEN = { blazer: 72, coat: 100, blouson: 63, vest: 65, jacket: 68, sweat: 68, shirt: 74 };
+    const SHIRT_TAIL = 4;   // 셔츠 앞 밑단은 뒤 기장보다 약 4cm 짧다(일러스트용)
 
     // 줄무늬(패턴) 옷의 줄 색: 바탕색과 같은 계열의 더 진한 색
     function stripeLine(item) {
@@ -1371,13 +1094,12 @@
       return `hsl(${Math.round(hue)},${Math.round(lineSat * 100)}%,${Math.round(l * 100 * 0.65)}%)`;
     }
 
-    function outfitSvg(outer, sweat, shirt, bottom, res) {
+    function outfitSvg(outer, sweat, shirt, bottom, shoes) {
       const HPS = 27.5;                 // 옷 길이를 재는 기준점(어깨 꼭대기)의 높이
       const WAIST = 70, HEM_Y = 175;    // 바지 허리선, 바지 밑단 (상체는 실측 비율, 다리는 일반인 비율보다 아주 조금 길게)
       const mode = getWearingMode(sweat, shirt);
       const style = outer.none ? 'none' : (outer.style || 'jacket');
       const shirtOn = !shirt.none, sweatOn = !sweat.none, outerOn = !outer.none;
-      const tucked = shirtOn && /넣어/.test(res.wear.action);
       // 애니메이션 셀화풍: 옷은 실제 색 그대로 평면 채색, 외곽선은 공통 잉크색, 음영은 위 레이어가 아래에 드리우는 그림자만
       const SKIN = '#f6dcc8', SKIN_EDGE = '#9c735e', INK = '#2a2420';
       const r1 = v => Math.round(v * 10) / 10;
@@ -1442,7 +1164,7 @@
       // ----- 몸통 폭(정면 반폭, cm): 아우터 안쪽 옷은 아우터 안으로 들어가게 줄인다 -----
       const outerHalf = { blazer: 20, coat: 21, jacket: 21.5, blouson: 24.5, vest: 21 }[style] || 0;
       const fit = w => outerOn && style !== 'vest' ? Math.min(w, outerHalf - 1.2) : w;   // 베스트는 이너를 줄이지 않고 그 위에 걸친다(오버사이즈 스웨트가 옆으로 보임)
-      const len = (it, kind) => HPS + (it.len || DEFAULT_LEN[kind]);
+      const len = (it, kind) => HPS + DEFAULT_LEN[kind];
 
       const back = [], body = [], front = [], labels = [];
 
@@ -1483,40 +1205,36 @@
       [-1, 1].forEach(s => pantsParts.push(seam(`M ${s * 11},${WAIST + 6} Q ${s * 11.2},125 ${s * 11},${HEM_Y - 3}`, bottom, 0.18)));  // 주름선
       [-1, 1].forEach(s => pantsParts.push(fold(`M ${s * 1.4},95.6 Q ${s * 4},97.4 ${s * 7.4},96.6 M ${s * 6},128 Q ${s * 9.6},129.6 ${s * 13.4},127.6 M ${s * 7},${HEM_Y - 3.6} Q ${s * 10.6},${HEM_Y - 1.6} ${s * 15},${HEM_Y - 3.8}`, bottom)));   // 밑위·무릎·밑단 주름
       [-1, 1].forEach(s => [7.5, 15].forEach(x => pantsParts.push(`<rect x="${s * x - 0.5}" y="${WAIST - 0.3}" width="1" height="3.8" fill="${detailOf(bottom.hex)}" stroke="${edgeOf(bottom.hex)}" stroke-width="0.45"/>`)));
-      if (tucked) {
-        pantsParts.push(`<rect x="-18.9" y="${WAIST + 0.5}" width="37.8" height="2.4" fill="#4a3424" stroke="${INK}" stroke-width="0.5"/>`);
-        pantsParts.push(`<rect x="-2.2" y="${WAIST + 0.2}" width="3.6" height="3" rx="0.4" fill="none" stroke="#b9a27a" stroke-width="0.5"/>`);
-      }
-      // 신발 (스니커)
-      [-1, 1].forEach(s => back.push(`<path d="M ${s * 3.2},${HEM_Y - 0.5} Q ${s * 2.4},${HEM_Y + 4.6} ${s * 6},${HEM_Y + 5.2} L ${s * 19},${HEM_Y + 5.2} Q ${s * 21.5},${HEM_Y + 4.6} ${s * 19.6},${HEM_Y - 0.5} Z" fill="#3a3430" stroke="${INK}" stroke-width="0.7" stroke-linejoin="round"/><path d="M ${s * 2.7},${HEM_Y + 4.1} L ${s * 20.6},${HEM_Y + 4.1}" stroke="#f4f1ea" stroke-width="1.1"/>`));
+      // 신발: 선택한 신발 색 그대로. '선택 안 함'이면 배색에서 뺀다는 뜻으로 점선 윤곽만 그린다
+      const shoesOn = shoes && !shoes.none;
+      [-1, 1].forEach(s => {
+        const d = `M ${s * 3.2},${HEM_Y - 0.5} Q ${s * 2.4},${HEM_Y + 4.6} ${s * 6},${HEM_Y + 5.2} L ${s * 19},${HEM_Y + 5.2} Q ${s * 21.5},${HEM_Y + 4.6} ${s * 19.6},${HEM_Y - 0.5} Z`;
+        back.push(shoesOn
+          ? `<path d="${d}" fill="${fillOf(shoes)}" stroke="${edgeOf(shoes.hex)}" stroke-width="0.7" stroke-linejoin="round"/><path d="M ${s * 2.7},${HEM_Y + 4.1} L ${s * 20.6},${HEM_Y + 4.1}" stroke="${lineOf(shoes.hex)}" stroke-width="0.8"/>`
+          : `<path d="${d}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.5" stroke-dasharray="1.2 0.9" stroke-linejoin="round"/>`);
+      });
 
       // ----- 셔츠 (버튼다운 옥스포드) -----
       const shirtParts = [], shirtTop = [];
       if (shirtOn) {
-        const w = fit(19.5), hemY = tucked ? WAIST + 3.5 : len(shirt, 'shirt') - SHIRT_TAIL;   // 빼입으면 앞 밑단(뒤 기장보다 짧음)까지
+        const w = fit(19.5), hemY = len(shirt, 'shirt') - SHIRT_TAIL;   // 앞 밑단(뒤 기장보다 짧음)까지
         // 빼입은 셔츠는 바지 골반(반폭 21)을 덮으며 살짝 A라인으로 떨어진다. 스웨트·재킷 안에서는 그 밑단보다 넓어지지 않게
         const hip = outerOn && style !== 'vest' && style !== 'blouson' ? 21 : sweatOn ? 21 : 21.8;
-        const sides = tucked
-          ? `L -${w},41 Q -${w - 0.2},58 -${w + 0.6},${WAIST + 1} L -${w + 0.6},${hemY} L ${w + 0.6},${hemY} L ${w + 0.6},${WAIST + 1} Q ${w - 0.2},58 ${w},41`
-          : `L -${w},41 L -${hip},${hemY - 4.5} Q -${hip * 0.45},${hemY + 0.6} 0,${hemY} Q ${hip * 0.45},${hemY + 0.6} ${hip},${hemY - 4.5} L ${w},41`;
+        const sides = `L -${w},41 L -${hip},${hemY - 4.5} Q -${hip * 0.45},${hemY + 0.6} 0,${hemY} Q ${hip * 0.45},${hemY + 0.6} ${hip},${hemY - 4.5} L ${w},41`;
         // 스웨트 안에서는 셔츠 어깨를 스웨트 어깨선 아래로 낮춰 삐져나오지 않게 한다
         const [shX, shY] = sweatOn ? [18.5, 33] : [21.4, 31.3];
         const bodyD = `M -6.4,27.6 L -${shX},${shY} ${sides} L ${shX},${shY} L 6.4,27.6 Q 0,30.4 -6.4,27.6 Z`;
         const shirtSleeves = [-1, 1].map(s => sleevePath(s, [s * 21.6, 31.3], [s * w, 41], 5.6, 4.6, 1.2));
         if (!sweatOn && !(outerOn && style !== 'vest')) shirtSleeves.forEach(sl => shirtParts.push(piece(sl.d, shirt), fold(sl.folds, shirt)));
         if (!sweatOn) {
-          if (!tucked) shirtParts.push(castShadow(bodyD, 0, 1.2));   // 셔츠 밑단이 바지에 드리우는 그림자
+          shirtParts.push(castShadow(bodyD, 0, 1.2));   // 셔츠 밑단이 바지에 드리우는 그림자
           shirtParts.push(piece(bodyD, shirt));
-          [-1, 1].forEach(s => shirtParts.push(fold(tucked
-            ? `M ${s * 7},${WAIST - 3.4} Q ${s * 9},${WAIST + 0.4} ${s * 11.4},${WAIST - 2.6} M ${s * 13},${WAIST - 4} Q ${s * 14.6},${WAIST - 0.6} ${s * 16.6},${WAIST - 2.4}`   // 넣어 입은 셔츠가 허리에서 살짝 블라우징
-            : `M ${s * 9.4},62 Q ${s * 10.4},${r1((62 + hemY) / 2)} ${s * 9.8},${hemY - 3} M ${s * 15},74 Q ${s * 16},84 ${s * 15.8},${hemY - 4.6}`, shirt)));
+          [-1, 1].forEach(s => shirtParts.push(fold(`M ${s * 9.4},62 Q ${s * 10.4},${r1((62 + hemY) / 2)} ${s * 9.8},${hemY - 3} M ${s * 15},74 Q ${s * 16},84 ${s * 15.8},${hemY - 4.6}`, shirt)));
           shirtParts.push(seam(`M 0.6,30 L 0.6,${hemY - 0.5}`, shirt, 0.3));
           shirtParts.push(seam(`M -1.2,30 L -1.2,${hemY - 0.5}`, shirt, 0.22));
-          for (let y = 36; y < Math.min(hemY - 3, tucked ? WAIST : 200); y += 8.5) shirtParts.push(`<circle cx="-0.3" cy="${y}" r="0.55" fill="${lineOf(shirt.hex)}"/>`);
+          for (let y = 36; y < hemY - 3; y += 8.5) shirtParts.push(`<circle cx="-0.3" cy="${y}" r="0.55" fill="${lineOf(shirt.hex)}"/>`);
           shirtParts.push(seam(`M -14.5,42 L -9,42 L -9,48.5 L -14.5,48.5 Z`, shirt, 0.22));   // 가슴 포켓
-        } else if (!tucked && hemY > len(sweat, 'sweat') - 0.5) {
-          shirtParts.push(castShadow(bodyD, 0, 1.2), piece(bodyD, shirt));   // 스웨트 아래로 보이는 셔츠 밑단
-        }
+        }   // 스웨트 안의 셔츠는 칼라·커프스 색만 보인다(채점의 칼라 경계와 같은 면)
         // 커프스는 나중에 맨 앞에 그린다
         shirtSleeves.forEach(sl => shirtTop.push({ cuff: sl }));
       }
@@ -1545,7 +1263,6 @@
         sweatParts.push(`<path d="M -${w},${hemY - 5} L ${w},${hemY - 5} L ${w - 1.4},${hemY} L -${w - 1.4},${hemY} Z" fill="${detailOf(sweat.hex)}" stroke="${edgeOf(sweat.hex)}" stroke-width="0.45"/>`);
         for (let x = -w + 1.2; x < w - 1; x += 1.3) sweatParts.push(seam(`M ${r1(x)},${hemY - 4.6} L ${r1(x * 0.97)},${hemY - 0.4}`, sweat, 0.12));
         sweatParts.push(`<path d="M -7.4,27.5 Q 0,31.8 7.4,27.5 Q 7.9,29.6 7.3,30.4 Q 0,34.4 -7.3,30.4 Q -7.9,29.6 -7.4,27.5 Z" fill="${detailOf(sweat.hex)}" stroke="${edgeOf(sweat.hex)}" stroke-width="0.45"/>`);
-        labels.push({ y: hemY, it: sweat, text: `스웨트${sweat.len ? ' ' + cm(sweat.len) : ''}` });
       }
 
       // ----- 아우터 (모두 앞을 연 상태) -----
@@ -1597,7 +1314,6 @@
             }
           });
         }
-        labels.push({ y: hemY, it: outer, text: `${outer.short}${outer.len ? ' ' + cm(outer.len) : ''}` });
       }
 
       // ----- 셔츠 칼라와 커프스 -----
@@ -1615,25 +1331,28 @@
           const sleeveCovered = sweatOn || (outerOn && style !== 'vest');
           cuffParts.push(cuffBand(cuff, sleeveCovered ? 2.2 : 4.2, shirt, cf));
         });
-        if (!tucked) labels.push({ y: len(shirt, 'shirt') - SHIRT_TAIL, it: shirt, text: shirt.len ? `셔츠 ${cm(shirt.len)} (앞 약 ${cm(shirt.len - SHIRT_TAIL)})` : '셔츠' });
       }
 
-      // 그리는 순서: 손·머리 → (넣어 입은 셔츠) → 바지 → (빼 입은 셔츠)·커프스 → 셔츠 칼라·스웨트(스웨트가 있으면 칼라 끝이 시보리 안) → 아우터 → 단추
-      const order = tucked
-        ? [...back, ...shirtParts, ...cuffParts, ...pantsParts, ...(sweatOn ? [...collarParts, ...sweatParts] : [...sweatParts, ...collarParts]), ...outerParts, ...outerTop]
-        : [...back, ...pantsParts, ...shirtParts, ...cuffParts, ...(sweatOn ? [...collarParts, ...sweatParts] : [...sweatParts, ...collarParts]), ...outerParts, ...outerTop];
+      // 그리는 순서: 손·머리·신발 → 바지 → 셔츠·커프스 → 셔츠 칼라·스웨트(스웨트가 있으면 칼라 끝이 시보리 안) → 아우터 → 단추
+      const order = [...back, ...pantsParts, ...shirtParts, ...cuffParts, ...(sweatOn ? [...collarParts, ...sweatParts] : [...sweatParts, ...collarParts]), ...outerParts, ...outerTop];
 
-      // 밑단 표시선과 이름 (겹치는 라벨은 아래로 밀어냄)
-      labels.sort((a, b) => a.y - b.y);
+      // 오른쪽 색 칩: 보이는 색 면을 위에서 아래 순서로 (기장 숫자 없이 색과 이름만). 겹치는 칩은 아래로 밀어낸다
+      if (shirtOn && sweatOn) labels.push({ y: 27, x: 7, it: shirt, text: `${shirt.short} 칼라` });
+      if (outerOn) labels.push({ y: 42, x: 22, it: outer, text: outer.short });
+      if (sweatOn) labels.push({ y: 54, x: 18, it: sweat, text: sweat.short });
+      else if (shirtOn) labels.push({ y: 54, x: 18, it: shirt, text: shirt.short });
+      labels.push({ y: 118, x: 19, it: bottom, text: bottom.short });
+      labels.push({ y: HEM_Y + 2.5, x: 20, it: shoesOn ? shoes : null, text: shoesOn ? shoeName(shoes) : '신발 (배색 제외)' });
       let lastY = -99;
       const lab = labels.map(l => {
-        const ty = Math.max(l.y, lastY + 4.8); lastY = ty;
-        return `<path d="M 37,${r1(l.y)} L 45,${r1(l.y)} L 48,${r1(ty)}" fill="none" stroke="#a8a29e" stroke-width="0.3" stroke-dasharray="1.1 0.9"/>` +
-               `<circle cx="50.6" cy="${r1(ty)}" r="1.5" fill="${fillOf(l.it)}" stroke="${INK}" stroke-width="0.4"/>` +   // 옷 색 칩
-               `<text x="53" y="${r1(ty + 1.2)}" font-size="3.5" fill="#44403c" font-family="Pretendard,-apple-system,sans-serif">${l.text}</text>`;
+        const ty = Math.max(l.y, lastY + 7); lastY = ty;
+        const chip = l.it ? `<rect x="47" y="${r1(ty - 2.6)}" width="7" height="5.2" rx="1" fill="${fillOf(l.it)}" stroke="${INK}" stroke-width="0.35"/>`
+          : `<rect x="47" y="${r1(ty - 2.6)}" width="7" height="5.2" rx="1" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.35" stroke-dasharray="1 0.8"/>`;
+        return `<path d="M ${l.x},${r1(l.y)} L 41,${r1(l.y)} L 46,${r1(ty)}" fill="none" stroke="#a8a29e" stroke-width="0.3" stroke-dasharray="1.1 0.9"/>` + chip +
+               `<text x="56" y="${r1(ty + 1.2)}" font-size="3.4" fill="#44403c" font-family="Pretendard,-apple-system,sans-serif">${l.text}</text>`;
       }).join('');
 
-      return `<svg viewBox="-40 -11 132 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="착용 모습 일러스트" style="width:100%;max-width:320px;display:block;margin:0 auto">` +
+      return `<svg viewBox="-40 -11 132 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="배색 블록 일러스트" style="width:100%;max-width:320px;display:block;margin:0 auto">` +
              `<defs>${defs.join('')}</defs>` +
              `<rect x="-40" y="-11" width="132" height="196" rx="4" fill="#fbf7ef"/>` +   // 따뜻한 종이색 배경(옷 색을 물들이지 않는 무채색 계열)
              `<ellipse cx="0" cy="${HEM_Y + 5.6}" rx="27" ry="2.4" fill="#5b4636" opacity=".13"/>` +
@@ -1641,31 +1360,16 @@
     }
 
     function renderAll() {
-      const outers = items.filter(i => i.category === 'outer');
-      const sweats = items.filter(i => i.category === 'sweat');
-      const shirts = items.filter(i => i.category === 'shirt');
-      const bottoms = items.filter(i => i.category === 'bottom');
+      const byCat = c => items.filter(i => i.category === c);
+      CATEGORIES.forEach(c => {
+        document.getElementById(c + 'Container').innerHTML = byCat(c).map(item =>
+          createChipHtml(item, state[c] === item.id, `selectItem('${c}', '${item.id}')`)
+        ).join('');
+      });
 
-      document.getElementById('outerContainer').innerHTML = outers.map(item =>
-        createChipHtml(item, state.outer === item.id, `selectItem('outer', '${item.id}')`)
-      ).join('');
-
-      document.getElementById('sweatContainer').innerHTML = sweats.map(item =>
-        createChipHtml(item, state.sweat === item.id, `selectItem('sweat', '${item.id}')`)
-      ).join('');
-
-      document.getElementById('shirtContainer').innerHTML = shirts.map(item =>
-        createChipHtml(item, state.shirt === item.id, `selectItem('shirt', '${item.id}')`)
-      ).join('');
-
-      document.getElementById('bottomContainer').innerHTML = bottoms.map(item =>
-        createChipHtml(item, state.bottom === item.id, `selectItem('bottom', '${item.id}')`)
-      ).join('');
-
-      const curOuter = getItem(state.outer) || outers[0];
-      const curSweat = getItem(state.sweat) || sweats[0];
-      const curShirt = getItem(state.shirt) || shirts[0];
-      const curBottom = getItem(state.bottom) || bottoms[0];
+      const cur = {};
+      CATEGORIES.forEach(c => { cur[c] = getItem(state[c]) || byCat(c)[0]; });
+      const { outer: curOuter, sweat: curSweat, shirt: curShirt, bottom: curBottom, shoes: curShoes } = cur;
 
       CATEGORIES.forEach(c => {
         const b = document.getElementById('lock_' + c);
@@ -1677,57 +1381,44 @@
       document.getElementById('selectedSweatLabel').textContent = curSweat.none ? '착용 안 함' : `${curSweat.code} (${curSweat.name})`;
       document.getElementById('selectedShirtLabel').textContent = curShirt.none ? '착용 안 함' : `${curShirt.code} (${curShirt.name})`;
       document.getElementById('selectedBottomLabel').textContent = `${curBottom.code} (${curBottom.name})`;
+      document.getElementById('selectedShoesLabel').textContent = curShoes.none ? '배색 제외' : curShoes.short;
 
-      // 실제 착용 중인 아이템만 팔레트칩에 표시
-      const activeItems = [];
-      if (!curOuter.none) activeItems.push(curOuter);
-      if (!curSweat.none) activeItems.push(curSweat);
-      if (!curShirt.none) activeItems.push(curShirt);
-      activeItems.push(curBottom);
-
-      document.getElementById('palettePreview').innerHTML = activeItems.map(i => {
-        return `<div class="w-7 h-7 rounded-full border-2 border-slate-900 shadow" style="background:${swatchBackground(i)}"></div>`;
-      }).join('');
-
-      document.getElementById('comboSummaryText').textContent = activeItems.map(i => i.short).join(' + ');
+      // 실제로 보이는 색 면만 팔레트칩에 표시 (위에서 아래 순서, 신발 포함)
+      const activeItems = [curOuter, curSweat, curShirt, curBottom, curShoes].filter(i => !i.none);
+      document.getElementById('palettePreview').innerHTML = activeItems.map(i =>
+        `<div class="w-7 h-7 rounded-full border-2 border-slate-900 shadow" style="background:${swatchBackground(i)}"></div>`
+      ).join('');
+      document.getElementById('comboSummaryText').textContent = activeItems.map(i => i.category === 'shoes' ? shoeName(i) : i.short).join(' + ');
 
       // 평가 결과 렌더링
-      const res = evaluateOutfit(curOuter, curSweat, curShirt, curBottom);
+      const res = evaluateOutfit(curOuter, curSweat, curShirt, curBottom, curShoes);
       document.getElementById('totalScore').textContent = res.total;
       document.getElementById('gradeBadge').textContent = res.grade;
-      document.getElementById('wearingTypeBadge').textContent = res.modeLabel;
+      document.getElementById('wearingTypeBadge').textContent = res.colorTrack === 'A' ? '대비 트랙' : '톤 트랙';
       document.getElementById('moodTitle').textContent = res.mood;
 
-      document.getElementById('scoreColor').textContent = `${res.colorScore} / 40`;
-      document.getElementById('barColor').style.width = `${(res.colorScore / 40) * 100}%`;
-
-      document.getElementById('scoreLayer').textContent = `${res.layerScore} / 30`;
-      document.getElementById('barLayer').style.width = `${(res.layerScore / 30) * 100}%`;
-
-      document.getElementById('scoreSilhouette').textContent = `${res.silhouetteScore} / 30`;
-      document.getElementById('barSilhouette').style.width = `${(res.silhouetteScore / 30) * 100}%`;
+      const M = SCORE_RULES.max;
+      [['Structure', res.structureScore, M.structure], ['Edge', res.edgeScore, M.edge], ['Palette', res.paletteScore, M.palette]].forEach(([k, v, m]) => {
+        document.getElementById('score' + k).textContent = `${v} / ${m}`;
+        document.getElementById('bar' + k).style.width = `${(v / m) * 100}%`;
+      });
 
       document.getElementById('toneTags').innerHTML = res.tags.slice(0, 3).map(t =>
         `<span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-[10px] font-extrabold">${t}</span>`
       ).join('');
 
-      document.getElementById('wearStrip').innerHTML = `
-        <span class="flex-shrink-0">${res.wear.icon}</span>
-        <span class="font-black text-slate-900 whitespace-nowrap">${res.wear.target} ${res.wear.action}</span>
-        <span class="text-slate-500 truncate">${res.wear.short}</span>`;
-
       // 영역별 계산 내역 한 줄: 기본점 + 가점·감점 = 합계 (상한을 넘으면 잘라낸 값)
       const ledgerLine = L => `<div class="text-[10px] text-slate-500 mb-1.5 leading-relaxed">기본 ${L.base}`
         + L.items.map(i => ` · <span class="font-bold ${i.n > 0 ? 'text-emerald-700' : 'text-rose-700'}">${i.label} ${i.n > 0 ? '+' : ''}${i.n}</span>`).join('')
         + ` = <b class="text-slate-700">${L.raw}점</b>${L.raw !== L.score ? ` → ${L.raw > L.max ? `상한 ${L.max}점` : `하한 ${L.min}점`} 적용` : ''}</div>`;
-      const allItems = ['color', 'layer', 'silhouette'].flatMap(k => res.ledger[k].items);
+      const allItems = ['structure', 'edge', 'palette'].flatMap(k => res.ledger[k].items);
       const plus = allItems.filter(i => i.n > 0).sort((a, b) => b.n - a.n).slice(0, 3);
       const minus = allItems.filter(i => i.n < 0).sort((a, b) => a.n - b.n);
-      const swaps = bestSwaps({ outer: curOuter, sweat: curSweat, shirt: curShirt, bottom: curBottom }, res.total);
-      const CAT_KO = { outer: '아우터', sweat: '스웨트', shirt: '셔츠', bottom: '하의' };
+      const swaps = bestSwaps(cur, res.total);
+      const CAT_KO = { outer: '아우터', sweat: '스웨트', shirt: '셔츠', bottom: '하의', shoes: '신발' };
       const swapHtml = swaps.length
-        ? swaps.map(w => `<li class="flex items-center justify-between gap-2"><span>${w.item.none ? `${J.eul(CAT_KO[w.cat])} 빼면` : `${J.eul(CAT_KO[w.cat])} <b>${w.item.short || w.item.name}</b>${P.ro(w.item.short || w.item.name)} 바꾸면`} <b class="text-emerald-700">${w.total}점 (+${w.total - res.total})</b></span><button onclick="selectItem('${w.cat}', '${w.item.id}')" class="flex-shrink-0 px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">입어 보기</button></li>`).join('')
-        : `<li>${res.total >= SCORE_RULES.grade[1][0] ? '한 벌만 바꿔서는 더 올릴 곳이 없는 완성형입니다.' : '한 벌만 바꿔서는 2점 이상 오르지 않습니다. 두 벌 이상을 함께 바꿔 보세요(🎲 랜덤 코디).'}</li>`;
+        ? swaps.map(w => `<li class="flex items-center justify-between gap-2"><span>${w.item.none ? `${J.eul(CAT_KO[w.cat])} ${w.cat === 'shoes' ? '배색에서 빼면' : '빼면'}` : `${J.eul(CAT_KO[w.cat])} <b>${w.item.short || w.item.name}</b>${P.ro(w.item.short || w.item.name)} 바꾸면`} <b class="text-emerald-700">${w.total}점 (+${w.total - res.total})</b></span><button onclick="selectItem('${w.cat}', '${w.item.id}')" class="flex-shrink-0 px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">입어 보기</button></li>`).join('')
+        : `<li>${res.total >= SCORE_RULES.grade[1][0] ? '한 벌만 바꿔서는 더 올릴 곳이 없는 완성형 배색입니다.' : '한 벌만 바꿔서는 2점 이상 오르지 않습니다. 두 벌 이상을 함께 바꿔 보세요(🎲 랜덤 코디).'}</li>`;
 
       document.getElementById('learningCards').innerHTML = `
         <div class="p-3 rounded-xl bg-white border border-slate-300 text-slate-800">
@@ -1738,31 +1429,23 @@
             <div class="pt-1"><b class="text-slate-900">한 벌만 바꾼다면</b><ul class="mt-1 space-y-1">${swapHtml}</ul></div>
           </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-900 text-white">
-          <div class="font-extrabold text-amber-300 mb-1">${res.wear.icon} 착용법: ${res.wear.target} ${res.wear.action}</div>
-          <p class="text-slate-200">${res.wear.reason}</p>
-        </div>
         <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-slate-800">
-          <div class="font-extrabold text-indigo-900 mb-1">🎨 1. 색채 & 명도 원리 — ${res.colorScore} / 40</div>
-          ${ledgerLine(res.ledger.color)}
-          <p>${res.colorLesson}</p>
+          <div class="font-extrabold text-indigo-900 mb-1">🎨 1. 메인 배색 구조 — ${res.structureScore} / ${M.structure}</div>
+          ${ledgerLine(res.ledger.structure)}
+          <p>${res.structureLesson}</p>
         </div>
         <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-slate-800">
-          <div class="font-extrabold text-emerald-900 mb-1">👕 2. 상의 구성 & 레이어링 (${res.modeLabel}) — ${res.layerScore} / 30</div>
-          ${ledgerLine(res.ledger.layer)}
-          <p>${res.layerLesson}</p>
+          <div class="font-extrabold text-emerald-900 mb-1">🧱 2. 인접 경계 & 레이어 색 분리 — ${res.edgeScore} / ${M.edge}</div>
+          ${ledgerLine(res.ledger.edge)}
+          <p>${res.edgeLesson}</p>
         </div>
         <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100 text-slate-800">
-          <div class="font-extrabold text-amber-900 mb-1">🏛️ 3. 클래식 공식 & 2026 실루엣 — ${res.silhouetteScore} / 30</div>
-          ${ledgerLine(res.ledger.silhouette)}
-          <p>${res.classicTrendLesson}</p>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-800">
-          <div class="font-extrabold text-slate-800 mb-1.5">📌 구체적인 착용 팁</div>
-          <ul class="space-y-1.5">${res.tips.map(t => `<li><b class="text-slate-900">${t.label}</b> <span class="text-slate-600">${t.text}</span></li>`).join('')}</ul>
+          <div class="font-extrabold text-amber-900 mb-1">🖌️ 3. 팔레트 밸런스 & 완성도 — ${res.paletteScore} / ${M.palette}</div>
+          ${ledgerLine(res.ledger.palette)}
+          <p>${res.paletteLesson}</p>
         </div>
       `;
-      document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom, res);
+      document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom, curShoes);
       renderDataCheck();
     }
 
@@ -1774,7 +1457,7 @@
         for (const it of items.filter(i => i.category === c && i.id !== cur[c].id)) {
           const next = { ...cur, [c]: it };
           if (next.sweat.none && next.shirt.none) continue;
-          const t = evaluateOutfit(next.outer, next.sweat, next.shirt, next.bottom).total;
+          const t = evaluateOutfit(next.outer, next.sweat, next.shirt, next.bottom, next.shoes).total;
           if (!best || t > best.total) best = { cat: c, item: it, total: t };
         }
         if (best && best.total - total >= 2) out.push(best);
@@ -1785,17 +1468,16 @@
     // 데이터 점검 리포트 (시트 입력 실수를 바로 알려줌)
     function renderDataCheck() {
       const real = items.filter(i => !i.none);
-      const counts = CATEGORIES.map(c => `${{ outer: '아우터', sweat: '스웨트', shirt: '셔츠', bottom: '하의' }[c]} ${real.filter(i => i.category === c).length}`).join(' · ');
+      const counts = CATEGORIES.map(c => `${{ outer: '아우터', sweat: '스웨트', shirt: '셔츠', bottom: '하의', shoes: '신발' }[c]} ${real.filter(i => i.category === c).length}`).join(' · ');
       const w = wardrobe.warnings;
       document.getElementById('dataCheck').innerHTML =
         `<div class="font-bold text-slate-700 mb-1">📋 데이터 점검 — ${counts}</div>` +
         (w.length ? w.map(m => `<div class="text-slate-600">${m}</div>`).join('') : `<div class="text-emerald-700">✅ 문제 없음. 모든 옷의 명도·톤이 hex에서 자동 계산되었습니다.</div>`);
     }
 
-    // S급 이상 랜덤 추천 (단품/레이어드 골고루 학습)
-    // 고정(🔒)한 카테고리는 그대로 두고, 나머지를 '고점 위주'로 무작위 선택한다.
-    // 가능한 모든 조합을 채점해 점수가 높을수록 훨씬 잘 뽑히게 하되(3점 차 ≈ 2.7배), 매번 같은 결과가 나오지 않도록 가중 추첨한다.
-    const locks = { outer: false, sweat: false, shirt: false, bottom: false };
+    // 고점 위주 랜덤 추천: 고정(🔒)한 카테고리는 그대로 두고, 나머지를 점수 기반 가중 추첨으로 고른다.
+    // 가능한 모든 조합을 채점해 점수가 높을수록 훨씬 잘 뽑히게 하되(2점 차 ≈ 2.7배), 매번 같은 결과가 나오지 않게 한다.
+    const locks = { outer: false, sweat: false, shirt: false, bottom: false, shoes: false };
     function toggleLock(cat) {
       locks[cat] = !locks[cat];
       renderAll();
@@ -1805,19 +1487,19 @@
       const pool = [];
       by('outer').forEach(o => by('sweat').forEach(sw => by('shirt').forEach(sh => {
         if (sw.none && sh.none) return;
-        by('bottom').forEach(b => pool.push({ o, sw, sh, b, total: evaluateOutfit(o, sw, sh, b).total }));
+        by('bottom').forEach(b => by('shoes').forEach(f => pool.push({ o, sw, sh, b, f, total: evaluateOutfit(o, sw, sh, b, f).total })));
       })));
       if (!pool.length) { showRandomNote('고정한 조건으로는 만들 수 있는 코디가 없어요. 고정을 하나 풀어 주세요.'); return; }
-      const cur = pool.filter(c => !(c.o.id === state.outer && c.sw.id === state.sweat && c.sh.id === state.shirt && c.b.id === state.bottom));
+      const cur = pool.filter(c => !(c.o.id === state.outer && c.sw.id === state.sweat && c.sh.id === state.shirt && c.b.id === state.bottom && c.f.id === state.shoes));
       const cand = cur.length ? cur : pool;   // 현재 코디와 같은 조합은 가능하면 피한다
       const top = Math.max(...cand.map(c => c.total));
-      const w = cand.map(c => Math.exp((c.total - top) / 3));
+      const w = cand.map(c => Math.exp((c.total - top) / 2));
       let r = Math.random() * w.reduce((x, y) => x + y, 0), pick = cand[cand.length - 1];
       for (let i = 0; i < cand.length; i++) { r -= w[i]; if (r <= 0) { pick = cand[i]; break; } }
-      state = { outer: pick.o.id, sweat: pick.sw.id, shirt: pick.sh.id, bottom: pick.b.id };
+      state = { outer: pick.o.id, sweat: pick.sw.id, shirt: pick.sh.id, bottom: pick.b.id, shoes: pick.f.id };
       renderAll();
       const fixed = CATEGORIES.filter(c => locks[c]).length;
-      showRandomNote(fixed ? `🔒 ${fixed}가지는 고정하고 나머지를 골랐어요 (${pick.total}점)` : `🎲 ${pick.total}점 코디가 나왔어요`);
+      showRandomNote(fixed ? `🔒 ${fixed}가지는 고정하고 나머지를 골랐어요 (${pick.total}점)` : `🎲 ${pick.total}점 배색이 나왔어요`);
     }
     let randomNoteTimer = null;
     function showRandomNote(msg) {
@@ -1839,17 +1521,16 @@
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const filledRaw = withDefaultMeasurements(csvToRawItems(await res.text()));
+        const rawRows = csvToRawItems(await res.text());   // length·chest 등 채점에 쓰지 않는 열은 읽기만 하고 무시한다
         // 시트에 아직 없는 '코드 전용' 옷(시트에 같은 id가 생기면 시트 값이 우선)
-        const have = new Set(filledRaw.raw.map(r => r.id));
+        const have = new Set(rawRows.map(r => r.id));
         const extras = DEFAULT_ITEMS.filter(d => CODE_ONLY_IDS.includes(d.id) && !have.has(d.id));
         const codeHex = id => (CODE_HEX_IDS.includes(id) && DEFAULT_ITEMS.find(d => d.id === id)) ? DEFAULT_ITEMS.find(d => d.id === id).hex : null;
-        const rows = filledRaw.raw.map(r => codeHex(r.id) ? { ...r, hex: codeHex(r.id) } : r);
+        const rows = rawRows.map(r => codeHex(r.id) ? { ...r, hex: codeHex(r.id) } : r);
         const w = buildWardrobe(rows.concat(extras));
         if (extras.length) w.warnings.push(`ℹ️ 시트에 없는 ${extras.length}벌(${extras.map(e => e.name).join(', ')})을 코드에서 보충했습니다.`);
-        if (filledRaw.filled) w.warnings.push(`ℹ️ 시트에 length/chest 값이 없는 ${filledRaw.filled}벌은 코드의 기본 실측값을 사용합니다. 시트에 값을 적으면 시트가 우선합니다.`);
         const ok = CATEGORIES.every(c => w.items.some(i => i.category === c && !i.none));
-        if (!ok) { wardrobe = buildWardrobe(DEFAULT_ITEMS); items = wardrobe.items; wardrobe.warnings = w.warnings.concat('❌ 시트에 4개 카테고리가 모두 있어야 해서 기본 데이터로 작동합니다.'); document.getElementById('dataSourceBadge').textContent = '시트 오류 — 기본 데이터로 작동 중'; return; }
+        if (!ok) { wardrobe = buildWardrobe(DEFAULT_ITEMS); items = wardrobe.items; wardrobe.warnings = w.warnings.concat('❌ 시트에 아우터·스웨트·셔츠·하의가 모두 있어야 해서 기본 데이터로 작동합니다.'); document.getElementById('dataSourceBadge').textContent = '시트 오류 — 기본 데이터로 작동 중'; return; }
         wardrobe = w;
         items = w.items;
         document.getElementById('dataSourceBadge').textContent = `구글 시트 연동됨 · 옷 ${w.items.filter(i => !i.none).length}벌` + (w.warnings.some(m => !m.startsWith('ℹ️')) ? ` · 확인 필요 ${w.warnings.filter(m => !m.startsWith('ℹ️')).length}건` : '');
@@ -1883,10 +1564,10 @@
     }
 
     function downloadTemplateCsv() {
-      // 필수: id,category,code,name,hex / 나머지는 비워도 됨 (명도·톤·온도는 hex에서 자동 계산)
-      const cols = ['id', 'category', 'code', 'name', 'desc', 'hex', 'pattern', 'style', 'length', 'chest', 'short', 'tone', 'temp'];
+      // 필수: id,category,code,name,hex / 나머지는 비워도 됨 (명도·톤·온도는 hex에서 자동 계산, style은 아우터 이름·일러스트용)
+      const cols = ['id', 'category', 'code', 'name', 'desc', 'hex', 'pattern', 'style', 'short', 'tone', 'temp'];
       const esc = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
-      const body = DEFAULT_ITEMS.map(i => cols.map(c => esc(i[c] || '')).join(',')).join('\n');
+      const body = DEFAULT_ITEMS.concat(DEFAULT_SHOES).map(i => cols.map(c => esc(i[c] || '')).join(',')).join('\n');
       const blob = new Blob(["\uFEFF" + cols.join(',') + '\n' + body], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
