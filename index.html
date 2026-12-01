@@ -220,6 +220,8 @@
       { id: 'outer_69', category: 'outer', code: '69 NAVY', name: 'JWA 감탄 블레이저', desc: '프레피 금장 / 네이비', hex: '#1c2438', style: 'blazer', length: 73, chest: 55.5, pattern: 'solid' },
       { id: 'outer_blouson09', category: 'outer', code: '09 BLACK', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 블랙', hex: '#1f2022', style: 'blouson', length: 63.5, chest: 68.5, pattern: 'solid' },
       { id: 'outer_blouson08', category: 'outer', code: '08 DARK GRAY', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 다크 그레이', hex: '#3f4245', style: 'blouson', length: 63.5, chest: 68.5, pattern: 'solid' },
+      // 2026-12 구매. 실측(L): 전체 길이 66 · 어깨너비 51 · 가슴너비 65 · 등 중심~소매 91. 채점은 length·chest만 쓴다. 허리 위에서 끝나는 짧은 패딩이라 블루종으로 판정
+      { id: 'outer_padding68', category: 'outer', code: '68 BLUE', name: '패딩 재킷', short: '블루 패딩', desc: '패딩 / 블루 (L)', hex: '#4e5d7c', style: 'blouson', length: 66, chest: 65, pattern: 'solid' },
 
       // 오버사이즈 스웨트셔츠
       { id: 'sweat_03', category: 'sweat', code: '03 GRAY', name: '라이트 그레이', desc: '멜란지 기본 회색', hex: '#d1d5db', length: 69.5, chest: 62, pattern: 'solid' },
@@ -1261,7 +1263,7 @@
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSmEH4B6exktXDoAkVTcwCBsdX7F49rvBeozcBmznPHnk4OxYB1Bu0xlEP-38pLVykx9Is3GxZyY9EE/pub?output=csv';
     const DEFAULT_BADGE = '클래식 공식 + 2026 F/W 트렌드 룰 엔진';
 
-    const CODE_ONLY_IDS = ['outer_blouson08'];   // 시트에 행을 추가하기 전에도 쓸 수 있게 코드에서 보충하는 옷
+    const CODE_ONLY_IDS = ['outer_blouson08', 'outer_padding68'];   // 시트에 행을 추가하기 전에도 쓸 수 있게 코드에서 보충하는 옷
     // 색(hex)만은 시트보다 코드가 우선하는 옷: 시트에 남아 있는 화면용 팔레트 값(푸른 기운이 섞인 #111827·#374151) 대신
     // DEFAULT_ITEMS의 실물 원단 색(블랙 #1f2022, 차콜 #3f4245)을 쓴다. 이 옷들의 색을 바꾸려면 DEFAULT_ITEMS의 hex를 고친다
     const CODE_HEX_IDS = ['outer_blouson09', 'sweat_09', 'outer_blouson08', 'sweat_08', 'bottom_08'];
