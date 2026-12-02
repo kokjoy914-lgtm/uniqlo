@@ -1,4 +1,4 @@
-import { CATEGORIES, NONE_ITEMS } from '../data/wardrobe.js';
+import { CATEGORIES, ITEM_CATEGORIES, NONE_ITEMS } from '../data/wardrobe.js';
 
 export const TONES = ['mono', 'navy', 'blue', 'earth', 'green', 'mauve', 'burgundy', 'accent'];
 
@@ -7,7 +7,8 @@ export const STYLE_KO = {
   coat: '코트',
   blouson: '블루종',
   vest: '베스트',
-  jacket: '재킷'
+  jacket: '재킷',
+  down: '다운 재킷'
 };
 
 export const TONE_KO = {
@@ -62,7 +63,10 @@ export function deriveTone(c) {
   if ((c.h >= 340 || c.h < 20) && c.L <= 35 && c.C < 38) return 'burgundy';
   if (c.h >= 225 && c.h <= 300) {
     if (c.C < 12) return 'mono';
-    return c.L <= 22 ? 'navy' : 'blue';
+    if (c.L <= 22) return 'navy';
+    // 290~300°의 저채도 색은 블루보다 더스티 퍼플(모브)로 읽힘 (예: 슬레이트 퍼플 #75718f, 297°)
+    if (c.h >= 290 && c.C < 25) return 'mauve';
+    return 'blue';
   }
   if (c.h >= 200 && c.h < 225 && c.C < 35) {
     if (c.C < 8) return 'mono';
@@ -96,6 +100,7 @@ export function colorNameKo(code, color, tone) {
 
 export function inferOuterStyle(name) {
   if (/베스트|조끼|vest/i.test(name)) return 'vest';
+  if (/다운|패딩|down|puffer/i.test(name)) return 'down';
   if (/블레이저|blazer/i.test(name)) return 'blazer';
   if (/코트|트렌치|coat|trench/i.test(name)) return 'coat';
   if (/블루종|봉버|bomber|blouson/i.test(name)) return 'blouson';
@@ -134,8 +139,8 @@ export function buildWardrobe(rawList) {
     if (!raw.id) { warnings.push(`❌ ${label}: id가 비어 있어 제외했습니다.`); return; }
     if (/_none$/.test(raw.id)) return;
     if (seen.has(raw.id)) { warnings.push(`❌ ${label}: id가 중복되어 뒤의 항목을 제외했습니다.`); return; }
-    if (!CATEGORIES.includes(raw.category)) {
-      warnings.push(`❌ ${label}: category는 ${CATEGORIES.join('/')} 중 하나여야 합니다 (입력: "${raw.category || ''}").`);
+    if (!ITEM_CATEGORIES.includes(raw.category)) {
+      warnings.push(`❌ ${label}: category는 ${ITEM_CATEGORIES.join('/')} 중 하나여야 합니다 (입력: "${raw.category || ''}").`);
       return;
     }
     const color = analyzeColor(raw.hex || '');
@@ -203,6 +208,8 @@ export function getWearingMode(sweat, shirt) {
 // ---------- CIEDE2000 (ΔE00) 및 색 관계 판정 ----------
 export const isOlive = i => i.tone === 'earth' && i.hue >= 90 && i.hue <= 150 && i.lightness <= 46 && i.chroma >= 6;
 export const isCool = i => i.tone === 'blue' || i.tone === 'navy';
+// 중명도 블루(명도 26~55): 딥 네이비용 클래식 공식(블루×어스, 네이비×그레이)을 명도 차가 작을 때 온전히 받지 못함
+export const isMidBlue = i => i.tone === 'blue' && i.lightness > 25 && i.lightness < 56;
 export const isDenim = i => i.tone === 'blue' && /진|데님|denim|jean/i.test(`${i.name} ${i.desc} ${i.code}`);
 export const hueGap = (x, y) => { const d = Math.abs(x.hue - y.hue); return Math.min(d, 360 - d); };
 export const normTone = t => (t === 'navy' ? 'blue' : t);

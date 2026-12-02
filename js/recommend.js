@@ -6,7 +6,7 @@ import { SCORE_RULES, evaluateOutfit } from './scoring.js';
 // 옷장 전수 조합 랭킹(인플레 방지) & 추천 엔진
 // ============================================================================
 const RANK = { items: null, combos: [], totals: [] };
-const CAT_FIELD = { outer: 'o', sweat: 'sw', shirt: 'sh', bottom: 'b', shoes: 'f' };
+const CAT_FIELD = { outer: 'o', sweat: 'sw', shirt: 'sh', bottom: 'b' };
 const RECENT_KEY = 'wardrobe_recent_picks';
 
 export function buildRank(items) {
@@ -14,9 +14,9 @@ export function buildRank(items) {
   const combos = [];
   by('outer').forEach(o => by('sweat').forEach(sw => by('shirt').forEach(sh => {
     if (sw.none && sh.none) return;
-    by('bottom').forEach(b => by('shoes').forEach(f => {
-      combos.push({ o, sw, sh, b, f, total: evaluateOutfit(o, sw, sh, b, f).total });
-    }));
+    by('bottom').forEach(b => {
+      combos.push({ o, sw, sh, b, total: evaluateOutfit(o, sw, sh, b).total });
+    });
   })));
   combos.sort((x, y) => y.total - x.total);
   RANK.items = items;
@@ -88,13 +88,12 @@ export function comboLabel(c) {
   return [
     c.o.none ? null : c.o.short,
     top,
-    c.b.short,
-    c.f.none ? null : shoeName(c.f)
+    c.b.short
   ].filter(Boolean).join(' + ');
 }
 
 export function comboReason(c) {
-  const r = evaluateOutfit(c.o, c.sw, c.sh, c.b, c.f);
+  const r = evaluateOutfit(c.o, c.sw, c.sh, c.b);
   return r.ledger.structure.items
     .filter(i => i.n > 0)
     .sort((a, b) => b.n - a.n)
@@ -135,12 +134,38 @@ export function bestSwaps(items, cur, total) {
     for (const it of items.filter(i => i.category === c && i.id !== cur[c].id)) {
       const next = { ...cur, [c]: it };
       if (next.sweat.none && next.shirt.none) continue;
-      const t = evaluateOutfit(next.outer, next.sweat, next.shirt, next.bottom, next.shoes).total;
+      const t = evaluateOutfit(next.outer, next.sweat, next.shirt, next.bottom).total;
       if (!best || t > best.total) best = { cat: c, item: it, total: t };
     }
     if (best && best.total - total >= 2) out.push(best);
   }
   return out.sort((a, b) => b.total - a.total).slice(0, 2);
+}
+
+// ============================================================================
+// 👟 신발 색 단서 (점수 미반영)
+//   옷장의 신발을 하나씩 신겨 보고, 신발이 없을 때보다 배색이 얼마나 좋아지거나 나빠지는지(delta)로
+//   '어울리는 신발 색'과 '피할 신발 색'을 고릅니다. 화면 점수에는 영향을 주지 않습니다.
+//   cur: { outer, sweat, shirt, bottom }
+// ============================================================================
+export function shoeHints(items, cur) {
+  const baseRes = evaluateOutfit(cur.outer, cur.sweat, cur.shirt, cur.bottom);
+  const tidy = html => html.replace(/^👟\s*/, '').replace(/ \([+±-]?\d+점\)/, '');
+  const list = items.filter(i => i.category === 'shoes' && !i.none).map(shoe => {
+    const r = evaluateOutfit(cur.outer, cur.sweat, cur.shirt, cur.bottom, shoe);
+    const edge = r.edges.find(e => e.type === 'shoe');
+    const paletteDelta = r.ledger.palette.raw - baseRes.ledger.palette.raw;
+    // '피할 색'은 뚜렷한 문제가 있을 때만: 하의와 경계가 묻힘 / 신발 판정 감점 / 신발 때문에 색 수 초과
+    let problem = '';
+    if (edge && edge.pen < 0) problem = `하의와 맞닿는 경계 — ${edge.note}`;
+    else if (paletteDelta < 0) problem = /\(-\d+점\)/.test(r.shoeLesson) ? tidy(r.shoeLesson) : '신발 색까지 더하면 유채색 계열이 너무 많아집니다(3색 법칙 초과).';
+    return { shoe, name: shoeName(shoe), delta: r.total - baseRes.total, why: tidy(r.shoeLesson), problem };
+  });
+  list.sort((a, b) => b.delta - a.delta);
+  const top = list.length ? list[0].delta : 0;
+  const good = list.filter(x => x.delta === top && x.delta >= 0 && !x.problem).slice(0, 2);
+  const avoid = list.filter(x => x.problem && !good.includes(x));
+  return { good, avoid, allNeutral: top <= 0 };
 }
 
 // 최근 뽑은 추천 코디 기록 (로컬 스토리지)

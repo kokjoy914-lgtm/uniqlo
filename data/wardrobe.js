@@ -2,11 +2,16 @@
 // 내 옷장 데이터 (유일한 원본 · Single Source of Truth)
 // ----------------------------------------------------------------------------
 // 필수: id, category('outer'|'sweat'|'shirt'|'bottom'|'shoes'), code, name, hex
-// 선택: desc, pattern('solid'|'stripe-*'), style('blazer'|'coat'|'blouson'|'vest'|'jacket'),
-//       short, tone, temp, spec(실측 메모 — 채점 미사용, 예: { size: 'L', length: 72, chest: 56 })
+//   ※ shoes(신발)는 고르거나 점수에 넣지 않고, '이 차림엔 어떤 신발 색이 좋은지' 단서에만 씁니다.
+// 선택: desc, pattern('solid'|'stripe-*'), style('blazer'|'coat'|'blouson'|'vest'|'jacket'|'down'),
+//       short, tone, temp, spec(실측 cm — 채점 미사용, 그림 실루엣에만 사용.
+//       예: { size: 'L', length: 66(총기장), shoulder: 51(어깨너비), chest: 65(가슴단면), sleeve: 91(화장) })
 // ============================================================================
 
-export const CATEGORIES = ['outer', 'sweat', 'shirt', 'bottom', 'shoes'];
+// 화면에서 고르고 점수에 넣는 옷 칸 (신발 제외)
+export const CATEGORIES = ['outer', 'sweat', 'shirt', 'bottom'];
+// 데이터에 넣을 수 있는 칸 (신발은 단서용)
+export const ITEM_CATEGORIES = [...CATEGORIES, 'shoes'];
 
 export const NONE_ITEMS = [
   { id: 'outer_none', category: 'outer', code: 'NONE', name: '아우터 없음', desc: '상의 + 하의만' },
@@ -19,8 +24,7 @@ export const DEFAULT_STATE = {
   outer: 'outer_69',
   sweat: 'sweat_none',
   shirt: 'shirt_01',
-  bottom: 'bottom_08',
-  shoes: 'shoes_black'
+  bottom: 'bottom_08'
 };
 
 export const WARDROBE_ITEMS = [
@@ -29,6 +33,8 @@ export const WARDROBE_ITEMS = [
   { id: 'outer_69', category: 'outer', code: '69 NAVY', name: 'JWA 감탄 블레이저', desc: '프레피 금장 / 네이비', hex: '#1c2438', style: 'blazer', pattern: 'solid' },
   { id: 'outer_blouson09', category: 'outer', code: '09 BLACK', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 블랙', hex: '#1f2022', style: 'blouson', pattern: 'solid' },
   { id: 'outer_blouson08', category: 'outer', code: '08 DARK GRAY', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 다크 그레이', hex: '#3f4245', style: 'blouson', pattern: 'solid' },
+  // 2026-12 구매. 실측(L): 총기장 66 · 어깨너비 51 · 가슴단면 65 · 화장(뒷목 중심~소매 끝) 91 — 그림 실루엣에만 사용(채점 미사용)
+  { id: 'outer_down68', category: 'outer', code: '68 BLUE', name: '라이트 다운 볼륨 재킷', short: '블루 다운', desc: '라이트 다운 볼륨 / 슬레이트 블루 (L)', hex: '#4b5e7c', style: 'down', pattern: 'solid', spec: { size: 'L', length: 66, shoulder: 51, chest: 65, sleeve: 91 } },
 
   // ---------- 2-A. 오버사이즈 스웨트셔츠 ----------
   { id: 'sweat_03', category: 'sweat', code: '03 GRAY', name: '라이트 그레이', desc: '멜란지 기본 회색', hex: '#d1d5db', pattern: 'solid' },
@@ -54,7 +60,7 @@ export const WARDROBE_ITEMS = [
   { id: 'bottom_08', category: 'bottom', code: '08 DARK GRAY', name: '다크 그레이 치노', desc: '도시적인 차콜 쥐색', hex: '#3f4245', pattern: 'solid' },
   { id: 'bottom_65', category: 'bottom', code: '65 MID BLUE', name: '레귤러핏 진 (데님)', desc: '정통 중청 데님', hex: '#3b5980', pattern: 'solid' },
 
-  // ---------- 4. 신발 (하단 앵커) ----------
+  // ---------- 4. 신발 (점수 미반영 · '신발 색 단서'에만 사용) ----------
   { id: 'shoes_white', category: 'shoes', code: 'WHITE', name: '화이트 스니커', short: '화이트', desc: '오프 화이트', hex: '#f4f1ea', pattern: 'solid' },
   { id: 'shoes_black', category: 'shoes', code: 'BLACK', name: '블랙 슈즈', short: '블랙', desc: '무채색 블랙', hex: '#1f2022', pattern: 'solid' },
   { id: 'shoes_darkbrown', category: 'shoes', code: 'DARK BROWN', name: '다크 브라운 슈즈', short: '다크 브라운', desc: '에스프레소 가죽', hex: '#3b2820', pattern: 'solid' },

@@ -1,5 +1,6 @@
 import {
   isCool,
+  isMidBlue,
   hueGap,
   deltaE,
   sameColor,
@@ -12,7 +13,11 @@ import {
   CONTRAST_FULL,
   CONTRAST_MAX,
   COMPLEMENT_FLOOR,
-  NEUTRAL_TEMP_FLOOR
+  NEUTRAL_TEMP_FLOOR,
+  TONAL_FROM,
+  TONAL_FULL,
+  MIDBLUE_GAP,
+  MIDBLUE_FLOOR
 } from './rules.js';
 
 // ============================================================================
@@ -24,11 +29,18 @@ export function pairContrast(top, btm) {
   if (top.tone === btm.tone && d <= 8 && deltaE(top, btm) < 6) return { kind: 'clash', pts: 0, d };
   const ramp = Math.max(0, Math.min(CONTRAST_MAX, Math.round((d - 8) * CONTRAST_MAX / (CONTRAST_FULL - 8))));
   if (d >= 40) return { kind: 'strong', pts: ramp, d };
-  if (sameFamily(top, btm) && d >= 18) return { kind: 'tonal', pts: Math.max(ramp, 6), d };
+  // 톤온톤: 명도 차 12~17은 서서히(0→6), 18부터 최소 6점 (둘 다 아주 밝은 색끼리는 아래 'soft'로)
+  const paleBoth = top.lightness >= 70 && btm.lightness >= 70;
+  if (sameFamily(top, btm) && (d >= TONAL_FULL || (d >= TONAL_FROM && !paleBoth))) {
+    const tonalPts = Math.round(6 * Math.min(1, (d - TONAL_FROM) / (TONAL_FULL - TONAL_FROM)));
+    return { kind: 'tonal', pts: Math.max(ramp, tonalPts), d };
+  }
   const greenPair = (c, e) => c.hue < 255 && e.hue > 100;
   if ((isCool(top) && btm.tone === 'earth' && !greenPair(top, btm)) || (top.tone === 'earth' && isCool(btm) && !greenPair(btm, top))) {
     const deep = Math.max(top.lightness, btm.lightness) < 30 && d < 15;
-    return { kind: 'complement', pts: Math.max(ramp, deep ? 4 : COMPLEMENT_FLOOR), d, deep };
+    // 중명도 블루 × 어스가 명도까지 비슷하면(예: 블루 40 × 올리브 37) 온도 차만으로는 밋밋하게 붙음
+    const weak = !deep && isMidBlue(isCool(top) ? top : btm) && d < MIDBLUE_GAP;
+    return { kind: 'complement', pts: Math.max(ramp, deep ? 4 : weak ? MIDBLUE_FLOOR : COMPLEMENT_FLOOR), d, deep, weak };
   }
   // 블랙·차콜(무채색 다크) × 베이지·카멜(밝은 어스): 명도에 색온도 차이까지 더해져 실제보다 또렷하게 갈림
   const darkMono = i => i.tone === 'mono' && i.lightness <= 35;

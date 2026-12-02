@@ -2,6 +2,9 @@ import {
   TONE_KO,
   isOlive,
   isCool,
+  isMidBlue,
+  sameColor,
+  tonalNeutral,
   isDenim,
   hueGap,
   deltaE,
@@ -14,7 +17,11 @@ import {
   CONTRAST_FULL,
   CONTRAST_MAX,
   COMPLEMENT_FLOOR,
-  NEUTRAL_TEMP_FLOOR
+  NEUTRAL_TEMP_FLOOR,
+  TONAL_FROM,
+  TONAL_FULL,
+  MIDBLUE_GAP,
+  MIDBLUE_FLOOR
 } from './rules.js';
 import { pairContrast } from './pair.js';
 
@@ -29,9 +36,13 @@ export function scoreContrastTrack(ctx) {
   const innerPair = pairContrast(mainTop, bottom);
   const outerPair = outer.none ? null : pairContrast(outer, bottom);
 
+  // 아우터와 하의가 거의 같은 '유채색'(예: 블루 패딩 × 데님)이면 의도된 셋업이 아니므로
+  // 대비에서 빼 주지 않고(0점 면으로 계산), 프레임 배색으로도 보지 않습니다. 뉴트럴 셋업(네이비·차콜·베이지)은 예외.
+  const chromaMatch = !outer.none && sameColor(outer, bottom) && !tonalNeutral(outer);
+
   // 프레임 배색 감지 (경계 구간 선형 감쇠)
   const nearOuterBottom = !outer.none && sameFamily(outer, bottom) && deltaE(outer, bottom) >= 6 && deltaE(outer, bottom) < 8;
-  const frameWeight = (outer.none || nearOuterBottom) ? 0 : Math.min(
+  const frameWeight = (outer.none || nearOuterBottom || chromaMatch) ? 0 : Math.min(
     outer.lightness <= 36 ? 1 : Math.max(0, (42 - outer.lightness) / 6),
     bottom.lightness <= 42 ? 1 : Math.max(0, (48 - bottom.lightness) / 6),
     mainTop.lightness >= 72 ? 1 : Math.max(0, (mainTop.lightness - 64) / 8)
@@ -43,7 +54,7 @@ export function scoreContrastTrack(ctx) {
     if (isFullFrame) return [{ it: mainTop, name: tN, p: innerPair, w: 1 }];
     if (!outerPair) return [{ it: mainTop, name: tN, p: innerPair, w: 1 }];
     if (innerPair.kind === 'clash' && outerPair.kind !== 'clash') return [{ it: outer, name: oN, p: outerPair, w: 1 }];
-    if (outerPair.kind === 'clash' && innerPair.kind !== 'clash') return [{ it: mainTop, name: tN, p: innerPair, w: 1 }];
+    if (outerPair.kind === 'clash' && innerPair.kind !== 'clash' && !chromaMatch) return [{ it: mainTop, name: tN, p: innerPair, w: 1 }];
     if (frameWeight > 0) {
       const mainW = Math.round(((1 - OUTER_W) + OUTER_W * frameWeight) * 100) / 100;
       return [
@@ -81,7 +92,7 @@ export function scoreContrastTrack(ctx) {
       plain: '평범한 대비',
       clash: '같은 색'
     };
-    const kindOf = x => (x.p.kind === 'complement' && x.p.deep ? '어두운 색온도 대비' : KIND[x.p.kind]);
+    const kindOf = x => (x.p.kind === 'complement' && x.p.deep ? '어두운 색온도 대비' : x.p.kind === 'complement' && x.p.weak ? '중명도 블루↔어스 약한 온도 대비' : KIND[x.p.kind]);
     const TAG = {
       strong: '#고명도대비',
       tonal: '#톤온톤',
@@ -107,7 +118,9 @@ export function scoreContrastTrack(ctx) {
         tonal: `${vs}${P.eun(bN)} 같은 ${TONE_KO[pTop.tone]} 계열 안에서 명도만 ${p.d} 차이 납니다. 색 수는 하나로 절제하면서 깊이를 만드는 배색입니다.`,
         complement: p.deep
           ? `${vs}${P.eun(bN)} 차가운 블루 계열과 따뜻한 어스 계열이지만 둘 다 명도 30 미만이라 온도 차이가 잘 드러나지 않습니다. 이런 조합은 톤 트랙(B)에서 제값을 받습니다.`
-          : `${vs}${P.eun(bN)} 차가운 블루 계열과 따뜻한 어스 계열입니다. 명도가 가까워도 색온도로 분리되는 클래식 공식이라 최소 +${COMPLEMENT_FLOOR}점을 보장합니다.`,
+          : p.weak
+            ? `${vs}${P.eun(bN)} 블루와 어스로 색온도는 다르지만, 블루가 딥 네이비가 아닌 중명도이고 명도 차이도 ${p.d}뿐이라 위아래가 밋밋하게 붙습니다. 그래서 최소점을 +${MIDBLUE_FLOOR}로 낮춰 봅니다(딥 네이비는 +${COMPLEMENT_FLOOR}).`
+            : `${vs}${P.eun(bN)} 차가운 블루 계열과 따뜻한 어스 계열입니다. 명도가 가까워도 색온도로 분리되는 클래식 공식이라 최소 +${COMPLEMENT_FLOOR}점을 보장합니다.`,
         neutralTemp: `${vs}의 명도 차이는 ${p.d}이지만, 블랙·차콜의 차가운 무채색과 베이지·카멜의 따뜻한 기운이 맞붙어 명도 차이보다 또렷하게 갈립니다. 그래서 최소 +${NEUTRAL_TEMP_FLOOR}점을 보장합니다.`,
         mid: `${vs}의 명도 차이 ${p.d}. 차이가 클수록 연속으로 오르고 ${CONTRAST_FULL}부터 만점(+${CONTRAST_MAX})입니다.`,
         soft: `${vs}${P.eun(bN)} 둘 다 명도 70 이상이라 차이(${p.d})가 작아도 답답하지 않게 이어집니다.`,
@@ -149,6 +162,14 @@ export function scoreContrastTrack(ctx) {
     lessonA += collarStep && blockGap < 40
       ? `<br><br>🎚️ <b>칼라가 만든 3단 리듬 (${pt('structure', n, '칼라가 만든 3단 리듬', 'A')}):</b> 큰 색 면은 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')})으로 ${blockGap} 갈리고, 목 위의 ${shirt.name} 칼라(명도 ${shirt.lightness})가 가장 밝은 세 번째 단을 얹어 줍니다.`
       : `<br><br>🎚️ <b>깔끔한 2단 명도 블록 (${pt('structure', n, '깔끔한 2단 명도 블록', 'A')}):</b> 큰 색 면이 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')}) 두 덩어리로 ${blockGap} 떨어져 갈립니다. 간격 40 이상이면 3단 리듬과 같은 +4점입니다(30~39는 +2).`;
+  } else if (major.length >= 3 && (() => {
+    // 18에서 딱 끊지 않도록: 간격이 15~17인 '완만한 3단'은 절반(+2)
+    const Ls = major.map(i => i.lightness).sort((a, b) => a - b);
+    return Ls[1] - Ls[0] >= 15 && Ls[2] - Ls[1] >= 15;
+  })()) {
+    const Ls = major.map(i => i.lightness).sort((a, b) => a - b);
+    tagsA.push('#명도3단리듬');
+    lessonA += `<br><br>🎚️ <b>완만한 명도 3단 리듬 (${pt('structure', 2, '완만한 명도 3단 리듬', 'A')}):</b> 큰 색 면이 ${Ls.join('·')}로 세 단계를 이루지만 간격(${Ls[1] - Ls[0]}·${Ls[2] - Ls[1]})이 18에 조금 못 미쳐 절반만 반영합니다.`;
   } else if (major.length >= 2) {
     lessonA += `<br><br>🎚️ <b>명도 구조 (±0점):</b> 큰 색 면의 명도(${major.map(i => i.lightness).join('·')})가 18 이상 간격의 3단도, 30 이상 갈린 2단 블록도 아니라 구조 가점은 없습니다.`;
   }
@@ -167,24 +188,41 @@ export function scoreContrastTrack(ctx) {
           || (top.tone === 'earth' && isCool(bottom) && !greenPair(bottom, top))) {
         const earth = bottom.tone === 'earth' ? bottom : top;
         const khaki = earth.lightness >= 58;
-        cands.push({
-          n: p.kind === 'complement' ? 4 : (khaki ? 8 : 6),
-          label: khaki ? '블루·네이비 × 카키·카멜 색온도 대비' : '블루·네이비 × 다크 어스 색온도 대비',
-          tag: '#블루어스',
-          text: `${khaki ? '블루·네이비 × 카키·카멜·베이지' : '블루·네이비 × 브라운·올리브'} — 차가운 색과 따뜻한 색이 서로를 살리는 가장 오래 검증된 색온도 대비${p.kind === 'complement' ? '(대비 판정에서 최소점을 보장받아 덤 +4)' : ''}`
-        });
+        if (p.weak) {
+          cands.push({
+            n: 2,
+            label: '중명도 블루 × 어스 (명도 차 작음)',
+            tag: '#블루어스',
+            text: `블루 × 어스의 색온도 대비이긴 하지만, 블루가 중명도이고 명도 차이가 ${p.d}뿐이라 딥 네이비 × 카키 같은 클래식 효과는 절반 이하만 납니다`
+          });
+        } else {
+          cands.push({
+            n: p.kind === 'complement' ? 4 : (khaki ? 8 : 6),
+            label: khaki ? '블루·네이비 × 카키·카멜 색온도 대비' : '블루·네이비 × 다크 어스 색온도 대비',
+            tag: '#블루어스',
+            text: `${khaki ? '블루·네이비 × 카키·카멜·베이지' : '블루·네이비 × 브라운·올리브'} — 차가운 색과 따뜻한 색이 서로를 살리는 가장 오래 검증된 색온도 대비${p.kind === 'complement' ? '(대비 판정에서 최소점을 보장받아 덤 +4)' : ''}`
+          });
+        }
       }
 
       // 2. 블루·네이비 × 그레이·차콜 (어반 클래식, +7 / 둘 다 다크면 +6)
       if ((isCool(top) && bottom.tone === 'mono' && bottom.lightness >= 20 && bottom.lightness <= 85)
           || (top.tone === 'mono' && top.lightness >= 20 && top.lightness <= 85 && isCool(bottom))) {
         const bothDark = top.lightness <= 32 && bottom.lightness <= 32;
-        cands.push({
-          n: bothDark ? 6 : 7,
-          label: '블루·네이비 × 그레이 (어반 클래식)',
-          tag: '#네이비그레이',
-          text: '네이비·블루와 그레이·차콜의 만남 — 테일러링과 도시적 미니멀리즘 양쪽에서 검증된 최상위 정석 배색'
-        });
+        const midBlueFlat = isMidBlue(isCool(top) ? top : bottom) && p.d < MIDBLUE_GAP;
+        cands.push(midBlueFlat
+          ? {
+            n: 4,
+            label: '중명도 블루 × 그레이 (명도 차 작음)',
+            tag: '#네이비그레이',
+            text: `블루와 그레이 조합이지만 블루가 딥 네이비가 아닌 중명도이고 명도 차이가 ${p.d}뿐이라, 네이비 수트 × 차콜 같은 사르토리얼 효과는 일부만 납니다`
+          }
+          : {
+            n: bothDark ? 6 : 7,
+            label: '블루·네이비 × 그레이 (어반 클래식)',
+            tag: '#네이비그레이',
+            text: '네이비·블루와 그레이·차콜의 만남 — 테일러링과 도시적 미니멀리즘 양쪽에서 검증된 최상위 정석 배색'
+          });
       }
 
       // 3. 블랙·차콜 × 베이지·카멜 (모던 뉴트럴, +6)
@@ -228,9 +266,10 @@ export function scoreContrastTrack(ctx) {
         cands.push({ n: 5, label: '데님 × 뉴트럴', tag: '#데님', text: '중청 데님의 푸른 기가 무채색·어스 색과 색온도로 자연스러운 분리를 만듦' });
       }
 
-      // 6. 같은 계열 톤온톤 (+5)
-      if (top.tone !== 'mono' && sameFamily(top, bottom) && p.d >= 18) {
-        cands.push({ n: 5, label: '같은 계열 톤온톤', tag: '#톤온톤', text: `같은 ${TONE_KO[bottom.tone]} 계열에서 명도만 ${p.d} 차이 — 색상은 하나로 통일하고 깊이만 조절` });
+      // 6. 같은 계열 톤온톤 (+5, 명도 차 12~17은 서서히)
+      const tonalN = Math.round(5 * Math.min(1, (p.d - TONAL_FROM) / (TONAL_FULL - TONAL_FROM)));
+      if (top.tone !== 'mono' && sameFamily(top, bottom) && tonalN >= 1) {
+        cands.push({ n: tonalN, label: '같은 계열 톤온톤', tag: '#톤온톤', text: `같은 ${TONE_KO[bottom.tone]} 계열에서 명도만 ${p.d} 차이 — 색상은 하나로 통일하고 깊이만 조절${tonalN < 5 ? ` (명도 차 ${TONAL_FULL} 미만이라 일부만 반영)` : ''}` });
       }
 
       // 7. 화이트·오프화이트 캔버스 (+4)

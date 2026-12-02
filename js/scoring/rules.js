@@ -27,6 +27,14 @@ export const CONTRAST_MAX = 12;
 export const COMPLEMENT_FLOOR = 7;
 export const NEUTRAL_TEMP_FLOOR = 9;
 
+// 톤온톤(같은 계열 명도 차): 12부터 점수가 서서히 오르고 18에서 다 받음 (예전엔 18에서 딱 끊김)
+export const TONAL_FROM = 12;
+export const TONAL_FULL = 18;
+
+// 중명도 블루(명도 26~55)가 하의와 명도 차 15 미만일 때: 딥 네이비용 클래식 공식을 줄여서 적용
+export const MIDBLUE_GAP = 15;
+export const MIDBLUE_FLOOR = 4;
+
 // 원톤 보상: 브레이크 있음 / 브레이크 없는 유채색(브라운·네이비 등) / 브레이크 없는 무채색
 export const MONO_BREAK = 14;
 export const MONO_FLAT_COLOR = 11;

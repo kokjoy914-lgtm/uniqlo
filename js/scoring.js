@@ -23,7 +23,9 @@ export { SCORE_RULES } from './scoring/rules.js';
 export { pairContrast, edgeEval } from './scoring/pair.js';
 
 // ============================================================================
-// 핵심 채점 엔진: 100점 전체가 순수 색채 조화
+// 핵심 채점 엔진: 100점 전체가 순수 색채 조화 (아우터·스웨트·셔츠·하의 4가지)
+//   신발은 점수에 넣지 않습니다. shoes 인자는 신발 색 단서(recommend.js의 shoeHints)가
+//   '이 신발을 신으면 어떻게 달라지는지' 비교할 때만 넘깁니다.
 // ============================================================================
 export function evaluateOutfit(outer, sweat, shirt, bottom, shoes) {
   shoes = shoes || NONE_SHOES;
@@ -83,7 +85,7 @@ export function evaluateOutfit(outer, sweat, shirt, bottom, shoes) {
   const { lesson: edgeLesson, edges } = scoreEdges(ctx, colorTrack);
 
   // ③ 팔레트 밸런스
-  const paletteLesson = scorePalette(ctx, { frameWeight, isFullFrame, spread });
+  const { lesson: paletteLesson, shoeLesson } = scorePalette(ctx, { frameWeight, isFullFrame, spread });
 
   // =========================================================
   // 합계 · 등급
@@ -120,10 +122,11 @@ export function evaluateOutfit(outer, sweat, shirt, bottom, shoes) {
     structureLesson,
     edgeLesson,
     paletteLesson,
+    shoeLesson,
     ledger,
     colorTrack,
     colorA,
     colorB,
-    edges: edges.map(e => ({ label: e.label, type: e.type, d: e.d, q: e.q, pen: e.pen, kind: e.kind }))
+    edges: edges.map(e => ({ label: e.label, type: e.type, d: e.d, q: e.q, pen: e.pen, kind: e.kind, note: e.note }))
   };
 }
