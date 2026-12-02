@@ -37,6 +37,14 @@ export const WARDROBE_ITEMS = [
   // 색: 스와치 #6e7062보다 실물 체감 #6c6e60 (회색기 도는 저채도 세이지 올리브)
   { id: 'outer_down56', category: 'outer', code: '56 OLIVE', name: '라이트 다운 볼륨 재킷', short: '올리브 다운', desc: '라이트 다운 볼륨 / 세이지 올리브 (L)', hex: '#6c6e60', style: 'down', pattern: 'solid', spec: { size: 'L', length: 66, shoulder: 51, chest: 65, sleeve: 91 } },
 
+  // 앤드지 캐시미어 블렌디드 싱글코트. 실측: 어깨 46 · 팔기장 61 · 가슴단면 53.5 · 총기장 94.5
+  //   spec.sleeve는 화장(어깨 가운데~소매끝)이라 어깨 절반 23 + 팔기장 61 = 84로 적음 — 그림 실루엣에만 사용(채점 미사용)
+  { id: 'outer_coat_greige', category: 'outer', code: 'GREIGE', name: '앤드지 캐시미어 블렌디드 싱글코트', short: '그레이지 코트', desc: '캐시미어 블렌드 싱글 / 그레이지', hex: '#a89f98', style: 'coat', pattern: 'solid', spec: { length: 94.5, shoulder: 46, chest: 53.5, sleeve: 84 } },
+  { id: 'outer_coat_charcoal', category: 'outer', code: 'CHARCOAL GRAY', name: '앤드지 캐시미어 블렌디드 싱글코트', short: '차콜 코트', desc: '캐시미어 블렌드 싱글 / 차콜 그레이', hex: '#4e5053', style: 'coat', pattern: 'solid', spec: { length: 94.5, shoulder: 46, chest: 53.5, sleeve: 84 } },
+  // 패딩(다운) 2색. 실측을 아직 모르므로 기본 실루엣으로 그림. 블랙은 스웨트 09 BLACK과 같은 색
+  { id: 'outer_down08', category: 'outer', code: '08 DARK GRAY', name: '다운 패딩', short: '다크 그레이 패딩', desc: '패딩 / 다크 그레이', hex: '#3e4045', style: 'down', pattern: 'solid' },
+  { id: 'outer_down09', category: 'outer', code: '09 BLACK', name: '다운 패딩', short: '블랙 패딩', desc: '패딩 / 블랙', hex: '#1f2022', style: 'down', pattern: 'solid' },
+
   // ---------- 2-A. 오버사이즈 스웨트셔츠 ----------
   { id: 'sweat_03', category: 'sweat', code: '03 GRAY', name: '라이트 그레이', desc: '멜란지 기본 회색', hex: '#d1d5db', pattern: 'solid' },
   { id: 'sweat_08', category: 'sweat', code: '08 DARK GRAY', name: '차콜 그레이', desc: '먹색 짙은 쥐색', hex: '#3f4245', pattern: 'solid' },
