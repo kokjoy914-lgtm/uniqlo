@@ -60,6 +60,22 @@ const qRamp = (d, a, b, c) => r1(d <= a ? 1 : d < b ? 1 + (d - a) / (b - a) : d 
 // 근접색 정도: ΔE00 7에서 1(가장 어색), 6·8 쪽으로 갈수록 0으로 (6 미만 '같은 색'·8 이상 '분리'와 이어지게)
 export const nearness = d => (d < 6 || d >= 8 ? 0 : Math.min(d - 6, 8 - d));
 
+// 유채색 계열 묶기: 무채색·저채도(채도 8 미만)는 뉴트럴로 빼고, 같은 톤이거나 색상 차 20° 이내면 한 계열
+//   톤 트랙의 '큰 면에 색이 셋'과 ③ 3색 법칙이 이 함수 하나로 같은 기준을 씁니다.
+//   채도 8은 화이트 캔버스(채도 <8) 기준과 같음 — 예전 10은 파스텔 그린 셔츠(채도 9)를 색에서 빠뜨렸음
+const FAMILY_HUE = 20;
+export const NEUTRAL_CHROMA = 8;
+export function groupFamilies(list) {
+  const res = [];
+  list.filter(i => i.tone !== 'mono' && i.chroma >= NEUTRAL_CHROMA).forEach(i => {
+    const hit = res.filter(f => f.some(y => normTone(y.tone) === normTone(i.tone) || hueGap(i, y) <= FAMILY_HUE));
+    const merged = [i].concat(...hit);
+    hit.forEach(f => res.splice(res.indexOf(f), 1));
+    res.push(merged);
+  });
+  return res;
+}
+
 export function pairContrast(top, btm) {
   const d = Math.abs(top.lightness - btm.lightness);
   if (top.tone === btm.tone && d <= 8 && deltaE(top, btm) < 6) return { kind: 'clash', pts: 0, d };
@@ -124,12 +140,13 @@ export function edgeEval(x, y, type, tonalMode = false) {
     if (collar) {
       return Math.max(x.lightness, y.lightness) <= 40
         ? r(0, -3, 'dead', '명도와 색이 모두 뭉개져 칼라가 사라짐')
-        : paleBoth
-          ? (under ? r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)') : r(1, 0, 'softTone', '밝은 톤끼리 은은한 칼라'))
+        : under
+          ? r(1, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)')
           : (() => {
+            // 밝은 칼라도 근접색(6~8)이면 니트에 뭉개져 묻힘 — 예전엔 둘 다 밝으면 감점 면제였음
             const n = nearness(d);
             const pen = -Math.round(2 * n);
-            return pen < 0 ? r(r1(1 - n), pen, 'near', '칼라가 흐릿하게 묻힘') : r(1, 0, 'soft', '은은한 칼라');
+            return pen < 0 ? r(r1(1 - n), pen, 'near', paleBoth ? '밝은 칼라가 비슷한 밝은 니트에 뭉개져 묻힘' : '칼라가 흐릿하게 묻힘') : r(1, 0, 'soft', '은은한 칼라');
           })();
     }
     if (fam) {
@@ -138,10 +155,11 @@ export function edgeEval(x, y, type, tonalMode = false) {
       const pen = -Math.round((type === 'shoe' ? 2 : 4) * n);
       if (pen < 0) return r(r1(1 - n), pen, 'near', '같은 계열인데 ΔE00 6~8 — 맞추다 만 색');
     }
-    if (under) return r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)');
+    if (under) return r(1, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(감점은 ③에서 한 번만)');
     return r(1, 0, darkBoth ? 'darkDuo' : 'soft', darkBoth ? '계열이 다른 다크 톤끼리의 은은한 분리' : '은은한 분리');
   }
-  if (!collar && fam && dl < 5 && hueGap(x, y) >= 15 && d < 12) {
+  // 데님은 다른 규칙과 같이 뉴트럴로 봄 (틸 × 데님을 '어긋난 블루'로 보지 않음)
+  if (!collar && fam && dl < 5 && hueGap(x, y) >= 15 && d < 12 && !isDenim(x) && !isDenim(y)) {
     return r(0, type === 'shoe' ? -2 : -3, 'offHue', '같은 밝기에서 색상만 어긋난 유사색');
   }
   if (collar && Math.max(x.lightness, y.lightness) <= 32 && d < 13) {
@@ -153,7 +171,6 @@ export function edgeEval(x, y, type, tonalMode = false) {
   if (rel === 'clash') {
     return r(0, collar ? -1 : -2, 'clash', `어울리지 않는 유채색끼리(색상 차 ${hueGap(x, y)}°) — 색차만 크고 궁합이 없음`);
   }
-  if (under) return r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)');
 
   if (collar) {
     // 품질은 구간 사이를 직선으로 (톤 트랙 8→14→24, 대비 트랙 8→15→30 · 뉴트럴 받침이 아니면 최대 2)
@@ -213,7 +230,8 @@ function scoreContrastTrack(ctx) {
   );
   const isFullFrame = frameWeight >= 0.99;
 
-  const OUTER_W = 0.7;
+  // 앞을 연 아우터: 세로로 읽히는 주축은 이너 ↔ 하의라 아우터 비중은 절반 이하 (예전 0.7은 필드 재킷 + 데님 같은 정석을 깎음)
+  const OUTER_W = 0.45;
   const contrastSurfaces = (() => {
     if (isFullFrame) return [{ it: mainTop, name: tN, p: innerPair, w: 1 }];
     if (!outerPair) return [{ it: mainTop, name: tN, p: innerPair, w: 1 }];
@@ -362,10 +380,10 @@ function scoreContrastTrack(ctx) {
           });
         } else {
           cands.push({
-            n: p.kind === 'complement' ? 4 : (khaki ? 8 : 6),
+            n: khaki ? 8 : 6,
             label: khaki ? '블루·네이비 × 카키·카멜 색온도 대비' : '블루·네이비 × 다크 어스 색온도 대비',
             tag: '#블루어스',
-            text: `${khaki ? '블루·네이비 × 카키·카멜·베이지' : '블루·네이비 × 브라운·올리브'} — 차가운 색과 따뜻한 색이 서로를 살리는 가장 오래 검증된 색온도 대비${p.kind === 'complement' ? '(대비 판정에서 최소점을 보장받아 덤 +4)' : ''}`
+            text: `${khaki ? '블루·네이비 × 카키·카멜·베이지' : '블루·네이비 × 브라운·올리브'} — 차가운 색과 따뜻한 색이 서로를 살리는 가장 오래 검증된 색온도 대비`
           });
         }
       }
@@ -437,9 +455,9 @@ function scoreContrastTrack(ctx) {
         cands.push({ n: tonalN, label: '같은 계열 톤온톤', tag: '#톤온톤', text: `같은 ${TONE_KO[bottom.tone]} 계열에서 명도만 ${p.d} 차이 — 색상은 하나로 통일하고 깊이만 조절${tonalN < 5 ? ` (명도 차 ${TONAL_FULL} 미만이라 일부만 반영)` : ''}` });
       }
 
-      // 7. 화이트·오프화이트 캔버스 (+4)
+      // 7. 화이트·오프화이트 캔버스 (+6 — 화이트 셔츠는 컬러 셔츠보다 낮을 이유가 없는 기준점)
       if (top.lightness >= 88 && top.chroma < 8 && bottom.lightness < 88) {
-        cands.push({ n: 4, label: '화이트·오프화이트 캔버스', tag: '#화이트캔버스', text: `화이트·오프화이트(명도 ${top.lightness})는 어떤 하의 색도 또렷하게 살려 주는 보편 뉴트럴 캔버스` });
+        cands.push({ n: 6, label: '화이트·오프화이트 캔버스', tag: '#화이트캔버스', text: `화이트·오프화이트(명도 ${top.lightness})는 어떤 하의 색도 또렷하게 살려 주는 보편 뉴트럴 캔버스` });
       }
 
       // 8. 무채색 × 어스 뉴트럴 (+3) & 무채색 명도 대비 (+3)
@@ -529,7 +547,6 @@ function scoreToneTrack(ctx) {
     const keep = 1 - nearW;   // 근접색이 있을수록 톤 트랙 가점을 줄임 (완전 근접이면 0)
     const hasStep = rel.some(r => r.kind === 'step');
     const hasFlat = rel.some(r => r.kind === 'flat');
-    const noUnderClash = !adj.some(([x, y]) => underToneClash(x, y));
     const pureMono = major.length >= 2 && major.every(i => sameColor(i, major[0]) && tonalNeutral(i));
     const hasMonoBreak = (mode === 'layered' && deltaE(mainTop, shirt) >= 15) || (!shoes.none && deltaE(bottom, shoes) >= 15);
 
@@ -566,7 +583,7 @@ function scoreToneTrack(ctx) {
     } else if (chromatic.length <= 1) {
       parts.push(`<b>무채색 바탕 (${pt('structure', 1, '무채색 바탕', 'B')})</b> 색이 있는 면이 ${chromatic.length ? '한 가지뿐이고 뮤트하지 않아' : '없고 단계도 약해'} 기본 점수만 부여합니다.`);
     } else if (maxHueGap <= 60) {
-      const offHue = chromatic.flatMap((x, k) => chromatic.slice(k + 1).map(y => [x, y])).find(([x, y]) => Math.abs(x.lightness - y.lightness) <= 5 && hueGap(x, y) >= 15);
+      const offHue = chromatic.flatMap((x, k) => chromatic.slice(k + 1).map(y => [x, y])).find(([x, y]) => Math.abs(x.lightness - y.lightness) <= 5 && hueGap(x, y) >= 15 && !isDenim(x) && !isDenim(y));
       if (offHue) {
         const [x, y] = offHue;
         tagsB.push('#어긋난유사색');
@@ -599,9 +616,10 @@ function scoreToneTrack(ctx) {
     }
 
     // ②-1 큰 면의 유채색이 세 가지 이상이면 저대비에서는 색끼리 뭉개짐 (-2)
-    if (chromatic.length >= 3) {
+    const majorFams = groupFamilies(major);
+    if (majorFams.length >= 3) {
       tagsB.push('#큰면3색');
-      parts.push(`<b>큰 면에 색이 셋 (${pt('structure', -2, '큰 면에 유채색 3가지', 'B')})</b> ${chromatic.map(nameOf).join(' · ')}처럼 넓은 면에 색이 세 가지나 있습니다. 명도 차이가 작은 톤 배색에서는 색끼리 뭉개져 흐릿해지기 쉽습니다.`);
+      parts.push(`<b>큰 면에 색이 셋 (${pt('structure', -2, '큰 면에 유채색 3계열', 'B')})</b> ${majorFams.map(f => f.map(nameOf).join('·')).join(' / ')}처럼 넓은 면에 색이 세 가지나 있습니다. 명도 차이가 작은 톤 배색에서는 색끼리 뭉개져 흐릿해지기 쉽습니다.`);
     }
 
     // ③ 톤 단계 (+5 / +2, 순수 원톤은 위에서 구조 반영)
@@ -619,7 +637,7 @@ function scoreToneTrack(ctx) {
     if (deepPts > 0 && hueHarmony) {
       tagsB.push('#2026딥톤');
       parts.push(`<b>2026 F/W 딥 톤 (${pt('structure', deepPts, deepWeight >= 1 ? '딥 톤' : '세미 딥 톤', 'B')})</b> 큰 색 면의 최대 명도가 ${maxMajL}로 깊이감이 있으며 ${hasStep ? '명도 단계가' : '색의 통일이'} 분명합니다.`);
-    } else if (major.length >= 2 && major.every(lightNeutral) && Math.round(4 * keep) >= 1 && noUnderClash) {
+    } else if (major.length >= 2 && major.every(lightNeutral) && Math.round(4 * keep) >= 1) {
       tagsB.push('#윈터화이트');
       parts.push(`<b>윈터 화이트 / 라이트 뉴트럴 톤온톤 (${pt('structure', Math.round(4 * keep), '라이트 뉴트럴 톤온톤', 'B')})</b> 크림·오프화이트·베이지·카멜·라이트 그레이(명도 60 이상)로만 엮은 타임리스 콰이어트 럭셔리 배색입니다.`);
     }
@@ -632,8 +650,7 @@ function scoreToneTrack(ctx) {
       : i.tone === 'burgundy' ? '버건디'
       : isCool(i) && i.hue < 255 && i.lightness <= 46 && !isDenim(i) ? '페트롤·틸'
       : i.tone === 'navy' ? '네이비' : null);
-    let keys = [...new Set(major.map(keyFamily).filter(Boolean))];
-    if (keys.includes('네이비') && !keys.includes('블랙')) keys = keys.filter(k => k !== '네이비');
+    const keys = [...new Set(major.map(keyFamily).filter(Boolean))];
     const allKey = major.every(i => keys.includes(keyFamily(i)));
     if (keys.length >= 2 && hueHarmony && Math.round((allKey ? 2 : 1) * keep) >= 1) {
       const n = Math.round((allKey ? 2 : 1) * keep);
@@ -677,6 +694,16 @@ function scoreEdges(ctx, colorTrack) {
   }
   if (!shoes.none) addEdge(bottom, shoes, 'shoe', `${bN} ↔ ${fN}`, 0.6);
 
+  // 레이어링 방향: 클래식 관례는 '안쪽이 밝고 바깥이 어둡게'. 밝은 니트 위로 훨씬 어두운 칼라를 꺼내면 역레이어링
+  const collarEdge = edges.find(e => e.type === 'collar');
+  if (collarEdge && shirt.lightness < sweat.lightness - 25 && collarEdge.pen >= 0) {
+    const n = clamp01((sweat.lightness - shirt.lightness - 25) / 15);
+    collarEdge.pen = -Math.max(1, Math.round(3 * n));
+    collarEdge.q = Math.min(collarEdge.q, 1);
+    collarEdge.kind = 'inverted';
+    collarEdge.note = `안쪽 칼라(명도 ${shirt.lightness})가 바깥 니트(명도 ${sweat.lightness})보다 훨씬 어두운 역레이어링`;
+  }
+
   const collarMain = edges.find(e => e.type === 'collar');
   edges.filter(e => e.type === 'collarOuter' && e.pen < 0 && collarMain && collarMain.q >= 2).forEach(e => {
     e.pen = 0;
@@ -692,9 +719,9 @@ function scoreEdges(ctx, colorTrack) {
   let edgeLesson = `<b>[경계 분리 품질 (${pt('edge', edgeBonus, `경계 ${edges.length}곳 평균 품질 ${Math.round(quality * 100)}%`)})]</b> 맞닿는 색 경계 ${edges.length}곳의 품질(0~3)을 면적 가중 평균해 최대 +${R.edgeBonus}점을 줍니다. ${tonalMode ? '톤 트랙에서는 ΔE00 20 이상(어두운 이질 계열은 12 이상)의 정제된 분리를 만점으로 봅니다.' : '평균이라 경계 수가 많다고 유리하지 않습니다.'}<br>${edgeRows.join('<br>')}`;
 
   edges.filter(e => e.pen < 0).forEach(e => {
-    const tag = { near: '#근접색주의', offHue: '#어긋난유사색', dead: '#칼라묻힘', darkCollar: '#칼라묻힘', clash: '#색상충돌', hidden: '#칼라묻힘' }[e.kind];
+    const tag = { near: '#근접색주의', offHue: '#어긋난유사색', dead: '#칼라묻힘', darkCollar: '#칼라묻힘', clash: '#색상충돌', hidden: '#칼라묻힘', inverted: '#역레이어링' }[e.kind];
     if (tag && !tags.includes(tag)) tags.push(tag);
-    const kindLabel = ({ near: '근접색', offHue: '어긋난 유사색', dead: '칼라 소멸', darkCollar: '어두운 칼라 묻힘', clash: '색상 충돌', hidden: '칼라 묻힘' })[e.kind] || '경계 문제';
+    const kindLabel = ({ near: '근접색', offHue: '어긋난 유사색', dead: '칼라 소멸', darkCollar: '어두운 칼라 묻힘', clash: '색상 충돌', hidden: '칼라 묻힘', inverted: '역레이어링' })[e.kind] || '경계 문제';
     edgeLesson += `<br><br>⚠️ <b>${e.label} (${pt('edge', e.pen, `${e.label.replace(/ \(정면\)/, '')} ${kindLabel}`)}):</b> ${e.note}. `
       + ({
         near: '같은 계열에서 ΔE00 6~8은 정확히 맞춘 같은 색(6 미만)도, 확실히 다른 색(8 이상)도 아닌 가장 어색한 거리입니다.',
@@ -702,7 +729,8 @@ function scoreEdges(ctx, colorTrack) {
         dead: '칼라의 존재 이유는 경계를 만드는 것인데, 명도와 색이 모두 뭉개져 경계가 완전히 사라집니다.',
         darkCollar: '어두운 면 위의 어두운 칼라는 색차 12 미만이면 거의 보이지 않습니다.',
         clash: '색차는 크지만 유사색·같은 색온도·뉴트럴 받침 어느 쪽도 아니라 서로 밀어냅니다.',
-        hidden: '받쳐 입은 칼라가 바깥 색과 같아 경계가 생기지 않습니다.'
+        hidden: '받쳐 입은 칼라가 바깥 색과 같아 경계가 생기지 않습니다.',
+        inverted: '클래식 레이어링은 안쪽이 밝고 바깥이 어둡습니다(셔츠는 재킷·니트보다 밝게). 어두운 칼라를 밝은 니트 위로 꺼내면 무게가 뒤집혀 보입니다.'
       }[e.kind] || '');
   });
 
@@ -726,17 +754,6 @@ function scorePalette(ctx, { frameWeight, isFullFrame, spread }) {
     : 0;
   const accentPen = accents.length >= 2 && accentSpread > 60 ? -4 : 0;
 
-  const FAMILY_HUE = 20;
-  const groupFamilies = list => {
-    const res = [];
-    list.filter(i => i.tone !== 'mono' && i.chroma >= 10).forEach(i => {
-      const hit = res.filter(f => f.some(y => normTone(y.tone) === normTone(i.tone) || hueGap(i, y) <= FAMILY_HUE));
-      const merged = [i].concat(...hit);
-      hit.forEach(f => res.splice(res.indexOf(f), 1));
-      res.push(merged);
-    });
-    return res;
-  };
   const families = groupFamilies(visible);
   const majorFamilies = groupFamilies(major);
   const isSmallPiece = i => i === shoes || (mode === 'layered' && i === shirt);
@@ -756,7 +773,7 @@ function scorePalette(ctx, { frameWeight, isFullFrame, spread }) {
       ? ' 같은 이유의 다른 감점(포인트 과다·계열 과다·큰 면적 고채도)과 겹쳐 가장 큰 하나만 적용합니다.'
       : '';
     if (countPen === familyPen) {
-      paletteLesson += `⚠️ <b>3색 법칙 초과 (${pt('palette', familyPen, `유채색 ${families.length}계열`)}):</b> 무채색·저채도(채도 10 미만)를 뺀 색이 ${families.length}개 계열(${famText})로 나뉩니다. 큰 색 면의 유채색은 두 계열 이내(네이비·블루는 한 계열)가 가장 정돈됩니다.${also}<br><br>`;
+      paletteLesson += `⚠️ <b>3색 법칙 초과 (${pt('palette', familyPen, `유채색 ${families.length}계열`)}):</b> 무채색·저채도(채도 8 미만)를 뺀 색이 ${families.length}개 계열(${famText})로 나뉩니다. 큰 색 면의 유채색은 두 계열 이내(네이비·블루는 한 계열)가 가장 정돈됩니다.${also}<br><br>`;
     } else if (countPen === accentPen) {
       paletteLesson += `⚠️ <b>포인트 컬러 과다 (${pt('palette', accentPen, '포인트 컬러 과다')}):</b> 채도 높은 색(${accents.map(nameOf).join(', ')})이 서로 다른 계열로 섞여 시선이 흩어집니다.${also}<br><br>`;
     } else {

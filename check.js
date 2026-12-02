@@ -63,7 +63,23 @@ const ORDER = [
   ['오렌지 다운 × 어스 뉴트럴 > 오렌지 다운 × 틸·데님',
     ['t_orangedown', 'sweat_31', 'shirt_none', 'bottom_38'], ['t_orangedown', 'sweat_66', 'shirt_none', 'bottom_65']],
   ['블루 다운 × 다크 브라운 > 블루 다운 × 데님',
-    ['t_bluedown', 'sweat_31', 'shirt_none', 'bottom_38'], ['t_bluedown', 'sweat_31', 'shirt_none', 'bottom_65']]
+    ['t_bluedown', 'sweat_31', 'shirt_none', 'bottom_38'], ['t_bluedown', 'sweat_31', 'shirt_none', 'bottom_65']],
+  // --- 외부 리뷰 2건에서 확인된 정석 (2026-12) ---
+  ['밝은 니트 위 칼라는 밝게: 오프화이트 칼라 > 딥 네이비 칼라 (안쪽이 밝고 바깥이 어둡게)',
+    ['outer_none', 'sweat_31', 'shirt_01', 'bottom_65'], ['outer_none', 'sweat_31', 'shirt_69', 'bottom_65']],
+  ['크림 니트 위 칼라: 오프화이트 > 크림에 묻히는 파스텔 그린',
+    ['outer_69', 'sweat_31', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_31', 'shirt_50', 'bottom_08']],
+  ['오트밀 블루종 이너: 오프화이트 셔츠 > 언더톤이 엇갈리는 쿨 그레이',
+    ['outer_31', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_31', 'sweat_03', 'shirt_none', 'bottom_34']]
+];
+// [이름, 조합 A, 조합 B, 허용 차이] — 같은 구조면 점수가 거의 같아야 함
+const EVEN = [
+  ['브레이크 없는 원톤: 올 차콜 ≈ 올 다크 브라운 (무채색이라고 차별하지 않음)',
+    ['outer_none', 'sweat_08', 'shirt_none', 'bottom_08'], ['outer_none', 'sweat_39', 'shirt_none', 'bottom_38'], 2],
+  ['네이비 블레이저 + 차콜: 화이트 셔츠가 컬러 셔츠보다 낮지 않음 (라이트 그린)',
+    ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_none', 'shirt_50', 'bottom_08'], 0],
+  ['네이비 블레이저 + 차콜: 화이트 셔츠가 컬러 셔츠보다 낮지 않음 (블루 스트라이프)',
+    ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_none', 'shirt_65', 'bottom_08'], 0]
 ];
 console.log('\n2. 정답 순서');
 for (const [name, hi, lo] of ORDER) {
@@ -75,7 +91,11 @@ for (const [name, hi, lo] of ORDER) {
 const FLOOR = [
   ['네이비 블레이저 + 화이트 셔츠 + 다크 그레이 = S급 정석', ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], 92],
   ['블랙 블루종 + 크림 + 데님 = 정석', ['outer_blouson09', 'sweat_31', 'shirt_none', 'bottom_65'], 90],
-  ['네이비 셋업(블레이저 + 네이비 치노) + 화이트 셔츠도 좋은 배색', ['outer_69', 'sweat_none', 'shirt_01', 't_navychino'], 88]
+  ['네이비 셋업(블레이저 + 네이비 치노) + 화이트 셔츠도 좋은 배색', ['outer_69', 'sweat_none', 'shirt_01', 't_navychino'], 88],
+  ['삭스 블루 옥스퍼드 + 카키(브라운) 치노 = 아메리칸 클래식 정석', ['outer_none', 'sweat_none', 'shirt_64', 'bottom_34'], 88],
+  ['필드 재킷 정석: 올리브 다운 + 크림 + 데님', ['outer_down56', 'sweat_31', 'shirt_none', 'bottom_65'], 90],
+  ['올 차콜 톤온톤 = 미니멀 정석', ['outer_none', 'sweat_08', 'shirt_none', 'bottom_08'], 85],
+  ['틸 스웨트 + 데님 = 밋밋하지만 입을 만한 캐주얼 (옷장 최악 아님)', ['outer_none', 'sweat_66', 'shirt_none', 'bottom_65'], 72]
 ];
 const CEIL = [
   ['레드 × 켈리그린 = 색상 충돌', ['outer_none', 't_redsweat', 'shirt_none', 't_kelly'], 70],
@@ -84,6 +104,10 @@ const CEIL = [
 ];
 for (const [name, l, min] of FLOOR) { const t = look(l).total; ok(t >= min, `${name}  (${t} ≥ ${min})`); }
 for (const [name, l, max] of CEIL) { const t = look(l).total; ok(t <= max, `${name}  (${t} ≤ ${max})`); }
+for (const [name, a, b, tol] of EVEN) {
+  const x = look(a).total, y = look(b).total;
+  ok(tol ? Math.abs(x - y) <= tol : x >= y, `${name}  (${x} ${tol ? `≈ ${y}, 차이 ≤ ${tol}` : `≥ ${y}`})`);
+}
 
 // ---------------------------------------------------------------------------
 console.log('\n3. 재발 방지');
