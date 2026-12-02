@@ -5,6 +5,7 @@ import { evaluateOutfit } from './scoring.js';
 import {
   bestSwaps,
   shoeHints,
+  tierOf,
   finalGrade,
   rankText,
   lookKey,
@@ -183,7 +184,7 @@ function renderTopPicks() {
 
   document.getElementById('topPicks').innerHTML = picks.length
     ? picks.map((c, i) => {
-      const fg = finalGrade(items, c.total);
+      const fg = finalGrade(items, c.total, tierOf(c.o));
       const gt = gradeTheme(fg.grade);
       const dots = [c.o, c.sw, c.sh, c.b]
         .filter(x => !x.none)
@@ -240,8 +241,8 @@ function renderAll() {
     .join(' + ');
 
   const res = evaluateOutfit(curOuter, curSweat, curShirt, curBottom);
-  const fg = finalGrade(items, res.total);
-  const rank = rankText(items, res.total);
+  const fg = finalGrade(items, res.total, tierOf(curOuter));
+  const rank = rankText(items, res.total, tierOf(curOuter));
   const gt = gradeTheme(fg.grade);
 
   document.getElementById('totalScore').textContent = res.total;
