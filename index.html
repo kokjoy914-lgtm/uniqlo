@@ -8,8 +8,9 @@
   <meta name="theme-color" content="#f5f3ee">
   <title>Wardrobe — Color Study</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
     :root {
       --paper: #f5f3ee;
@@ -21,8 +22,9 @@
       --rule-2: #cfcbc2;
       --plus: #2f6b4f;
       --minus: #a2412f;
-      --serif: 'Instrument Serif', 'Times New Roman', serif;
-      --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      /* 글꼴 한 벌: 라틴·숫자는 Geist, 한글은 Pretendard가 자동으로 받음. 작은 라벨만 Geist Mono */
+      --sans: 'Geist', 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --mono: 'Geist Mono', ui-monospace, 'Pretendard Variable', 'Pretendard', monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-text-size-adjust: 100%; }
@@ -32,10 +34,10 @@
       color: var(--ink);
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-    b { font-weight: 700; }
+    b { font-weight: 600; }
     .wrap { max-width: 460px; margin: 0 auto; padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
 
     /* ---------- top bar ---------- */
@@ -48,12 +50,12 @@
       padding-top: env(safe-area-inset-top);
     }
     .bar-in { max-width: 460px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
-    .mark { font-family: var(--serif); font-size: 22px; line-height: 1; letter-spacing: 0; }
-    .mark i { color: var(--mute); }
+    .mark { font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+    .mark i { font-style: normal; font-weight: 400; color: var(--mute); margin-left: 2px; }
     .btn-ink {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--ink); color: var(--paper);
-      font-size: 12px; font-weight: 600; letter-spacing: .02em;
+      font-size: 12px; font-weight: 500;
       padding: 8px 14px; border-radius: 999px;
     }
     .btn-ink:active { opacity: .8; }
@@ -64,26 +66,26 @@
     .fig { background: var(--card); border: 1px solid var(--rule); border-radius: 2px; display: flex; align-items: center; justify-content: center; padding: 8px 4px; }
     .fig svg { width: 100%; height: auto; display: block; }
     .score-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-    .score { font-family: var(--serif); font-size: 64px; line-height: .82; letter-spacing: -.02em; font-variant-numeric: lining-nums; }
-    .score small { font-size: 16px; color: var(--mute); margin-left: 2px; }
+    .score { font-size: 60px; font-weight: 300; line-height: .8; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .score small { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0; color: var(--mute); margin-left: 6px; }
     .grade {
-      font-family: var(--serif); font-size: 26px; line-height: 1;
-      min-width: 44px; height: 40px; padding: 0 6px;
+      font-size: 18px; font-weight: 500; letter-spacing: -0.02em; line-height: 1;
+      min-width: 40px; height: 32px; padding: 0 8px;
       display: inline-flex; align-items: center; justify-content: center;
       border: 1px solid var(--ink);
     }
     .grade.top { background: var(--ink); color: var(--paper); }
-    .meta { margin-top: 10px; font-size: 11px; color: var(--mute); letter-spacing: .02em; }
+    .meta { margin-top: 10px; font-size: 11px; color: var(--mute); }
     .meta span + span::before { content: '·'; margin: 0 5px; color: var(--rule-2); }
-    .mood { margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.4; word-break: keep-all; }
+    .mood { margin-top: 4px; font-size: 14px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.4; word-break: keep-all; }
     .note { margin-top: 6px; font-size: 11px; color: var(--ink-2); min-height: 0; }
     .note:empty { display: none; }
     .legend { margin-top: 12px; border-top: 1px solid var(--rule); }
     .legend li { list-style: none; display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 12px; }
     .legend .sw { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
     .legend .nm { display: flex; justify-content: space-between; gap: 6px; min-width: 0; }
-    .legend .nm b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .legend .nm em { font-style: normal; font-size: 10px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; flex-shrink: 0; }
+    .legend .nm b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend .nm em { font-family: var(--mono); font-style: normal; font-size: 9.5px; color: var(--mute); letter-spacing: .02em; text-transform: uppercase; flex-shrink: 0; }
     .legend li.shoe { color: var(--mute); }
 
     /* 화면이 낮은 폰(아이폰 SE 등)에선 그림만 살짝 줄여 옷 고르기까지 한 화면에 */
@@ -94,7 +96,7 @@
     }
 
     /* ---------- pickers ---------- */
-    .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+    .eyebrow { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
     .pick { display: grid; grid-template-columns: 54px 1fr; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
     .pick-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
     .lock { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 18px; color: var(--mute); border: 1px solid var(--rule-2); border-radius: 999px; }
@@ -112,14 +114,19 @@
     .dot.none::after { content: ''; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 1px; background: var(--mute); transform: rotate(45deg); }
     .dot.none.on { box-shadow: inset 0 0 0 1px var(--rule-2), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
 
+    /* 아우터 종류 묶음 표시 (블레이저 · 블루종 · 다운 …) */
+    .kinds { grid-column: 2; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: -2px; }
+    .kinds span { font-size: 9.5px; color: var(--mute); border-bottom: 1px solid var(--rule-2); padding-bottom: 2px; text-align: center; white-space: nowrap; overflow: visible; letter-spacing: -0.03em; display: flex; justify-content: center; }
+    .kinds span.blank { border-color: transparent; }
+
     /* ---------- sections ---------- */
     .sec { margin-top: 28px; }
     .sec-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
-    .sec-title { font-family: var(--serif); font-size: 26px; line-height: 1; letter-spacing: 0; }
+    .sec-title { font-size: 20px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
     .sec-head .aside { font-size: 11px; color: var(--mute); }
     details > summary { list-style: none; cursor: pointer; }
     details > summary::-webkit-details-marker { display: none; }
-    .chev { display: inline-block; transition: transform .2s ease; font-family: var(--sans); font-size: 14px; color: var(--mute); margin-left: 6px; }
+    .chev { display: inline-block; transition: transform .2s ease; font-size: 14px; font-weight: 300; color: var(--mute); margin-left: 6px; }
     details[open] .chev { transform: rotate(90deg); }
 
     /* picks */
@@ -127,25 +134,25 @@
     .picks .stack { display: flex; width: 56px; }
     .picks .stack span { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 0 0 1.5px var(--paper); margin-left: -5px; }
     .picks .stack span:first-child { margin-left: 0; }
-    .picks .t { font-size: 12px; font-weight: 600; line-height: 1.4; word-break: keep-all; }
+    .picks .t { font-size: 12px; font-weight: 500; line-height: 1.4; word-break: keep-all; }
     .picks .r { font-size: 11px; color: var(--mute); margin-top: 2px; line-height: 1.4; }
     .picks .end { display: flex; align-items: center; gap: 8px; }
-    .picks .g { font-family: var(--serif); font-size: 18px; }
+    .picks .g { font-size: 14px; font-weight: 500; }
     .picks .empty { display: block; font-size: 12px; color: var(--mute); }
 
-    .btn-line { font-size: 11px; font-weight: 600; padding: 5px 10px; border: 1px solid var(--ink); border-radius: 999px; white-space: nowrap; }
+    .btn-line { font-size: 11px; font-weight: 500; padding: 5px 10px; border: 1px solid var(--ink); border-radius: 999px; white-space: nowrap; }
     .btn-line:active { background: var(--ink); color: var(--paper); }
     .btn-line[disabled] { border-color: var(--rule-2); color: var(--mute); cursor: default; }
 
     /* reading */
     .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
-    .tags span { font-size: 10px; font-weight: 600; letter-spacing: .04em; padding: 3px 8px; border: 1px solid var(--rule-2); border-radius: 999px; color: var(--ink-2); }
+    .tags span { font-size: 10.5px; font-weight: 500; padding: 3px 8px; border: 1px solid var(--rule-2); border-radius: 999px; color: var(--ink-2); }
     .meters { margin-top: 10px; }
     .meter { padding: 9px 0; border-bottom: 1px solid var(--rule); }
     .meter-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 7px; }
-    .meter-top b { font-weight: 600; }
-    .meter-top span { font-variant-numeric: tabular-nums; color: var(--mute); }
-    .meter-top span strong { color: var(--ink); font-weight: 700; }
+    .meter-top b { font-weight: 500; }
+    .meter-top span { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+    .meter-top span strong { color: var(--ink); font-weight: 500; }
     .track { height: 3px; background: var(--rule); }
     .track i { display: block; height: 100%; background: var(--ink); transition: width .35s ease; }
 
@@ -171,14 +178,14 @@
 
     .warn { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--minus); color: var(--minus); font-size: 11px; line-height: 1.6; }
     .warn:empty { display: none; }
-    .foot { margin-top: 32px; font-size: 10px; color: var(--mute); line-height: 1.7; letter-spacing: .02em; word-break: keep-all; }
+    .foot { margin-top: 32px; font-size: 10.5px; color: var(--mute); line-height: 1.7; word-break: keep-all; }
   </style>
 </head>
 <body>
 
   <header class="bar">
     <div class="bar-in">
-      <div class="mark">Wardrobe <i>Color Study</i></div>
+      <div class="mark">Wardrobe<i>/ Color Study</i></div>
       <button class="btn-ink" data-action="random">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4h3c2.5 0 4 8 7 8h2.5M12 10l2 2-2 2M1.5 12h3c1 0 1.8-1 2.4-2.3M9 5.6C9.7 4.6 10.4 4 11.5 4H14M12 2l2 2-2 2"/></svg>
         추천 코디
@@ -243,7 +250,7 @@
     <p class="foot">일러스트는 등록된 원단 색을 그대로 칠한 단순화 도식이며, 아우터는 앞을 연 모습입니다. 신발은 점수에 넣지 않고 이 차림에 가장 어울리는 색을 칠합니다. 등급은 점수와 옷장 안 순위를 함께 보고, 추천은 S 이상만 고릅니다.</p>
   </main>
 
-  <script type="module" src="./app.js?v=20261202c"></script>
+  <script type="module" src="./app.js?v=20261202d"></script>
   <script>
     // 모듈이 못 뜨면(옛 캐시 등) 빈 화면 대신 안내를 보여 줍니다.
     // 폰트 같은 다른 파일 실패에는 반응하지 않도록, 다 불러온 뒤 옷 고르기가 비어 있을 때만 띄웁니다.

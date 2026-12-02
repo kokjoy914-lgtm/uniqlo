@@ -14,7 +14,7 @@ import {
   getTopPicks,
   pickBestRandom
 } from './recommend.js';
-import { outfitSvg } from './figure.js?v=20261202c';
+import { outfitSvg } from './figure.js?v=20261202d';
 
 // ============================================================================
 // 화면 동작 (index.html이 불러오는 유일한 스크립트)
@@ -121,13 +121,33 @@ function learningCardsHtml(res, fg, rank, cur, sh) {
 const CAT_EN = { outer: 'Outer', sweat: 'Sweat', shirt: 'Shirt', bottom: 'Bottom' };
 const LOCK_ICON = on => `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5.5" width="8" height="5.5" rx="1"/><path d="${on ? 'M3.8 5.5V4a2.2 2.2 0 0 1 4.4 0v1.5' : 'M3.8 5.5V4a2.2 2.2 0 0 1 4.3-.6'}"/></svg>`;
 
+// 아우터는 종류끼리 모아 보여 주고, 동그라미 위에 종류 이름을 묶어서 표시합니다
+const KIND_ORDER = ['blazer', 'jacket', 'coat', 'blouson', 'down', 'vest'];
+const KIND_KO = { blazer: '블레이저', jacket: '재킷', coat: '코트', blouson: '블루종', down: '다운', vest: '베스트' };
+const kindOf = i => (i.none ? '' : (i.style || 'jacket'));
+const kindRank = i => (i.none ? -1 : KIND_ORDER.indexOf(kindOf(i)) + 1 || 99);
+
+function kindsHtml(list) {
+  const runs = [];
+  list.forEach(i => {
+    const k = kindOf(i);
+    const last = runs[runs.length - 1];
+    if (last && last.k === k) last.n++;
+    else runs.push({ k, n: 1 });
+  });
+  return `<div class="kinds">${runs.map(r =>
+    `<span class="${r.k ? '' : 'blank'}" style="grid-column: span ${r.n}">${KIND_KO[r.k] || ''}</span>`).join('')}</div>`;
+}
+
 function pickersHtml() {
   return CATEGORIES.map(c => {
-    const dots = items.filter(i => i.category === c).map(i =>
+    const list = items.filter(i => i.category === c);
+    if (c === 'outer') list.sort((x, y) => kindRank(x) - kindRank(y));
+    const dots = list.map(i =>
       `<button class="dot${i.none ? ' none' : ''}${state[c] === i.id ? ' on' : ''}" data-action="select" data-cat="${c}" data-id="${i.id}" title="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" aria-label="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" style="background:${swatchBackground(i)}"></button>`
     ).join('');
     const lockLabel = `${CAT_KO[c]} ${locks[c] ? '고정 풀기' : '고정하기'}`;
-    return `<div class="pick">
+    return `<div class="pick">${c === 'outer' ? `<span></span>${kindsHtml(list)}` : ''}
       <div class="pick-head">
         <span class="eyebrow">${CAT_EN[c]}</span>
         <button class="lock${locks[c] ? ' on' : ''}" data-action="lock" data-cat="${c}" aria-pressed="${locks[c]}" aria-label="${lockLabel}" title="${lockLabel}">${LOCK_ICON(locks[c])}</button>
