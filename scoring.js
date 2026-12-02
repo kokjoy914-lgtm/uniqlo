@@ -52,6 +52,14 @@ import {
 // 두 색 면 판정 (순수 함수): 상·하의 명도 대비 / 맞닿은 경계 품질
 // ============================================================================
 
+// ---- 경계값 완화 도우미: 기준선에서 점수가 한 번에 뛰지 않도록 구간 사이를 직선으로 잇습니다 ----
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const r1 = v => Math.round(v * 10) / 10;
+// 경계 품질 q: d ≤ a → 1, a~b → 1~2, b~c → 2~3, c 이상 → 3
+const qRamp = (d, a, b, c) => r1(d <= a ? 1 : d < b ? 1 + (d - a) / (b - a) : d < c ? 2 + (d - b) / (c - b) : 3);
+// 근접색 정도: ΔE00 7에서 1(가장 어색), 6·8 쪽으로 갈수록 0으로 (6 미만 '같은 색'·8 이상 '분리'와 이어지게)
+export const nearness = d => (d < 6 || d >= 8 ? 0 : Math.min(d - 6, 8 - d));
+
 export function pairContrast(top, btm) {
   const d = Math.abs(top.lightness - btm.lightness);
   if (top.tone === btm.tone && d <= 8 && deltaE(top, btm) < 6) return { kind: 'clash', pts: 0, d };
@@ -118,17 +126,29 @@ export function edgeEval(x, y, type, tonalMode = false) {
         ? r(0, -3, 'dead', '명도와 색이 모두 뭉개져 칼라가 사라짐')
         : paleBoth
           ? (under ? r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)') : r(1, 0, 'softTone', '밝은 톤끼리 은은한 칼라'))
-          : r(0, -2, 'near', '칼라가 흐릿하게 묻힘');
+          : (() => {
+            const n = nearness(d);
+            const pen = -Math.round(2 * n);
+            return pen < 0 ? r(r1(1 - n), pen, 'near', '칼라가 흐릿하게 묻힘') : r(1, 0, 'soft', '은은한 칼라');
+          })();
     }
-    if (fam) return r(0, type === 'shoe' ? -2 : -4, 'near', '같은 계열인데 ΔE00 6~8 — 맞추다 만 색');
+    if (fam) {
+      // ΔE00 7에서 최대 감점, 6·8 쪽으로 서서히
+      const n = nearness(d);
+      const pen = -Math.round((type === 'shoe' ? 2 : 4) * n);
+      if (pen < 0) return r(r1(1 - n), pen, 'near', '같은 계열인데 ΔE00 6~8 — 맞추다 만 색');
+    }
     if (under) return r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)');
     return r(1, 0, darkBoth ? 'darkDuo' : 'soft', darkBoth ? '계열이 다른 다크 톤끼리의 은은한 분리' : '은은한 분리');
   }
   if (!collar && fam && dl < 5 && hueGap(x, y) >= 15 && d < 12) {
     return r(0, type === 'shoe' ? -2 : -3, 'offHue', '같은 밝기에서 색상만 어긋난 유사색');
   }
-  if (collar && Math.max(x.lightness, y.lightness) <= 32 && d < 12) {
-    return r(0, -2, 'darkCollar', '어두운 칼라가 어두운 면에 묻힘');
+  if (collar && Math.max(x.lightness, y.lightness) <= 32 && d < 13) {
+    // 색차 10 이하 최대 감점(-2), 13까지 서서히
+    const n = clamp01((13 - d) / 3);
+    const pen = -Math.round(2 * n);
+    if (pen < 0) return r(r1(1 - n), pen, 'darkCollar', '어두운 칼라가 어두운 면에 묻힘');
   }
   if (rel === 'clash') {
     return r(0, collar ? -1 : -2, 'clash', `어울리지 않는 유채색끼리(색상 차 ${hueGap(x, y)}°) — 색차만 크고 궁합이 없음`);
@@ -136,9 +156,9 @@ export function edgeEval(x, y, type, tonalMode = false) {
   if (under) return r(0, 0, 'under', '밝은 뉴트럴 언더톤이 엇갈림(③에서 판정)');
 
   if (collar) {
-    let q = tonalMode ? (d >= 24 ? 3 : d >= 14 ? 2 : 1) : (d >= 15 ? 2 : 1);
-    if (!tonalMode && d >= 30 && rel === 'neutral') q = 3;
-    if (x.patterned || y.patterned) q = Math.min(3, q + 1);
+    // 품질은 구간 사이를 직선으로 (톤 트랙 8→14→24, 대비 트랙 8→15→30 · 뉴트럴 받침이 아니면 최대 2)
+    let q = tonalMode ? qRamp(d, 8, 14, 24) : (rel === 'neutral' ? qRamp(d, 8, 15, 30) : Math.min(2, qRamp(d, 8, 15, 30)));
+    if (x.patterned || y.patterned) q = Math.min(3, r1(q + 1));
     const why = rel === 'neutral' ? '뉴트럴 받침' : rel === 'analog' ? '유사색' : rel === 'temp' ? '같은 색온도' : '뮤트 보색';
     const lvl = tonalMode
       ? (d >= 24 ? '정제된' : d >= 14 ? '또렷한' : '은은한')
@@ -161,11 +181,11 @@ export function edgeEval(x, y, type, tonalMode = false) {
   }
 
   if (tonalMode) {
-    const q = d >= 20 ? 3 : d >= 12 ? 2 : 1;
+    const q = qRamp(d, 8, 12, 20);
     return r(q, 0, 'clear', d >= 30 ? '선명한 분리' : d >= 20 ? '저대비 톤에 맞는 정제된 분리' : d >= 12 ? '또렷한 분리' : '은은한 분리');
   }
 
-  const q = d >= 30 ? 3 : d >= 15 ? 2 : 1;
+  const q = qRamp(d, 8, 15, 30);
   return r(q, 0, 'clear', d >= 30 ? '선명한 분리' : d >= 15 ? '또렷한 분리' : '은은한 분리');
 }
 
@@ -301,7 +321,8 @@ function scoreContrastTrack(ctx) {
   } else if (blocks.length === 2 && blockGap >= 30) {
     // 겹쳐 입은 셔츠 칼라가 가장 밝은 면보다 18 이상 밝으면 얼굴 아래 세 번째 단(밝은 포인트)을 만듦
     const collarStep = mode === 'layered' && shirt.lightness - Math.max(...major.map(i => i.lightness)) >= STEP;
-    const n = blockGap >= 40 || collarStep ? 4 : 2;
+    // 간격 30 → +2, 40 → +4 서서히 (칼라가 3단을 만들면 +4)
+    const n = collarStep ? 4 : 2 + Math.round(2 * clamp01((blockGap - 30) / 10));
     tagsA.push(collarStep && blockGap < 40 ? '#칼라3단리듬' : '#명도2단블록');
     lessonA += collarStep && blockGap < 40
       ? `<br><br>🎚️ <b>칼라가 만든 3단 리듬 (${pt('structure', n, '칼라가 만든 3단 리듬', 'A')}):</b> 큰 색 면은 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')})으로 ${blockGap} 갈리고, 목 위의 ${shirt.name} 칼라(명도 ${shirt.lightness})가 가장 밝은 세 번째 단을 얹어 줍니다.`
@@ -425,8 +446,9 @@ function scoreContrastTrack(ctx) {
       if (((bottom.tone === 'earth' && top.tone === 'mono') || (bottom.tone === 'mono' && top.tone === 'earth')) && p.d >= 18) {
         cands.push({ n: 3, label: '무채색 × 어스 뉴트럴', tag: '#뉴트럴', text: `무채색과 따뜻한 어스 뉴트럴이 명도 차이 ${p.d}로 갈림 — 무채색끼리보다 온기가 있음` });
       }
-      if (bottom.tone === 'mono' && top.tone === 'mono' && p.d >= 40) {
-        cands.push({ n: 3, label: '무채색 명도 대비', tag: '#모노크롬', text: `밝은 무채색 × 다크 무채색(차이 ${p.d})의 선명하고 군더더기 없는 모노크롬 대비` });
+      const monoN = Math.round(3 * clamp01((p.d - 30) / 10));
+      if (bottom.tone === 'mono' && top.tone === 'mono' && monoN >= 1) {
+        cands.push({ n: monoN, label: '무채색 명도 대비', tag: '#모노크롬', text: `밝은 무채색 × 다크 무채색(차이 ${p.d})의 선명하고 군더더기 없는 모노크롬 대비` });
       }
 
       return cands.length ? cands.reduce((m, c) => (c.n > m.n ? c : m)) : null;
@@ -486,7 +508,6 @@ function scoreToneTrack(ctx) {
   const hasNeutralBase = major.some(i => i.tone === 'mono' || i.chroma < 6);
   const maxHueGap = chromatic.length >= 2 ? Math.max(...chromatic.flatMap(x => chromatic.map(y => hueGap(x, y)))) : 0;
   const temps = new Set(chromatic.map(i => i.temp).filter(t => t !== 'neutral'));
-  const allDeep = maxMajL <= 46;
   const deepWeight = maxMajL <= 46 ? 1 : Math.max(0, (52 - maxMajL) / 6);
   const TONE_FULL = 35;
   const TONE_OFF = 46;
@@ -500,9 +521,12 @@ function scoreToneTrack(ctx) {
     adj.push([mainTop, bottom]);
     const rel = adj.map(([x, y]) => {
       const d = deltaE(x, y), dl = Math.abs(x.lightness - y.lightness);
-      return { d, kind: d < 6 ? 'same' : d < 8 ? 'near' : (dl >= 5 || !sameFamily(x, y)) ? 'step' : 'flat' };
+      // 근접색(6~8)은 정도(nearness)로 따로 재고, 단계/평탄 판정은 색차 8 이상일 때와 같은 기준으로
+      return { d, near: nearness(d), kind: d < 6 ? 'same' : (dl >= 5 || !sameFamily(x, y)) ? 'step' : 'flat' };
     });
-    const near = rel.filter(r => r.kind === 'near');
+    const near = rel.filter(r => r.near > 0);
+    const nearW = near.length ? Math.max(...near.map(r => r.near)) : 0;
+    const keep = 1 - nearW;   // 근접색이 있을수록 톤 트랙 가점을 줄임 (완전 근접이면 0)
     const hasStep = rel.some(r => r.kind === 'step');
     const hasFlat = rel.some(r => r.kind === 'flat');
     const noUnderClash = !adj.some(([x, y]) => underToneClash(x, y));
@@ -530,10 +554,10 @@ function scoreToneTrack(ctx) {
         : warmMono
           ? `<b>브레이크 없는 색 원톤 (${pt('structure', monoPts, '원톤(브레이크 없음, 유채색)', 'B')})</b> 전신을 같은 ${nameOf(major[0])} 계열로 맞춘 톤온톤입니다. 색에 온기가 있어 평면적이지는 않지만, 밝은 칼라나 신발로 한 번 끊으면 더 또렷해집니다.`
           : `<b>브레이크 없는 회색 원톤 (${pt('structure', monoPts, '원톤(브레이크 없음, 무채색)', 'B')})</b> 전신이 같은 무채색(${nameOf(major[0])})으로 이어지는데 끊어 주는 밝은 신발이나 칼라가 없어 평면적으로 읽힙니다.`);
-    } else if (chromatic.length === 0 && hasStep && !near.length) {
+    } else if (chromatic.length === 0 && hasStep && Math.round(5 * keep) >= 1) {
       hueHarmony = true;
       tagsB.push('#모노크롬톤온톤');
-      parts.push(`<b>모노크롬 무채색 톤온톤 (${pt('structure', 5, '모노크롬 무채색 톤온톤', 'B')})</b> 블랙·차콜·그레이 같은 무채색 안에서 명도 단계만으로 깊이를 만드는 절제된 미니멀 배색입니다.`);
+      parts.push(`<b>모노크롬 무채색 톤온톤 (${pt('structure', Math.round(5 * keep), '모노크롬 무채색 톤온톤', 'B')})</b> 블랙·차콜·그레이 같은 무채색 안에서 명도 단계만으로 깊이를 만드는 절제된 미니멀 배색입니다.`);
     } else if (chromatic.length === 1 && !hasNeutralBase) {
       parts.push(`<b>한 색의 원톤 (±0점)</b> 큰 색 면이 모두 같은 색이라 색의 조화는 ③ 원톤 판정에서 다룹니다.`);
     } else if (chromatic.length === 1 && mutedOK(chromatic[0]) && ['earth', 'navy', 'green', 'blue', 'mauve', 'burgundy'].includes(chromatic[0].tone)) {
@@ -554,12 +578,18 @@ function scoreToneTrack(ctx) {
     } else if (temps.size <= 1) {
       hueHarmony = true;
       parts.push(`<b>색온도 통일 (${pt('structure', 5, '색온도 통일', 'B')})</b> 색상은 ${maxHueGap}° 다르지만 모두 ${[...temps][0] === 'warm' ? '따뜻한' : '차가운'} 쪽이라 온도가 맞습니다.`);
-    } else if (chromatic.every(i => mutedOK(i) && i.lightness <= 46)) {
-      hueHarmony = true;
+    } else if (chromatic.every(mutedOK) && Math.min(...chromatic.map(i => clamp01((52 - i.lightness) / 6))) > 0) {
+      // 딥 정도: 명도 46 이하 1 → 52에서 0. 그 사이는 다음 규칙(뮤트 한난 +5 또는 따로 놂 -4) 점수와 섞음
+      const dw = Math.min(...chromatic.map(i => clamp01((52 - i.lightness) / 6)));
+      const alt = chromatic.every(i => i.lightness <= 58) && Math.max(...chromatic.map(i => i.lightness)) - Math.min(...chromatic.map(i => i.lightness)) <= 25 ? 5 : -4;
       const greenish = chromatic.some(i => i.tone === 'earth' && i.hue > 100) && chromatic.some(i => isCool(i) && i.hue < 255);
+      const full = greenish ? 4 : 6;
+      const n = Math.round(full * dw + alt * (1 - dw));
+      hueHarmony = n > 0;
+      const semi = dw < 1 ? ` — 명도가 46을 조금 넘어 ${Math.round(dw * 100)}%만 딥 톤으로 봄` : '';
       parts.push(greenish
-        ? `<b>청록 × 올리브 뮤트 조화 (${pt('structure', 4, '청록 × 올리브 조화', 'B')})</b> 둘 다 초록 기운을 품은 가라앉은 색이라 차가움과 따뜻함이 부딪히지 않습니다. 다만 블루 × 브라운만큼 검증된 조합은 아니라 가점을 낮게 둡니다.`
-        : `<b>딥 저대비 보색 (${pt('structure', 6, '딥 저대비 보색', 'B')})</b> 깊게 가라앉은 차가운 색과 따뜻한 색(에스프레소·올리브·버건디)을 같은 깊이(명도 46 이하)로 맞춘 지적인 저대비 배색입니다.`);
+        ? `<b>청록 × 올리브 뮤트 조화 (${pt('structure', n, '청록 × 올리브 조화', 'B')})</b>${semi} 둘 다 초록 기운을 품은 가라앉은 색이라 차가움과 따뜻함이 부딪히지 않습니다. 다만 블루 × 브라운만큼 검증된 조합은 아니라 가점을 낮게 둡니다.`
+        : `<b>딥 저대비 보색 (${pt('structure', n, dw < 1 ? '세미 딥 저대비 보색' : '딥 저대비 보색', 'B')})</b> 깊게 가라앉은 차가운 색과 따뜻한 색(에스프레소·올리브·버건디)을 같은 깊이(명도 46 이하)로 맞춘 지적인 저대비 배색입니다.${semi}`);
     } else if (chromatic.every(i => mutedOK(i) && i.lightness <= 58)
                && Math.max(...chromatic.map(i => i.lightness)) - Math.min(...chromatic.map(i => i.lightness)) <= 25) {
       hueHarmony = true;
@@ -576,7 +606,8 @@ function scoreToneTrack(ctx) {
 
     // ③ 톤 단계 (+5 / +2, 순수 원톤은 위에서 구조 반영)
     if (!pureMono) {
-      if (near.length) parts.push(`<b>근접색 (±0점)</b> 맞닿은 면의 색차가 ${near.map(r => r.d).join(', ')}로 같은 색도 다른 색도 아닙니다. 감점은 ② 인접 경계에서 한 번만 적용합니다.`);
+      const stepN = hasStep && !hasFlat ? 5 : hasStep ? 2 : 0;
+      if (near.length && Math.round(stepN * keep) < stepN) parts.push(`<b>근접색 (${stepN ? pt('structure', Math.round(stepN * keep), '톤 단계 (근접색으로 일부만)', 'B') : '±0점'})</b> 맞닿은 면의 색차가 ${near.map(r => r.d).join(', ')}로 같은 색도 다른 색도 아닙니다. 감점은 ② 인접 경계에서 한 번만 적용합니다.`);
       else if (hasStep && !hasFlat) parts.push(`<b>톤 단계 (${pt('structure', 5, '톤 단계', 'B')})</b> 맞닿은 면끼리 색차 ${rel.map(r => r.d).join(' · ')}로, 같은 깊이 안에서 명도나 색상이 한 단계씩 또렷이 달라집니다.`);
       else if (hasStep) parts.push(`<b>부분 톤 단계 (${pt('structure', 2, '부분 톤 단계', 'B')})</b> 맞닿은 면 중 일부(색차 ${rel.map(r => r.d).join(' · ')})는 단계가 생기지만, 나머지는 같은 계열에서 명도 차이 5 미만으로 평탄합니다.`);
       else if (rel.some(r => r.kind === 'flat')) parts.push(`<b>명도 평탄 (±0점)</b> 같은 계열인데 명도가 거의 같아(차이 5 미만) 톤의 단계가 생기지 않습니다.`);
@@ -584,13 +615,13 @@ function scoreToneTrack(ctx) {
 
     // ④ 깊이 / 라이트 뉴트럴 톤온톤 (색이 이미 조화를 이룰 때만: '어둡고 탁함' 자체는 가점이 아님)
     const lightNeutral = i => i.lightness >= 60 && ['mono', 'earth'].includes(i.tone) && i.chroma <= 28;
-    const deepPts = Math.round(3 * deepWeight);
-    if (deepPts > 0 && !near.length && hueHarmony) {
+    const deepPts = Math.round(3 * deepWeight * keep);
+    if (deepPts > 0 && hueHarmony) {
       tagsB.push('#2026딥톤');
       parts.push(`<b>2026 F/W 딥 톤 (${pt('structure', deepPts, deepWeight >= 1 ? '딥 톤' : '세미 딥 톤', 'B')})</b> 큰 색 면의 최대 명도가 ${maxMajL}로 깊이감이 있으며 ${hasStep ? '명도 단계가' : '색의 통일이'} 분명합니다.`);
-    } else if (major.length >= 2 && major.every(lightNeutral) && !near.length && noUnderClash) {
+    } else if (major.length >= 2 && major.every(lightNeutral) && Math.round(4 * keep) >= 1 && noUnderClash) {
       tagsB.push('#윈터화이트');
-      parts.push(`<b>윈터 화이트 / 라이트 뉴트럴 톤온톤 (${pt('structure', 4, '라이트 뉴트럴 톤온톤', 'B')})</b> 크림·오프화이트·베이지·카멜·라이트 그레이(명도 60 이상)로만 엮은 타임리스 콰이어트 럭셔리 배색입니다.`);
+      parts.push(`<b>윈터 화이트 / 라이트 뉴트럴 톤온톤 (${pt('structure', Math.round(4 * keep), '라이트 뉴트럴 톤온톤', 'B')})</b> 크림·오프화이트·베이지·카멜·라이트 그레이(명도 60 이상)로만 엮은 타임리스 콰이어트 럭셔리 배색입니다.`);
     }
 
     // ⑤ 2026 F/W 키 컬러 팔레트 (+2 / +1)
@@ -604,16 +635,16 @@ function scoreToneTrack(ctx) {
     let keys = [...new Set(major.map(keyFamily).filter(Boolean))];
     if (keys.includes('네이비') && !keys.includes('블랙')) keys = keys.filter(k => k !== '네이비');
     const allKey = major.every(i => keys.includes(keyFamily(i)));
-    if (keys.length >= 2 && !near.length && hueHarmony) {
-      const n = allKey ? 2 : 1;
+    if (keys.length >= 2 && hueHarmony && Math.round((allKey ? 2 : 1) * keep) >= 1) {
+      const n = Math.round((allKey ? 2 : 1) * keep);
       tagsB.push('#2026키컬러');
       parts.push(`<b>2026 F/W 키 컬러 팔레트 (${pt('structure', n, allKey ? '2026 키 컬러 팔레트' : '2026 키 컬러 일부', 'B')})</b> ${keys.join(' × ')}. 시즌 감각을 더하는 정도로만 소폭 반영합니다.`);
     }
 
     // ⑥ 딥 톤 결을 깨는 고채도 밝은 칼라 체크 (-3, 클래식 삭스블루 셔츠 계열은 예외)
-    if (mode === 'layered' && allDeep && shirt.lightness >= 70 && shirt.chroma >= 20 && !(shirt.tone === 'blue' && shirt.chroma <= 26)) {
+    if (mode === 'layered' && Math.round(3 * deepWeight) >= 1 && shirt.lightness >= 70 && shirt.chroma >= 20 && !(shirt.tone === 'blue' && shirt.chroma <= 26)) {
       tagsB.push('#칼라결이탈');
-      parts.push(`<b>딥 톤 결을 깨는 고채도 칼라 (${pt('structure', -3, '딥 톤 결을 깨는 고채도 칼라', 'B')})</b> 큰 면은 모두 깊은 저대비 딥 톤인데, 목 위로 튀어나온 ${hN}(명도 ${shirt.lightness}, 채도 ${shirt.chroma})의 강한 유채색이 차분한 결을 흔듭니다(화이트·그레이·클래식 삭스블루 칼라는 자연스럽게 어울립니다).`);
+      parts.push(`<b>딥 톤 결을 깨는 고채도 칼라 (${pt('structure', -Math.round(3 * deepWeight), '딥 톤 결을 깨는 고채도 칼라', 'B')})</b> 큰 면은 모두 깊은 저대비 딥 톤인데, 목 위로 튀어나온 ${hN}(명도 ${shirt.lightness}, 채도 ${shirt.chroma})의 강한 유채색이 차분한 결을 흔듭니다(화이트·그레이·클래식 삭스블루 칼라는 자연스럽게 어울립니다).`);
     }
 
     // ⑦ 경계 감쇠 (명도 폭 36~45 구간 선형 감쇠)
@@ -655,7 +686,7 @@ function scoreEdges(ctx, colorTrack) {
   const wSum = edges.reduce((s, e) => s + e.w, 0);
   const quality = edges.reduce((s, e) => s + e.w * Math.max(0, e.q), 0) / (3 * wSum);
   const edgeBonus = Math.round(R.edgeBonus * quality);
-  const GRADE_KO = q => ['약함', '은은', '또렷', '선명'][Math.max(0, Math.min(3, q))];
+  const GRADE_KO = q => ['약함', '은은', '또렷', '선명'][Math.max(0, Math.min(3, Math.round(q)))];
   const edgeRows = edges.map(e => `· ${e.label} <b>ΔE00 ${e.d}</b> — ${e.pen < 0 ? `<span class="text-rose-700">${e.note}</span>` : `${GRADE_KO(e.q)} (${e.note})`}`);
 
   let edgeLesson = `<b>[경계 분리 품질 (${pt('edge', edgeBonus, `경계 ${edges.length}곳 평균 품질 ${Math.round(quality * 100)}%`)})]</b> 맞닿는 색 경계 ${edges.length}곳의 품질(0~3)을 면적 가중 평균해 최대 +${R.edgeBonus}점을 줍니다. ${tonalMode ? '톤 트랙에서는 ΔE00 20 이상(어두운 이질 계열은 12 이상)의 정제된 분리를 만점으로 봅니다.' : '평균이라 경계 수가 많다고 유리하지 않습니다.'}<br>${edgeRows.join('<br>')}`;
