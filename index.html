@@ -60,7 +60,7 @@
     .btn-ink svg { width: 13px; height: 13px; }
 
     /* ---------- hero: figure + score + legend ---------- */
-    .hero { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 16px 0 14px; border-bottom: 1px solid var(--ink); }
+    .hero { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 14px 0 12px; border-bottom: 1px solid var(--ink); }
     .fig { background: var(--card); border: 1px solid var(--rule); border-radius: 2px; display: flex; align-items: center; justify-content: center; padding: 8px 4px; }
     .fig svg { width: 100%; height: auto; display: block; }
     .score-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
@@ -86,26 +86,30 @@
     .legend .nm em { font-style: normal; font-size: 10px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; flex-shrink: 0; }
     .legend li.shoe { color: var(--mute); }
 
+    /* 화면이 낮은 폰(아이폰 SE 등)에선 그림만 살짝 줄여 옷 고르기까지 한 화면에 */
+    @media (max-height: 620px) {
+      .hero { grid-template-columns: 102px 1fr; padding: 10px 0 8px; }
+      .score { font-size: 52px; }
+      .legend li { padding: 4px 0; }
+    }
+
     /* ---------- pickers ---------- */
     .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
-    .pick { padding: 10px 0 11px; border-bottom: 1px solid var(--rule); }
-    .pick-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-    .pick-head .eyebrow { width: 62px; flex-shrink: 0; }
-    .pick-head .sel { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pick-head .sel span { font-weight: 400; color: var(--mute); margin-left: 4px; font-size: 11px; }
-    .lock { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--mute); padding: 3px 8px; border: 1px solid var(--rule-2); border-radius: 999px; }
+    .pick { display: grid; grid-template-columns: 54px 1fr; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+    .pick-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+    .lock { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 18px; color: var(--mute); border: 1px solid var(--rule-2); border-radius: 999px; }
     .lock svg { width: 10px; height: 10px; }
     .lock.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .dots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+    .dots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; justify-items: center; }
     .dot {
-      position: relative; width: 100%; max-width: 38px; aspect-ratio: 1; border-radius: 50%;
+      position: relative; width: 100%; max-width: 32px; aspect-ratio: 1; border-radius: 50%;
       box-shadow: inset 0 0 0 1px rgba(0,0,0,.14);
       transition: transform .15s ease;
     }
     .dot:active { transform: scale(.92); }
     .dot.on { box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
     .dot.none { background: var(--card) !important; box-shadow: inset 0 0 0 1px var(--rule-2); overflow: hidden; }
-    .dot.none::after { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 1px; background: var(--mute); transform: rotate(45deg); }
+    .dot.none::after { content: ''; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 1px; background: var(--mute); transform: rotate(45deg); }
     .dot.none.on { box-shadow: inset 0 0 0 1px var(--rule-2), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
 
     /* ---------- sections ---------- */
@@ -239,13 +243,14 @@
     <p class="foot">일러스트는 등록된 원단 색을 그대로 칠한 단순화 도식이며, 아우터는 앞을 연 모습입니다. 신발은 점수에 넣지 않고 이 차림에 가장 어울리는 색을 칠합니다. 등급은 점수와 옷장 안 순위를 함께 보고, 추천은 S 이상만 고릅니다.</p>
   </main>
 
-  <script type="module" src="./app.js?v=20261202b"></script>
+  <script type="module" src="./app.js?v=20261202c"></script>
   <script>
-    // 모듈이 못 뜨면(옛 캐시 등) 빈 화면 대신 안내를 보여 줍니다
-    window.addEventListener('error', e => {
-      const n = document.getElementById('noteText');
-      if (n && !document.getElementById('pickers').children.length) n.textContent = '화면을 불러오지 못했어요. 새로고침해 주세요. (' + (e.message || 'script error') + ')';
-    }, true);
+    // 모듈이 못 뜨면(옛 캐시 등) 빈 화면 대신 안내를 보여 줍니다.
+    // 폰트 같은 다른 파일 실패에는 반응하지 않도록, 다 불러온 뒤 옷 고르기가 비어 있을 때만 띄웁니다.
+    window.addEventListener('load', () => setTimeout(() => {
+      if (document.getElementById('pickers').children.length) return;
+      document.getElementById('noteText').textContent = '화면을 불러오지 못했어요. 앱을 완전히 닫았다 다시 열어 주세요.';
+    }, 1500));
   </script>
 </body>
 </html>
