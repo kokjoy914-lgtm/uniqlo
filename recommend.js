@@ -1,6 +1,7 @@
-import { CATEGORIES } from '../data/wardrobe.js';
+import { CATEGORIES } from './wardrobe.js';
 import { shoeName } from './color.js';
-import { SCORE_RULES, evaluateOutfit } from './scoring.js';
+import { SCORE_RULES } from './rules.js';
+import { evaluateOutfit } from './scoring.js';
 
 // ============================================================================
 // 옷장 전수 조합 랭킹(인플레 방지) & 추천 엔진
