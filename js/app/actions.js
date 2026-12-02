@@ -31,7 +31,6 @@ export function applyPick(idx) {
   state.sweat = c.sw.id;
   state.shirt = c.sh.id;
   state.bottom = c.b.id;
-  state.shoes = c.f.id;
   renderAll();
 }
 
@@ -54,7 +53,6 @@ export function recommendBestRandom() {
   state.sweat = pick.sw.id;
   state.shirt = pick.sh.id;
   state.bottom = pick.b.id;
-  state.shoes = pick.f.id;
   renderAll();
 
   const fixed = CATEGORIES.filter(c => locks[c]).length;

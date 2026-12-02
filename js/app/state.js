@@ -7,12 +7,12 @@ import { buildWardrobe } from '../color.js';
 export const wardrobe = buildWardrobe(WARDROBE_ITEMS);
 export const items = wardrobe.items;
 export const state = { ...DEFAULT_STATE };
-export const locks = { outer: false, sweat: false, shirt: false, bottom: false, shoes: false };
+export const locks = { outer: false, sweat: false, shirt: false, bottom: false };
 
 // 다른 파일에서 바꿔 쓰는 값은 객체 속성으로 둡니다 (picks: 오늘의 추천 목록, noteTimer: 🎲 안내 문구 타이머)
 export const ui = { picks: [], noteTimer: null };
 
-export const CAT_KO = { outer: '아우터', sweat: '스웨트', shirt: '셔츠', bottom: '하의', shoes: '신발' };
+export const CAT_KO = { outer: '아우터', sweat: '스웨트', shirt: '셔츠', bottom: '하의' };
 
 export function getItem(id) {
   return items.find(i => i.id === id);
@@ -27,8 +27,7 @@ export function currentCombo() {
     o: getItem(state.outer),
     sw: getItem(state.sweat),
     sh: getItem(state.shirt),
-    b: getItem(state.bottom),
-    f: getItem(state.shoes)
+    b: getItem(state.bottom)
   };
 }
 

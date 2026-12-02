@@ -2,11 +2,15 @@
 // 내 옷장 데이터 (유일한 원본 · Single Source of Truth)
 // ----------------------------------------------------------------------------
 // 필수: id, category('outer'|'sweat'|'shirt'|'bottom'|'shoes'), code, name, hex
+//   ※ shoes(신발)는 고르거나 점수에 넣지 않고, '이 차림엔 어떤 신발 색이 좋은지' 단서에만 씁니다.
 // 선택: desc, pattern('solid'|'stripe-*'), style('blazer'|'coat'|'blouson'|'vest'|'jacket'),
 //       short, tone, temp, spec(실측 메모 — 채점 미사용, 예: { size: 'L', length: 72, chest: 56 })
 // ============================================================================
 
-export const CATEGORIES = ['outer', 'sweat', 'shirt', 'bottom', 'shoes'];
+// 화면에서 고르고 점수에 넣는 옷 칸 (신발 제외)
+export const CATEGORIES = ['outer', 'sweat', 'shirt', 'bottom'];
+// 데이터에 넣을 수 있는 칸 (신발은 단서용)
+export const ITEM_CATEGORIES = [...CATEGORIES, 'shoes'];
 
 export const NONE_ITEMS = [
   { id: 'outer_none', category: 'outer', code: 'NONE', name: '아우터 없음', desc: '상의 + 하의만' },
@@ -19,8 +23,7 @@ export const DEFAULT_STATE = {
   outer: 'outer_69',
   sweat: 'sweat_none',
   shirt: 'shirt_01',
-  bottom: 'bottom_08',
-  shoes: 'shoes_black'
+  bottom: 'bottom_08'
 };
 
 export const WARDROBE_ITEMS = [
@@ -54,7 +57,7 @@ export const WARDROBE_ITEMS = [
   { id: 'bottom_08', category: 'bottom', code: '08 DARK GRAY', name: '다크 그레이 치노', desc: '도시적인 차콜 쥐색', hex: '#3f4245', pattern: 'solid' },
   { id: 'bottom_65', category: 'bottom', code: '65 MID BLUE', name: '레귤러핏 진 (데님)', desc: '정통 중청 데님', hex: '#3b5980', pattern: 'solid' },
 
-  // ---------- 4. 신발 (하단 앵커) ----------
+  // ---------- 4. 신발 (점수 미반영 · '신발 색 단서'에만 사용) ----------
   { id: 'shoes_white', category: 'shoes', code: 'WHITE', name: '화이트 스니커', short: '화이트', desc: '오프 화이트', hex: '#f4f1ea', pattern: 'solid' },
   { id: 'shoes_black', category: 'shoes', code: 'BLACK', name: '블랙 슈즈', short: '블랙', desc: '무채색 블랙', hex: '#1f2022', pattern: 'solid' },
   { id: 'shoes_darkbrown', category: 'shoes', code: 'DARK BROWN', name: '다크 브라운 슈즈', short: '다크 브라운', desc: '에스프레소 가죽', hex: '#3b2820', pattern: 'solid' },

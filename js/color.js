@@ -1,4 +1,4 @@
-import { CATEGORIES, NONE_ITEMS } from '../data/wardrobe.js';
+import { CATEGORIES, ITEM_CATEGORIES, NONE_ITEMS } from '../data/wardrobe.js';
 
 export const TONES = ['mono', 'navy', 'blue', 'earth', 'green', 'mauve', 'burgundy', 'accent'];
 
@@ -134,8 +134,8 @@ export function buildWardrobe(rawList) {
     if (!raw.id) { warnings.push(`❌ ${label}: id가 비어 있어 제외했습니다.`); return; }
     if (/_none$/.test(raw.id)) return;
     if (seen.has(raw.id)) { warnings.push(`❌ ${label}: id가 중복되어 뒤의 항목을 제외했습니다.`); return; }
-    if (!CATEGORIES.includes(raw.category)) {
-      warnings.push(`❌ ${label}: category는 ${CATEGORIES.join('/')} 중 하나여야 합니다 (입력: "${raw.category || ''}").`);
+    if (!ITEM_CATEGORIES.includes(raw.category)) {
+      warnings.push(`❌ ${label}: category는 ${ITEM_CATEGORIES.join('/')} 중 하나여야 합니다 (입력: "${raw.category || ''}").`);
       return;
     }
     const color = analyzeColor(raw.hex || '');

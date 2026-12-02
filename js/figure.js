@@ -316,7 +316,7 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
   if (sweatOn) labels.push({ y: 54, x: 18, it: sweat, text: sweat.short });
   else if (shirtOn) labels.push({ y: 54, x: 18, it: shirt, text: shirt.short });
   labels.push({ y: 118, x: 19, it: bottom, text: bottom.short });
-  labels.push({ y: HEM_Y + 2.5, x: 20, it: shoesOn ? shoes : null, text: shoesOn ? shoeName(shoes) : '신발 (배색 제외)' });
+  labels.push({ y: HEM_Y + 2.5, x: 20, it: shoesOn ? shoes : null, text: shoesOn ? shoeName(shoes) : '신발 (점수 제외)' });
 
   let lastY = -99;
   const lab = labels.map(l => {

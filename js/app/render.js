@@ -1,5 +1,5 @@
 import { CATEGORIES } from '../../data/wardrobe.js';
-import { swatchBackground, shoeName } from '../color.js';
+import { swatchBackground } from '../color.js';
 import { SCORE_RULES, evaluateOutfit } from '../scoring.js';
 import { finalGrade, rankText, lookKey, comboLabel, comboReason, getTopPicks } from '../recommend.js';
 import { outfitSvg } from '../figure.js';
@@ -64,7 +64,7 @@ function renderTopPicks() {
     ? picks.map((c, i) => {
       const fg = finalGrade(items, c.total);
       const gt = gradeTheme(fg.grade);
-      const dots = [c.o, c.sw, c.sh, c.b, c.f]
+      const dots = [c.o, c.sw, c.sh, c.b]
         .filter(x => !x.none)
         .map(x => `<span class="w-4 h-4 rounded-full border border-black/20" style="background:${swatchBackground(x)}"></span>`)
         .join('');
@@ -95,7 +95,7 @@ export function renderAll() {
 
   const cur = {};
   CATEGORIES.forEach(c => { cur[c] = getItem(state[c]) || byCat(c)[0]; });
-  const { outer: curOuter, sweat: curSweat, shirt: curShirt, bottom: curBottom, shoes: curShoes } = cur;
+  const { outer: curOuter, sweat: curSweat, shirt: curShirt, bottom: curBottom } = cur;
 
   CATEGORIES.forEach(c => {
     const b = document.getElementById('lock_' + c);
@@ -109,17 +109,16 @@ export function renderAll() {
   document.getElementById('selectedSweatLabel').textContent = curSweat.none ? '착용 안 함' : `${curSweat.code} (${curSweat.name})`;
   document.getElementById('selectedShirtLabel').textContent = curShirt.none ? '착용 안 함' : `${curShirt.code} (${curShirt.name})`;
   document.getElementById('selectedBottomLabel').textContent = `${curBottom.code} (${curBottom.name})`;
-  document.getElementById('selectedShoesLabel').textContent = curShoes.none ? '배색 제외' : curShoes.short;
 
-  const activeItems = [curOuter, curSweat, curShirt, curBottom, curShoes].filter(i => !i.none);
+  const activeItems = [curOuter, curSweat, curShirt, curBottom].filter(i => !i.none);
   document.getElementById('palettePreview').innerHTML = activeItems.map(i =>
     `<div class="w-7 h-7 rounded-full border-2 border-slate-900 shadow" style="background:${swatchBackground(i)}"></div>`
   ).join('');
   document.getElementById('comboSummaryText').textContent = activeItems
-    .map(i => (i.category === 'shoes' ? shoeName(i) : i.short))
+    .map(i => i.short)
     .join(' + ');
 
-  const res = evaluateOutfit(curOuter, curSweat, curShirt, curBottom, curShoes);
+  const res = evaluateOutfit(curOuter, curSweat, curShirt, curBottom);
   const fg = finalGrade(items, res.total);
   const rank = rankText(items, res.total);
   const gt = gradeTheme(fg.grade);
@@ -149,6 +148,6 @@ export function renderAll() {
 
   document.getElementById('learningCards').innerHTML = learningCardsHtml(res, fg, rank, cur);
 
-  document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom, curShoes);
+  document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom);
   renderTopPicks();
 }
