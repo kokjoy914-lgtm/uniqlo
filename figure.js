@@ -16,7 +16,8 @@ export const DEFAULT_LEN = {
 
 export const SHIRT_TAIL = 4;
 
-export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
+export function outfitSvg(outer, sweat, shirt, bottom, shoes, opts = {}) {
+  const legend = opts.legend !== false;
   const HPS = 27.5;
   const WAIST = 70;
   const HEM_Y = 175;
@@ -398,6 +399,14 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
       + chip
       + `<text x="56" y="${r1(ty + 1.2)}" font-size="3.4" fill="#44403c" font-family="Pretendard,-apple-system,sans-serif">${l.text}</text>`;
   }).join('');
+
+  // legend: false → 오른쪽 범례 없이 인물만 (화면 상단 그림용, 배경 투명)
+  if (!legend) {
+    return `<svg viewBox="-36 -10 72 194" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="입은 모습 일러스트" style="width:100%;display:block">`
+      + `<defs>${defs.join('')}</defs>`
+      + `<ellipse cx="0" cy="${HEM_Y + 5.6}" rx="27" ry="2.4" fill="#5b4636" opacity=".13"/>`
+      + order.join('') + `</svg>`;
+  }
 
   return `<svg viewBox="-40 -11 132 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="배색 블록 일러스트" style="width:100%;max-width:320px;display:block;margin:0 auto">`
     + `<defs>${defs.join('')}</defs>`
