@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node check.js"
+    "check": "node check.js",
+    "buy": "node buy.js"
   }
 }
