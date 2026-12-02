@@ -109,6 +109,12 @@ export function scorePalette(ctx, { frameWeight, isFullFrame, spread }) {
     paletteLesson += `🖼️ <b>프레임 배색 (±0점):</b> ${J.wa(oN)} ${J.ga(bN)} 같은 계열로 바깥 틀을 만들고 가운데 ${J.ga(tN)} 포인트가 됩니다.<br><br>`;
   }
 
+  // 같은 유채색 아우터·하의 (예: 블루 패딩 × 데님 '청청') — 뉴트럴 셋업(네이비·차콜·베이지)은 예외
+  if (!outer.none && sameColor(outer, bottom) && !tonalNeutral(outer)) {
+    tags.push('#청청주의');
+    paletteLesson += `⚠️ <b>아우터·하의가 같은 유채색 (${pt('palette', -3, '아우터·하의 같은 유채색')}):</b> ${J.wa(oN)} ${J.ga(bN)} ΔE00 ${deltaE(outer, bottom)}로 거의 같은 색입니다. 소재가 다른 두 옷(나일론 패딩 × 데님 등)이 같은 유채색이면 의도된 셋업이 아니라 맞추다 만 한 벌처럼 읽힙니다. 네이비·차콜·베이지 같은 뉴트럴 셋업은 예외입니다.<br><br>`;
+  }
+
   // 신발 색(하단 앵커) — 점수에는 넣지 않고, 신발 색 단서(recommend.js의 shoeHints)를 만들 때만 신발을 넘겨 판정합니다.
   let shoeLesson = '';
   if (!shoes.none) {

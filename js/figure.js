@@ -9,6 +9,7 @@ export const DEFAULT_LEN = {
   blouson: 63,
   vest: 65,
   jacket: 68,
+  down: 66,
   sweat: 68,
   shirt: 74
 };
@@ -99,9 +100,15 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
     );
   };
 
-  const outerHalf = { blazer: 20, coat: 21, jacket: 21.5, blouson: 24.5, vest: 21 }[style] || 0;
+  // 실측(spec, cm)이 있으면 실루엣에 반영: 세로 1cm = 1, 가로(단면 너비)는 몸통 비율에 맞춰 0.72배
+  const H_SCALE = 0.72;
+  const spec = (outerOn && outer.spec) || {};
+  const outerHalf = spec.chest
+    ? r1(spec.chest / 2 * H_SCALE)
+    : ({ blazer: 20, coat: 21, jacket: 21.5, blouson: 24.5, vest: 21, down: 23.4 }[style] || 0);
   const fit = w => (outerOn && style !== 'vest' ? Math.min(w, outerHalf - 1.2) : w);
-  const len = (it, kind) => HPS + DEFAULT_LEN[kind];
+  const len = (it, kind) => HPS + ((it.spec && it.spec.length) || DEFAULT_LEN[kind]);
+  const roomy = style === 'vest' || style === 'blouson' || style === 'down';   // 이너 위에 넉넉하게 걸치는 아우터
 
   const back = [];
   const labels = [];
@@ -165,7 +172,7 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
   if (shirtOn) {
     const w = fit(19.5);
     const hemY = len(shirt, 'shirt') - SHIRT_TAIL;
-    const hip = outerOn && style !== 'vest' && style !== 'blouson' ? 21 : sweatOn ? 21 : 21.8;
+    const hip = outerOn && !roomy ? 21 : sweatOn ? 21 : 21.8;
     const sides = `L -${w},41 L -${hip},${hemY - 4.5} Q -${hip * 0.45},${hemY + 0.6} 0,${hemY} Q ${hip * 0.45},${hemY + 0.6} ${hip},${hemY - 4.5} L ${w},41`;
     const [shX, shY] = sweatOn ? [18.5, 33] : [21.4, 31.3];
     const bodyD = `M -6.4,27.6 L -${shX},${shY} ${sides} L ${shX},${shY} L 6.4,27.6 Q 0,30.4 -6.4,27.6 Z`;
@@ -192,7 +199,8 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
   if (sweatOn) {
     const w = fit(22.5);
     const hemY = len(sweat, 'sweat');
-    const underJacket = outerOn && style !== 'vest' && style !== 'blouson';
+    // 다운은 넉넉하지만 어깨가 블루종보다 좁아, 스웨트 어깨는 재킷 안쪽 폭으로 그림
+    const underJacket = outerOn && (!roomy || style === 'down');
     const shX = underJacket ? 21.5 : 26;
     const shY = underJacket ? 32 : 35;
     const puff = underJacket ? 0 : 1.1;
@@ -218,7 +226,7 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
     sweatParts.push(`<path d="M -7.4,27.5 Q 0,31.8 7.4,27.5 Q 7.9,29.6 7.3,30.4 Q 0,34.4 -7.3,30.4 Q -7.9,29.6 -7.4,27.5 Z" fill="${detailOf(sweat.hex)}" stroke="${edgeOf(sweat.hex)}" stroke-width="0.45"/>`);
   }
 
-  // 아우터 (앞을 연 상태)
+  // 아우터 (앞을 연 상태 — 채점도 앞을 연 상태 기준)
   const outerParts = [];
   const outerTop = [];
   if (outerOn) {
@@ -244,6 +252,57 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
       outerParts.push(seam(`M 11,47.5 L 16.5,47.3`, o, 0.4));
       [62, 72].forEach(y => {
         outerTop.push(`<circle cx="-6.1" cy="${y}" r="0.95" fill="${style === 'blazer' ? '#c9a54a' : lineOf(o.hex)}" stroke="#8a6d2a" stroke-width="0.2"/>`);
+      });
+    } else if (style === 'down') {
+      // 라이트 다운 볼륨 재킷: 스탠드 칼라 · 가로 퀼팅(볼륨 배플) · 지퍼 앞여밈을 연 상태 · 밴딩 소매
+      const w = outerHalf;
+      // 어깨는 그림 속 팔 위치(인체 어깨)에 맞춰 0.92배 — 몸통 단면(0.72배)과 비율이 달라 따로 잡음
+      const shX = spec.shoulder ? r1(spec.shoulder / 2 * 0.92) : 23.5;
+      const frontTop = 6;
+      const frontHem = 10;
+      const frontX = y => frontTop + (frontHem - frontTop) * (y - 30.5) / (hemY - 30.5);
+      const joints = [];
+      for (let y = 56; y < hemY - 6; y += 10.5) joints.push(y);
+      // 화장(뒷목 중심~소매 끝)에서 어깨 절반을 빼면 소매 길이: 그림 팔(어깨~손목 약 59.5)보다 긴 만큼 손등을 덮음
+      const sleeveLen = spec.sleeve ? spec.sleeve - (spec.shoulder || 51) / 2 : 62;
+      const extra = Math.max(0, Math.min(7, sleeveLen - 59.5));
+      [-1, 1].forEach(s => {
+        const side = [46, ...joints, hemY - 0.6].slice(1).reduce((acc, y, k, arr) => {
+          const y0 = k === 0 ? 46 : arr[k - 1];
+          return acc + ` Q ${r1(s * (w + 1.7))},${r1((y0 + y) / 2)} ${r1(s * (k === arr.length - 1 ? w - 0.6 : w))},${r1(y)}`;
+        }, '');
+        const panel = `M ${s * 6.6},28 Q ${s * 12},26.6 ${s * shX},30.6 Q ${r1(s * (shX + 3.8))},36.6 ${s * w},46${side} Q ${r1(s * (w + frontHem) / 2)},${r1(hemY + 0.7)} ${s * frontHem},${r1(hemY)} L ${s * frontTop},30.5 Z`;
+        outerParts.push(castShadow(panel, -s * 1.3, 1.1), piece(panel, o));
+        // 배플(볼륨 칸)마다 위쪽에 은은한 하이라이트, 경계에 퀼팅 스티치
+        [41, ...joints].forEach((y, k, arr) => {
+          const xi = s * (frontX(y) + 0.5);
+          const xo = s * (w - 0.3);
+          if (k > 0) outerParts.push(seam(`M ${r1(xi)},${r1(y)} Q ${r1((xi + xo) / 2)},${r1(y + 1.3)} ${r1(xo)},${r1(y)}`, o, 0.36));
+          const yN = k + 1 < arr.length ? arr[k + 1] : hemY;
+          const yh = y + (yN - y) * 0.38;
+          outerParts.push(`<path d="M ${r1(s * (frontX(yh) + 1.6))},${r1(yh)} Q ${r1(s * (w / 2 + 4))},${r1(yh - 1.2)} ${r1(s * (w - 2.2))},${r1(yh)}" fill="none" stroke="${detailOf(o.hex)}" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>`);
+        });
+        outerParts.push(seam(`M ${s * 6.6},28 Q ${s * 12},26.6 ${s * shX},30.6`, o, 0.3));
+        // 지퍼 테이프
+        outerParts.push(seam(`M ${s * (frontTop + 0.55)},30.8 L ${s * (frontHem + 0.55)},${r1(hemY - 0.4)}`, o, 0.55, '0.45 0.35'));
+        // 손난로 포켓
+        outerParts.push(seam(`M ${r1(s * (w - 9))},${r1(hemY - 25)} L ${r1(s * (w - 6.2))},${r1(hemY - 13)}`, o, 0.45));
+        // 스탠드 칼라 (열린 상태)
+        outerParts.push(piece(`M ${s * 5.4},30.8 L ${s * 5.5},22.6 Q ${s * 8.8},21.6 ${s * 11.8},23.4 L ${s * 12.4},29.4 Q ${s * 9},28.2 ${s * 5.4},30.8 Z`, o, { fill: detailOf(o.hex), sw: 0.55 }));
+        outerParts.push(seam(`M ${s * 5.5},25.6 Q ${s * 8.8},24.6 ${s * 12},26.4`, o, 0.3));
+        // 소매: 볼륨 퀼팅 + 밴딩 커프스
+        const wE = 8.2, wW = 6.6;
+        const sl = sleevePath(s, [s * shX, 30.6], [s * w, 46], wE, wW, extra);
+        const A = ARM(s);
+        const oE = outward(s, unit(A[0], A[2]));
+        const oW = outward(s, unit(A[1], A[3]));
+        // 퀼팅 선은 소매 너비 안쪽(90%)에서만: 위팔 끝(팔꿈치 근처) 1줄 + 아래팔 2줄
+        const sleeveSeams = [[A[0], A[1], 0.8, oE, wE], [A[1], sl.end, 0.35, oW, wE + (wW - wE) * 0.35], [A[1], sl.end, 0.72, oW, wE + (wW - wE) * 0.72]].map(([p, q, t, u, hw]) => {
+          const c = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+          const k = hw * 0.9;
+          return seam(`M ${r1(c[0] - u[0] * k)},${r1(c[1] - u[1] * k)} Q ${r1(c[0])},${r1(c[1] + 1.2)} ${r1(c[0] + u[0] * k)},${r1(c[1] + u[1] * k)}`, o, 0.34);
+        }).join('');
+        outerParts.unshift(piece(sl.d, o) + sleeveSeams + cuffBand(sl, 2.6, o, detailOf(o.hex)));
       });
     } else if (style === 'blouson' || style === 'vest') {
       const isVest = style === 'vest';
@@ -281,7 +340,7 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
   const cuffParts = [];
   if (shirtOn) {
     const cf = fillOf(shirt);
-    const inJacket = outerOn && style !== 'vest' && style !== 'blouson';
+    const inJacket = outerOn && !roomy;
     const W = inJacket ? 6 : outerOn ? 6.2 : sweatOn ? 6.8 : 7;
     const px = inJacket ? 4.5 : 4.9;
     const py = inJacket ? 35.4 : 35.8;

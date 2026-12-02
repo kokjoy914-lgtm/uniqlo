@@ -3,8 +3,9 @@
 // ----------------------------------------------------------------------------
 // 필수: id, category('outer'|'sweat'|'shirt'|'bottom'|'shoes'), code, name, hex
 //   ※ shoes(신발)는 고르거나 점수에 넣지 않고, '이 차림엔 어떤 신발 색이 좋은지' 단서에만 씁니다.
-// 선택: desc, pattern('solid'|'stripe-*'), style('blazer'|'coat'|'blouson'|'vest'|'jacket'),
-//       short, tone, temp, spec(실측 메모 — 채점 미사용, 예: { size: 'L', length: 72, chest: 56 })
+// 선택: desc, pattern('solid'|'stripe-*'), style('blazer'|'coat'|'blouson'|'vest'|'jacket'|'down'),
+//       short, tone, temp, spec(실측 cm — 채점 미사용, 그림 실루엣에만 사용.
+//       예: { size: 'L', length: 66(총기장), shoulder: 51(어깨너비), chest: 65(가슴단면), sleeve: 91(화장) })
 // ============================================================================
 
 // 화면에서 고르고 점수에 넣는 옷 칸 (신발 제외)
@@ -32,6 +33,8 @@ export const WARDROBE_ITEMS = [
   { id: 'outer_69', category: 'outer', code: '69 NAVY', name: 'JWA 감탄 블레이저', desc: '프레피 금장 / 네이비', hex: '#1c2438', style: 'blazer', pattern: 'solid' },
   { id: 'outer_blouson09', category: 'outer', code: '09 BLACK', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 블랙', hex: '#1f2022', style: 'blouson', pattern: 'solid' },
   { id: 'outer_blouson08', category: 'outer', code: '08 DARK GRAY', name: 'PUFFTECH 쇼트 블루종', desc: '경량 패딩 블루종 / 다크 그레이', hex: '#3f4245', style: 'blouson', pattern: 'solid' },
+  // 2026-12 구매. 실측(L): 총기장 66 · 어깨너비 51 · 가슴단면 65 · 화장(뒷목 중심~소매 끝) 91 — 그림 실루엣에만 사용(채점 미사용)
+  { id: 'outer_down68', category: 'outer', code: '68 BLUE', name: '라이트 다운 볼륨 재킷', short: '블루 다운', desc: '라이트 다운 볼륨 / 슬레이트 블루 (L)', hex: '#4b5e7c', style: 'down', pattern: 'solid', spec: { size: 'L', length: 66, shoulder: 51, chest: 65, sleeve: 91 } },
 
   // ---------- 2-A. 오버사이즈 스웨트셔츠 ----------
   { id: 'sweat_03', category: 'sweat', code: '03 GRAY', name: '라이트 그레이', desc: '멜란지 기본 회색', hex: '#d1d5db', pattern: 'solid' },
