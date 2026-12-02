@@ -1,4 +1,4 @@
-import { CATEGORIES, ITEM_CATEGORIES, NONE_ITEMS } from '../data/wardrobe.js';
+import { CATEGORIES, ITEM_CATEGORIES, NONE_ITEMS } from './wardrobe.js';
 
 export const TONES = ['mono', 'navy', 'blue', 'earth', 'green', 'mauve', 'burgundy', 'accent'];
 
