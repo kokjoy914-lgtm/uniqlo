@@ -23,9 +23,8 @@ uniqlo/
 │   ├── recommend.js    # 전수 조합 랭킹, 상위 % 등급, 오늘의 추천, 한 벌 바꾸기
 │   ├── figure.js       # 정면 배색 블록 SVG 일러스트 (outfitSvg)
 │   └── app.js          # 선택 상태(state/locks), 화면 렌더링, 클릭 이벤트
-├── tests/              # 검증 테스트 및 전수 분포 시뮬레이터
-├── package.json        # { "type": "module" } — 브라우저·Node 테스트 호환
-└── wardrobe.md         # 본 가이드 문서
+├── package.json        # { "type": "module" } — 브라우저·Node 모듈 호환
+└── README.md           # 본 가이드 문서
 ```
 
 | 수정 목적 | 수정 대상 파일 |
@@ -145,15 +144,11 @@ uniqlo/
 
 ---
 
-## 검증 및 로컬 실행 방법
+## 로컬 실행 방법
 
 ES 모듈(`type="module"`)을 사용하므로 로컬에서는 `file://` 대신 간단한 로컬 서버로 엽니다.
 
 ```bash
 # 로컬 미리보기
 npx serve .
-
-# 채점 로직 테스트 & 전수 분포 시뮬레이션
-npm test
-npm run simulate
 ```

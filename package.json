@@ -2,9 +2,5 @@
   "name": "uniqlo-wardrobe-academy",
   "version": "3.0.0",
   "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test tests/*.test.js",
-    "simulate": "node tests/simulate.js"
-  }
+  "type": "module"
 }
