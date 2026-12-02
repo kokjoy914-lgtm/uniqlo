@@ -242,10 +242,10 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes, opts = {}) {
         const panel = `M ${s * 6.3},28.2 Q ${s * 14},26.9 ${s * 23.2},30.6 Q ${s * 23},35 ${s * (w + 0.2)},41 L ${s * (w + 0.4)},70 L ${s * (w + 1.4)},${hemY} L ${s * 7.6},${hemY} Q ${s * 6.4},${hemY - 0.3} ${s * 6.2},${hemY - 1.5} L ${s * 5.4},${btnTop} L ${s * 4.6},40 Z`;
         outerParts.push(castShadow(panel, -s * 1.3, 1.1), piece(panel, o));
         // 칼라(목을 감싸고 노치 위쪽까지) + 라펠(노치에서 넓게 벌어졌다가 첫 단추까지 곧게 좁아짐)
-        //   노치: 칼라 끝(12.6,36) · 고지 선(10.6,38) · 라펠 끝(16.6,39.6) 사이의 V자 틈
+        //   노치: 칼라 끝(11.8,35.4) · 고지 선(10,37.2) · 라펠 끝(14.2,38.6) 사이의 작은 V자 틈
         const facing = scale(o.hex, lum(o.hex) > 140 ? 0.94 : 1.12);
-        const collar = `M ${s * 5.4},27.2 Q ${s * 7.6},27 ${s * 9},28.6 L ${s * 12.6},36 L ${s * 10.6},38 L ${s * 6.8},33.2 Q ${s * 5.8},30.6 ${s * 5.4},27.2 Z`;
-        const lapel = `M ${s * 6.8},33.2 L ${s * 10.6},38 L ${s * 16.6},39.6 Q ${s * 16.2},42.6 ${s * 15},45.6 L ${s * 5.8},${btnTop} L ${s * 4.7},40 Z`;
+        const collar = `M ${s * 5.4},27.2 Q ${s * 7.6},27 ${s * 9},28.6 L ${s * 11.8},35.4 L ${s * 10},37.2 L ${s * 6.8},33.2 Q ${s * 5.8},30.6 ${s * 5.4},27.2 Z`;
+        const lapel = `M ${s * 6.8},33.2 L ${s * 10},37.2 L ${s * 14.2},38.6 Q ${s * 13.9},40.8 ${s * 13},43.4 L ${s * 5.8},${btnTop} L ${s * 4.7},40 Z`;
         outerParts.push(piece(lapel, o, { fill: facing, sw: 0.55 }));
         outerParts.push(piece(collar, o, { fill: facing, sw: 0.55 }));
         // 라펠이 접혀 넘어가는 선(꺾임선) — 은은하게
@@ -253,8 +253,8 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes, opts = {}) {
         // 사선 웰트 포켓
         outerParts.push(seam(`M ${s * 12.6},90 L ${s * 16.4},99.5`, o, 0.55));
         outerParts.push(fold(`M ${s * (w - 2.6)},76 Q ${s * (w - 1.8)},${r1((76 + hemY) / 2)} ${s * (w - 1.4)},${hemY - 4}`, o));
-        // 코트 소매는 손등까지 살짝 길어 셔츠 커프스가 보이지 않음
-        const sl = sleevePath(s, [s * 23.2, 30.6], [s * (w + 0.2), 41], sweatOn ? 7.2 : 6.6, sweatOn ? 6.4 : 5.9, 2.8);
+        // 코트 소매는 셔츠 커프스를 덮을 만큼만 길게(손목 바로 아래까지)
+        const sl = sleevePath(s, [s * 23.2, 30.6], [s * (w + 0.2), 41], sweatOn ? 7.2 : 6.6, sweatOn ? 6.2 : 5.7, 1.7);
         outerParts.unshift(piece(sl.d, o) + fold(sl.folds, o));
       });
       [btnTop + 1.5, btnTop + 17.5, btnTop + 33.5].forEach(y => {
