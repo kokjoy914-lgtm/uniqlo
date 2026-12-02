@@ -280,7 +280,8 @@ export function hueRelation(x, y) {
 }
 
 // 밝은 뉴트럴 언더톤 충돌: 쿨(b* 0.5 이하) × 웜(b* 7.5 이상) ΔE00 6~10 구간
-export const UNDER_MAX = 10;
+// 상한 12: 10이면 전형적인 쿨 그레이 × 오트밀(ΔE00 10.6)을 놓침
+export const UNDER_MAX = 12;
 export const paleNeutral = i => !i.none && i.lightness >= 82 && ['mono', 'earth'].includes(i.tone) && i.chroma < 18;
 export const underToneClash = (x, y) => {
   if (!paleNeutral(x) || !paleNeutral(y)) return false;
