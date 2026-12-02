@@ -172,6 +172,12 @@ for (const [name, withLayer, without] of NO_DROP) {
 }
 for (const [name, l, max] of CEIL) { const t = look(l).total; ok(t <= max, `${name}  (${t} ≤ ${max})`); }
 
+// 칼라를 받쳐 입었다고 명도 구조 점수가 내려가지 않음 (칼라 3단과 2단 블록 중 큰 쪽 하나)
+{
+  const a = look(['outer_blouson09', 'sweat_39', 'shirt_01', 'bottom_34']).total, b = look(['outer_blouson09', 'sweat_39', 'shirt_none', 'bottom_34']).total;
+  ok(a >= b, `화이트 칼라를 받쳐도 떨어지지 않음 — 블랙 블루종 + 다크브라운 스웨트 + 브라운 치노  (${a} ≥ ${b})`);
+}
+
 // 3차 리뷰 제안 검사
 for (const [inner, label] of [[['sweat_31', 'shirt_none', 'bottom_65'], '크림 + 데님'], [['sweat_none', 'shirt_01', 'bottom_08'], '화이트 셔츠 + 차콜']]) {
   const calm = look(['outer_blouson08', ...inner]).total;

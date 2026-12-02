@@ -369,22 +369,26 @@ function scoreContrastTrack(ctx) {
   } else if (blocks.length === 2 && blockGap >= 30) {
     // 겹쳐 입은 셔츠 칼라가 가장 밝은 면보다 18 이상 밝으면 얼굴 아래 세 번째 단(밝은 포인트)을 만듦
     const collarStep = mode === 'layered' && shirt.lightness - Math.max(...major.map(i => i.lightness)) >= STEP;
-    // 간격 30 → +2, 40 → +4 서서히 (칼라가 3단을 만들면 +4)
-    // 큰 면이 둘뿐이면 블록 간격 = 명도 대비라 이미 위에서 셈 → 칼라가 3단을 만들 때만 가점
     // 구조 가점은 '명도 리듬·프레임·컬럼' 중 하나만: 프레임(어두움-밝음-어두움)과 컬럼(같은 뉴트럴 세로 줄)은
     // 3단 리듬과 같은 급의 구조로 보고, 그 밖의 2단 블록은 간격 30 → 40 사이 서서히
     //   (같은 구조를 ③ 팔레트에서 또 세던 프레임 +2·컬럼 +3은 없앰)
+    // 큰 면이 둘뿐이면 블록 간격 = 명도 대비라 이미 위에서 셈 → 2단 블록 0 (칼라가 3단을 만들 때만 가점)
     const colW = contrastSurfaces.length === 1 && !outer.none ? 1 : nearColumnWeight(outer, mainTop, bottom);
     const structW = Math.max(frameWeight, colW);
     const blockN = major.length < 3 ? 0 : PTS.structure * structW + (PTS.block2Min + (PTS.block2Max - PTS.block2Min) * clamp01((blockGap - 30) / 10)) * (1 - structW);
-    // 칼라가 만든 3단은 목 위 한 줄이라 +2 (겉옷 한 벌과 같은 값이면 과함)
-    const n = Math.round((collarStep ? PTS.collarStep : blockN) * calm);
-    tagsA.push(collarStep && blockGap < 40 ? '#칼라3단리듬' : structW >= 0.99 ? (frameWeight >= colW ? '#프레임구조' : '#컬럼구조') : '#명도2단블록');
-    lessonA += collarStep && blockGap < 40
-      ? `<br><br>🎚️ <b>칼라가 만든 3단 리듬 (${pt('structure', n, '칼라가 만든 3단 리듬', 'A')}):</b> 큰 색 면은 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')})으로 ${blockGap} 갈리고, 목 위의 ${shirt.name} 칼라(명도 ${shirt.lightness})가 가장 밝은 세 번째 단을 얹어 줍니다.`
-      : structW >= 0.99
-        ? `<br><br>🎚️ <b>${frameWeight >= colW ? '프레임 구조' : '컬럼 구조'} (${pt('structure', n, frameWeight >= colW ? '프레임 구조' : '컬럼 구조', 'A')}):</b> ${frameWeight >= colW ? `어두운 바깥 틀(${oN}·${bN})이 밝은 중심(${tN})을 감싸는` : `같은 뉴트럴의 이너·하의가 세로로 이어지고 ${oN}가 양옆을 감싸는`} 구조로, 3단 리듬과 같은 급(+${PTS.structure})으로 봅니다. 이 구조는 여기서 한 번만 셉니다.`
-        : `<br><br>🎚️ <b>깔끔한 2단 명도 블록 (${pt('structure', n, '깔끔한 2단 명도 블록', 'A')}):</b> 큰 색 면이 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')}) 두 덩어리로 ${blockGap} 떨어져 갈립니다. 간격 40 이상이면 3단 리듬과 같은 +${PTS.block2Max}점입니다(30~39는 +${PTS.block2Min}).`;
+    // 칼라 3단과 2단 블록·구조 중 큰 쪽 하나만 (칼라를 받쳐 입었다고 구조 점수가 내려가지 않게)
+    const useCollar = collarStep && PTS.collarStep > blockN;
+    const n = Math.round((useCollar ? PTS.collarStep : blockN) * calm);
+    if (n > 0) {
+      tagsA.push(useCollar ? '#칼라3단리듬' : structW >= 0.99 ? (frameWeight >= colW ? '#프레임구조' : '#컬럼구조') : '#명도2단블록');
+      lessonA += useCollar
+        ? `<br><br>🎚️ <b>칼라가 만든 3단 리듬 (${pt('structure', n, '칼라가 만든 3단 리듬', 'A')}):</b> 큰 색 면은 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')})으로 ${blockGap} 갈리고, 목 위의 ${shirt.name} 칼라(명도 ${shirt.lightness})가 가장 밝은 세 번째 단을 얹어 줍니다.`
+        : structW >= 0.99
+          ? `<br><br>🎚️ <b>${frameWeight >= colW ? '프레임 구조' : '컬럼 구조'} (${pt('structure', n, frameWeight >= colW ? '프레임 구조' : '컬럼 구조', 'A')}):</b> ${frameWeight >= colW ? `어두운 바깥 틀(${oN}·${bN})이 밝은 중심(${tN})을 감싸는` : `같은 뉴트럴의 이너·하의가 세로로 이어지고 ${oN}가 양옆을 감싸는`} 구조로, 3단 리듬과 같은 급(+${PTS.structure})으로 봅니다. 이 구조는 여기서 한 번만 셉니다.`
+          : `<br><br>🎚️ <b>깔끔한 2단 명도 블록 (${pt('structure', n, '깔끔한 2단 명도 블록', 'A')}):</b> 큰 색 면이 어두운 블록(${blocks[0].join('·')})과 밝은 블록(${blocks[1].join('·')}) 두 덩어리로 ${blockGap} 떨어져 갈립니다. 간격 40 이상이면 3단 리듬과 같은 +${PTS.block2Max}점입니다(30~39는 +${PTS.block2Min}).`;
+    } else if (major.length >= 2) {
+      lessonA += `<br><br>🎚️ <b>명도 구조 (±0점):</b> ${major.length < 3 ? '큰 색 면이 두 개뿐이라 2단 블록은 위의 상·하 명도 대비로 이미 반영했습니다.' : '큰 면에 채도 높은 색이 있어 명도 구조 가점을 주지 않습니다.'}`;
+    }
   } else if (major.length >= 3 && (() => {
     // 18에서 딱 끊지 않도록: 간격이 15~17인 '완만한 3단'은 절반(+2)
     const Ls = major.map(i => i.lightness).sort((a, b) => a - b);
@@ -789,7 +793,7 @@ function scorePalette(ctx, { frameWeight, isFullFrame, spread }) {
   const { outer, sweat, shirt, bottom, shoes, mode, mainTop, oN, bN, tN, fN, nameOf, clothes, visible, major, pt, tags } = ctx;
   let paletteLesson = '';
 
-  // 3색 법칙 (네이비·블루 통합, 채도 10 미만 뉴트럴 제외, 소면적 뮤트 포인트 예외)
+  // 3색 법칙 (네이비·블루 통합, 채도 8 미만·아주 밝은 파스텔은 뉴트럴, 소면적 뮤트 포인트 예외)
   const isAccentColor = i => i.tone === 'accent' || (i.chroma >= 28 && i.lightness < 70 && !isDenim(i) && i.tone !== 'burgundy');
   const accents = visible.filter(isAccentColor);
   const accentSpread = accents.length >= 2
@@ -825,7 +829,7 @@ function scorePalette(ctx, { frameWeight, isFullFrame, spread }) {
       paletteLesson += `⚠️ <b>큰 면적 고채도 (${pt('palette', loudPen, '큰 면적 고채도')}):</b> ${loudMajor.map(i => `${nameOf(i)}(채도 ${i.chroma})`).join(', ')}처럼 넓은 면의 채도가 높으면(30부터 서서히, 50 이상 최대) 전체 팔레트를 끌고 갑니다.${also}<br><br>`;
     }
   } else {
-    paletteLesson += `✅ <b>색 수 정돈 (±0점):</b> 유채색 ${families.length}계열${families.length ? `(${famText})` : ''}${thirdIsMutedAccent ? ' — 큰 색 면은 2계열 이내이고 3번째 계열은 소면적 뮤트 포인트(60:30:10)라 안정적입니다.' : ' — 네이비·블루를 한 계열로 묶고 저채도(채도 10 미만)를 뉴트럴로 본 3색 법칙 안에 안정적으로 들어옵니다.'}<br><br>`;
+    paletteLesson += `✅ <b>색 수 정돈 (±0점):</b> 유채색 ${families.length}계열${families.length ? `(${famText})` : ''}${thirdIsMutedAccent ? ' — 큰 색 면은 2계열 이내이고 3번째 계열은 소면적 뮤트 포인트(60:30:10)라 안정적입니다.' : ' — 네이비·블루를 한 계열로 묶고 저채도(채도 8 미만)를 뉴트럴로 본 3색 법칙 안에 안정적으로 들어옵니다.'}<br><br>`;
   }
 
   // 밝은 뉴트럴 언더톤 충돌 (ΔE00 6~10 구간만)
