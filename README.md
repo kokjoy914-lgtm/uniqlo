@@ -29,7 +29,12 @@ uniqlo/
 │   │   └── palette.js         # ③ 팔레트 밸런스·신발 앵커
 │   ├── recommend.js    # 전수 조합 랭킹, 상위 % 등급, 오늘의 추천, 한 벌 바꾸기
 │   ├── figure.js       # 정면 배색 블록 SVG 일러스트 (outfitSvg)
-│   └── app.js          # 선택 상태(state/locks), 화면 렌더링, 클릭 이벤트
+│   ├── app.js          # 앱 진입점 (클릭 이벤트 연결 & 시작)
+│   └── app/
+│       ├── state.js           # 옷장 목록·선택 상태(state)·고정(locks)
+│       ├── actions.js         # 옷 선택·고정·추천 적용·🎲 랜덤 추천
+│       ├── render.js          # 화면 그리기 (옷 칩·점수판·오늘의 추천)
+│       └── report.js          # 채점 설명 카드 (한눈에 보기·한 벌 바꾸기·자세한 근거)
 ├── package.json        # { "type": "module" } — 브라우저·Node 모듈 호환
 └── README.md           # 본 가이드 문서
 ```
@@ -45,7 +50,10 @@ uniqlo/
 | 색 계산(톤·온도 자동 판정, ΔE00) 자체 수정 | `js/color.js` |
 | 추천 코디 다양성·등급 컷·한 벌 바꾸기 조정 | `js/recommend.js` |
 | 일러스트 모양·아우터 실루엣·기장 비율 수정 | `js/figure.js` |
-| 화면 디자인·문구·버튼 동작 변경 | `index.html`, `js/app.js`, `css/style.css` |
+| 화면 배치·색·폰트 변경 | `index.html`, `css/style.css` |
+| 옷 칩·점수판·오늘의 추천 표시 방식 변경 | `js/app/render.js` |
+| 채점 설명 카드(잘된 점·아쉬운 점·한 벌 바꾸기) 문구·구성 변경 | `js/app/report.js` |
+| 버튼을 눌렀을 때 동작(선택·고정·🎲 추천) 변경 | `js/app/actions.js` (새 버튼은 `js/app.js`에 연결) |
 
 ---
 
