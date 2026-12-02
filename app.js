@@ -14,7 +14,7 @@ import {
   getTopPicks,
   pickBestRandom
 } from './recommend.js';
-import { outfitSvg } from './figure.js?v=20261202d';
+import { outfitSvg } from './figure.js?v=20261202f';
 
 // ============================================================================
 // 화면 동작 (index.html이 불러오는 유일한 스크립트)
@@ -123,36 +123,56 @@ const LOCK_ICON = on => `<svg viewBox="0 0 12 12" fill="none" stroke="currentCol
 
 // 아우터는 종류끼리 모아 보여 주고, 동그라미 위에 종류 이름을 묶어서 표시합니다
 const KIND_ORDER = ['blazer', 'jacket', 'coat', 'blouson', 'down', 'vest'];
-const KIND_KO = { blazer: '블레이저', jacket: '재킷', coat: '코트', blouson: '블루종', down: '다운', vest: '베스트' };
+const KIND_KO = { blazer: '블레이저', jacket: '재킷', coat: '코트', blouson: '블루종', down: '다운 패딩', vest: '베스트' };
 const kindOf = i => (i.none ? '' : (i.style || 'jacket'));
 const kindRank = i => (i.none ? -1 : KIND_ORDER.indexOf(kindOf(i)) + 1 || 99);
 
-function kindsHtml(list) {
+const COLS = 8;   // 한 줄 동그라미 칸 수 (index.html .dots와 같음)
+
+// 같은 종류끼리 덩어리로 묶고, 8칸을 넘으면 덩어리가 끊기지 않게 다음 줄로 넘깁니다
+function kindLines(list) {
   const runs = [];
   list.forEach(i => {
     const k = kindOf(i);
     const last = runs[runs.length - 1];
-    if (last && last.k === k) last.n++;
-    else runs.push({ k, n: 1 });
+    if (last && last.k === k) last.items.push(i);
+    else runs.push({ k, items: [i] });
   });
-  return `<div class="kinds">${runs.map(r =>
-    `<span class="${r.k ? '' : 'blank'}" style="grid-column: span ${r.n}">${KIND_KO[r.k] || ''}</span>`).join('')}</div>`;
+  const lines = [[]];
+  runs.forEach(r => {
+    const line = lines[lines.length - 1];
+    const used = line.reduce((n, x) => n + x.items.length, 0);
+    if (used && used + r.items.length > COLS) lines.push([r]);
+    else line.push(r);
+  });
+  return lines;
 }
+
+const dotHtml = (c, i) => {
+  const label = i.none ? '입지 않음' : `${i.code} ${i.short}`;
+  return `<button class="dot${i.none ? ' none' : ''}${state[c] === i.id ? ' on' : ''}" data-action="select" data-cat="${c}" data-id="${i.id}" title="${label}" aria-label="${label}" style="background:${swatchBackground(i)}"></button>`;
+};
 
 function pickersHtml() {
   return CATEGORIES.map(c => {
     const list = items.filter(i => i.category === c);
-    if (c === 'outer') list.sort((x, y) => kindRank(x) - kindRank(y));
-    const dots = list.map(i =>
-      `<button class="dot${i.none ? ' none' : ''}${state[c] === i.id ? ' on' : ''}" data-action="select" data-cat="${c}" data-id="${i.id}" title="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" aria-label="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" style="background:${swatchBackground(i)}"></button>`
-    ).join('');
+    let body;
+    if (c === 'outer') {
+      list.sort((x, y) => kindRank(x) - kindRank(y));
+      body = kindLines(list).map(line =>
+        `<div class="kinds">${line.map(r => `<span class="${r.k ? '' : 'blank'}" style="grid-column: span ${r.items.length}">${KIND_KO[r.k] || ''}</span>`).join('')}</div>`
+        + `<div class="dots">${line.flatMap(r => r.items).map(i => dotHtml(c, i)).join('')}</div>`
+      ).join('');
+    } else {
+      body = `<div class="dots">${list.map(i => dotHtml(c, i)).join('')}</div>`;
+    }
     const lockLabel = `${CAT_KO[c]} ${locks[c] ? '고정 풀기' : '고정하기'}`;
-    return `<div class="pick">${c === 'outer' ? `<span></span>${kindsHtml(list)}` : ''}
+    return `<div class="pick">
       <div class="pick-head">
         <span class="eyebrow">${CAT_EN[c]}</span>
         <button class="lock${locks[c] ? ' on' : ''}" data-action="lock" data-cat="${c}" aria-pressed="${locks[c]}" aria-label="${lockLabel}" title="${lockLabel}">${LOCK_ICON(locks[c])}</button>
       </div>
-      <div class="dots">${dots}</div>
+      <div class="board">${body}</div>
     </div>`;
   }).join('');
 }

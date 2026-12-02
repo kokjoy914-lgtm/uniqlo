@@ -233,7 +233,28 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes, opts = {}) {
   if (outerOn) {
     const hemY = len(outer, style);
     const o = outer;
-    if (style === 'blazer' || style === 'coat' || style === 'jacket') {
+    if (style === 'coat') {
+      // 싱글 체스터 코트: 노치 라펠이 깊게(첫 단추까지) 내려오고, 몸판은 바지를 덮도록 곧게 떨어지는 박시 실루엣,
+      // 3단추 · 사선 웰트 포켓 · 무릎 아래 기장
+      const w = Math.max(outerHalf, 22.6);
+      const btnTop = 60;
+      [-1, 1].forEach(s => {
+        const panel = `M ${s * 6.3},28.2 Q ${s * 14},26.9 ${s * 23.2},30.6 Q ${s * 23},35 ${s * (w + 0.2)},41 L ${s * (w + 0.4)},70 L ${s * (w + 1.4)},${hemY} L ${s * 7.6},${hemY} Q ${s * 6.4},${hemY - 0.3} ${s * 6.2},${hemY - 1.5} L ${s * 5.4},${btnTop} L ${s * 4.6},40 Z`;
+        outerParts.push(castShadow(panel, -s * 1.3, 1.1), piece(panel, o));
+        const lapel = `M ${s * 6.3},28.2 L ${s * 8.8},31.6 L ${s * 12.6},34 L ${s * 11.9},36 L ${s * 13.8},37 L ${s * 5.5},${btnTop} L ${s * 4.6},40 Z`;
+        outerParts.push(piece(lapel, o, { fill: scale(o.hex, lum(o.hex) > 140 ? 0.94 : 1.12), sw: 0.55 }));
+        outerParts.push(seam(`M ${s * 12.6},34 L ${s * 11.9},36`, o, 0.35));
+        // 사선 웰트 포켓
+        outerParts.push(seam(`M ${s * 12.6},90 L ${s * 16.4},99.5`, o, 0.55));
+        outerParts.push(fold(`M ${s * (w - 2.6)},76 Q ${s * (w - 1.8)},${r1((76 + hemY) / 2)} ${s * (w - 1.4)},${hemY - 4}`, o));
+        const sl = sleevePath(s, [s * 23.2, 30.6], [s * (w + 0.2), 41], sweatOn ? 7.2 : 6.6, sweatOn ? 6.2 : 5.6, -0.4);
+        outerParts.unshift(piece(sl.d, o) + fold(sl.folds, o));
+      });
+      outerParts.push(seam(`M 11,47.5 L 16.5,47.3`, o, 0.4));
+      [btnTop + 1.5, btnTop + 17.5, btnTop + 33.5].forEach(y => {
+        outerTop.push(`<circle cx="-6.6" cy="${y}" r="1.05" fill="${lum(o.hex) > 120 ? '#2b2826' : lineOf(o.hex)}" stroke="#1b1918" stroke-width="0.2"/>`);
+      });
+    } else if (style === 'blazer' || style === 'jacket') {
       const w = outerHalf;
       [-1, 1].forEach(s => {
         const panel = `M ${s * 6.3},28.2 Q ${s * 14},26.9 ${s * 23.2},30.6 Q ${s * 22.8},35 ${s * (w + 0.2)},41 Q ${s * (w - 0.7)},55 ${s * (w - 0.6)},64 Q ${s * (w + 1)},${hemY - 12} ${s * (w + 2)},${hemY} L ${s * 12.5},${hemY} Q ${s * 11},${hemY} ${s * 9.5},${hemY - 0.6} Q ${s * 6.6},${hemY - 9} ${s * 5.2},56 L ${s * 4.6},40 Z`;
