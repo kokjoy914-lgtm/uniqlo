@@ -39,9 +39,104 @@ export const MIDBLUE_FLOOR = 4;
 
 // 원톤 보상: 브레이크 있음 / 브레이크 없는 유채색(브라운·네이비 등) / 브레이크 없는 무채색
 export const MONO_BREAK = 14;
-// 브레이크 없는 원톤: 무채색(올 차콜)과 유채색(올 브라운)을 같은 점수로 — 예전 3 vs 11은 무채색 원톤을 근거 없이 차별
-export const MONO_FLAT_COLOR = 10;
-export const MONO_FLAT_GRAY = 10;
+// 브레이크 없는 원톤: 무채색(올 차콜)과 유채색(올 브라운)을 같은 점수로 (예전 3 vs 11은 무채색 원톤을 근거 없이 차별)
+export const MONO_FLAT = 10;
+
+// ============================================================================
+// 점수표 — 가점·감점의 크기 (scoring.js는 여기 이름만 참조)
+//   숫자를 바꿀 때는 이 표만 고치면 됩니다. 각 항목의 뜻은 아래 '가감점 요약표' 참고.
+// ============================================================================
+export const PTS = {
+  // ① 대비 트랙(A) — 명도 구조
+  rhythm3: 4,            // 명도 3단 리듬 (18+ 간격)
+  rhythmSoft3: 2,        // 완만한 3단 (15~17 간격)
+  structure: 4,          // 프레임 구조·컬럼 구조 (3단 리듬과 같은 급)
+  block2Min: 2,          // 2단 블록 간격 30
+  block2Max: 4,          // 2단 블록 간격 40+
+  collarStep: 2,         // 레이어드 칼라가 만든 3단
+  allDark: -4,           // 전신 다크
+  hueClash: -3,          // 상·하 색상 충돌
+  // ① 대비 트랙(A) — 색상·색온도 궁합 (가장 큰 하나)
+  blueKhaki: 8,          // 블루·네이비 × 카키·카멜·베이지
+  blueDarkEarth: 6,      // 블루·네이비 × 브라운·올리브
+  midBlueEarth: 2,       // 중명도 블루 × 어스, 명도 차 작음
+  blueGrey: 7,           // 블루·네이비 × 그레이
+  blueGreyDark: 6,       // 둘 다 다크
+  midBlueGrey: 4,        // 중명도 블루 × 그레이, 명도 차 작음
+  blackCamel: 6,         // 블랙·차콜 × 베이지·카멜
+  sageEarth: 6,          // 세이지·그린 × 어스
+  sageNeutral: 5,        // 세이지·그린 × 무채색·네이비
+  olive: 5,              // 올리브 중화
+  denimNeutral: 5,       // 데님 × 뉴트럴
+  tonal: 5,              // 같은 계열 톤온톤 (명도 차 12~17 서서히)
+  whiteCanvas: 8,        // 화이트·오프화이트 캔버스
+  monoEarth: 3,          // 무채색 × 어스 뉴트럴
+  monoContrast: 3,       // 무채색 명도 대비 (명도 차 30~40 서서히)
+  tonalFloor: 6,         // 명도 대비 최소 보장: 톤온톤
+  deepComplementFloor: 4, // 명도 대비 최소 보장: 둘 다 어두운 블루↔어스
+  // ① 톤 트랙(B)
+  muted: 2,              // 탁도 통일
+  mutedMiss: -4,         // 탁도 불일치
+  monoTonal: 5,          // 모노크롬 무채색 톤온톤
+  neutralPlusOne: 6,     // 무채색 + 뮤트 한 색
+  neutralBase: 1,        // 무채색 바탕
+  offHueAnalog: 1,       // 같은 밝기의 어긋난 유사색
+  analog: 7,             // 유사색 조화
+  tempUnity: 5,          // 색온도 통일
+  deepComplement: 6,     // 딥 저대비 보색
+  tealOlive: 4,          // 청록 × 올리브 뮤트 조화
+  mutedWarmCool: 5,      // 뮤트 한난 조화
+  apart: -4,             // 색 계열이 따로 놂
+  toneStep: 5,           // 톤 단계
+  toneStepPartial: 2,    // 부분 톤 단계
+  deepTone: 2,           // 딥 톤 (최대)
+  lightNeutral: 4,       // 윈터 화이트 / 라이트 뉴트럴 톤온톤
+  loudCollar: -3,        // 딥 톤 결을 깨는 고채도 칼라 (최대)
+  // ② 인접 경계
+  edgeDead: -3,          // 어두운 칼라가 같은 어두운 면에 완전히 묻힘
+  edgeCollarBuried: -2,  // 칼라 묻힘 (최대)
+  edgeDarkCollar: -2,    // 어두운 칼라가 어두운 면에 묻힘 (최대)
+  edgeNear: -4,          // 같은 계열 근접색 (최대)
+  edgeNearSmall: -2,     // 근접색 — 밑단·신발처럼 작은 면
+  edgeOffHue: -3,        // 같은 밝기 색상 어긋남
+  edgeOffHueSmall: -2,   // 어긋남 — 작은 면
+  edgeClash: -2,         // 색상 충돌
+  edgeClashCollar: -1,   // 색상 충돌 — 칼라
+  // ③ 팔레트
+  family3: -2,           // 유채색 3계열
+  family4: -4,           // 유채색 4계열 이상
+  accentMany: -4,        // 포인트 컬러 과다
+  loud: -3,              // 큰 면적 고채도 (최대)
+  undertone: -2,         // 밝은 뉴트럴 언더톤 충돌 — 큰 면 (최대)
+  undertoneCollar: -1,   // 언더톤 충돌 — 칼라 (최대)
+  chromaMatch: -3        // 아우터·하의가 같은 유채색 (청청)
+};
+
+// 면적 비중 — 섞을 때 각 면이 차지하는 몫
+export const WEIGHTS = {
+  outer: 0.6,            // 앞을 연 아우터 ↔ 하의 대비 (주축 이너 ↔ 하의보다 낮아지면 주축 점수 사용)
+  frameOuter: 0.6,       // 프레임 궁합에서 아우터 × 하의
+  semiFrameOuter: 0.65,  // 세미 프레임 궁합에서 아우터 × 하의
+  edgeCollar: 0.6,       // 스웨트 ↔ 칼라 경계
+  edgeCollarOuter: 0.4,  // 아우터 ↔ 칼라 경계
+  edgeHem: 0.4,          // 아우터 밑단 ↔ 하의 경계
+  edgeShoe: 0.6          // 하의 ↔ 신발 (신발 단서에서만)
+};
+
+// 판정 기준값
+export const THRESH = {
+  valueStep: 18,         // 명도 3단 리듬의 한 단 간격
+  familyHue: 20,         // 같은 계열로 묶는 색상 차(°)
+  neutralChroma: 8,      // 이 채도 미만은 뉴트럴
+  pastelLightness: 85,   // 아주 밝은 파스텔: 이 명도 이상이고
+  pastelChroma: 12,      //   이 채도 미만이면 뉴트럴
+  calmChroma: 30,        // 이 채도부터 고채도 감점·리듬 축소 시작 (겉옷 보정도 이 미만만)
+  loudChroma: 50,        // 이 채도에서 고채도 감점 최대
+  toneFull: 35,          // 톤 트랙: 큰 면 명도 폭 이하면 100%
+  toneOff: 46,           // 톤 트랙: 이 폭 이상이면 미적용
+  deepFull: 46,          // 딥 톤: 최대 명도 이하면 100%
+  deepZero: 52           // 딥 톤: 이 명도에서 0
+};
 
 // ============================================================================
 // 가감점 요약표 (실제 계산은 scoring.js — 숫자를 바꿀 땐 위 상수 또는 scoring.js의 해당 줄)
