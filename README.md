@@ -19,7 +19,14 @@ uniqlo/
 │   └── wardrobe.js     # ★ 내 옷장 데이터 (옷 추가·색상·실측 메모 수정)
 ├── js/
 │   ├── color.js        # 색채공학 순수 함수 (CIELAB, ΔE00, 톤·온도 자동 판정)
-│   ├── scoring.js      # ★ 배색 채점 엔진 (SCORE_RULES, evaluateOutfit, edgeEval)
+│   ├── scoring.js      # ★ 배색 채점 진입점 (evaluateOutfit — 아래 파일을 불러 100점 합산)
+│   ├── scoring/
+│   │   ├── rules.js           # ★ 점수 기준표·등급 컷·대비 상수 (SCORE_RULES)
+│   │   ├── pair.js            # 두 색 면 판정 (pairContrast, edgeEval)
+│   │   ├── contrast-track.js  # ① 대비 트랙(A): 명도 대비·색온도 궁합표
+│   │   ├── tone-track.js      # ① 톤 트랙(B): 2026 저대비·뮤트
+│   │   ├── edges.js           # ② 인접 경계 & 레이어 색 분리
+│   │   └── palette.js         # ③ 팔레트 밸런스·신발 앵커
 │   ├── recommend.js    # 전수 조합 랭킹, 상위 % 등급, 오늘의 추천, 한 벌 바꾸기
 │   ├── figure.js       # 정면 배색 블록 SVG 일러스트 (outfitSvg)
 │   └── app.js          # 선택 상태(state/locks), 화면 렌더링, 클릭 이벤트
@@ -30,7 +37,12 @@ uniqlo/
 | 수정 목적 | 수정 대상 파일 |
 |---|---|
 | 새 옷 추가, hex 색상 보정, 유니클로 실측 메모 관리 | `data/wardrobe.js` |
-| 배색 점수 기준·가감점·트랙 규칙 튜닝 | `js/scoring.js` (필요 시 `js/color.js`) |
+| 점수 기준·등급 컷·대비 상수 숫자만 조정 | `js/scoring/rules.js` |
+| ① 대비 트랙(명도 대비·색온도 궁합표) 규칙 수정 | `js/scoring/contrast-track.js` (필요 시 `js/scoring/pair.js`) |
+| ① 톤 트랙(저대비·뮤트·딥 톤) 규칙 수정 | `js/scoring/tone-track.js` |
+| ② 경계·칼라 판정 수정 | `js/scoring/edges.js` + `js/scoring/pair.js`(`edgeEval`) |
+| ③ 색 수·언더톤·원톤·신발 판정 수정 | `js/scoring/palette.js` |
+| 색 계산(톤·온도 자동 판정, ΔE00) 자체 수정 | `js/color.js` |
 | 추천 코디 다양성·등급 컷·한 벌 바꾸기 조정 | `js/recommend.js` |
 | 일러스트 모양·아우터 실루엣·기장 비율 수정 | `js/figure.js` |
 | 화면 디자인·문구·버튼 동작 변경 | `index.html`, `js/app.js`, `css/style.css` |
