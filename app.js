@@ -14,7 +14,7 @@ import {
   getTopPicks,
   pickBestRandom
 } from './recommend.js';
-import { outfitSvg } from './figure.js?v=20261202b';
+import { outfitSvg } from './figure.js?v=20261202c';
 
 // ============================================================================
 // 화면 동작 (index.html이 불러오는 유일한 스크립트)
@@ -115,23 +115,22 @@ function learningCardsHtml(res, fg, rank, cur, sh) {
 }
 
 // ============================================================================
-// 옷 고르기 — 카테고리마다 한 줄: 이름 · 고정 버튼 · 색 동그라미
+// 옷 고르기 — 카테고리마다 납작한 한 줄: 이름·고정(왼쪽) + 색 동그라미(오른쪽)
+//   고른 옷 이름은 위쪽 범례에 나오므로 여기선 생략합니다
 // ============================================================================
 const CAT_EN = { outer: 'Outer', sweat: 'Sweat', shirt: 'Shirt', bottom: 'Bottom' };
 const LOCK_ICON = on => `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5.5" width="8" height="5.5" rx="1"/><path d="${on ? 'M3.8 5.5V4a2.2 2.2 0 0 1 4.4 0v1.5' : 'M3.8 5.5V4a2.2 2.2 0 0 1 4.3-.6'}"/></svg>`;
 
-function pickersHtml(cur) {
+function pickersHtml() {
   return CATEGORIES.map(c => {
-    const it = cur[c];
-    const sel = it.none ? '입지 않음' : `${it.short}<span>${it.code}</span>`;
     const dots = items.filter(i => i.category === c).map(i =>
       `<button class="dot${i.none ? ' none' : ''}${state[c] === i.id ? ' on' : ''}" data-action="select" data-cat="${c}" data-id="${i.id}" title="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" aria-label="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" style="background:${swatchBackground(i)}"></button>`
     ).join('');
+    const lockLabel = `${CAT_KO[c]} ${locks[c] ? '고정 풀기' : '고정하기'}`;
     return `<div class="pick">
       <div class="pick-head">
         <span class="eyebrow">${CAT_EN[c]}</span>
-        <span class="sel">${sel}</span>
-        <button class="lock${locks[c] ? ' on' : ''}" data-action="lock" data-cat="${c}" aria-pressed="${locks[c]}">${LOCK_ICON(locks[c])}${locks[c] ? '고정됨' : '고정'}</button>
+        <button class="lock${locks[c] ? ' on' : ''}" data-action="lock" data-cat="${c}" aria-pressed="${locks[c]}" aria-label="${lockLabel}" title="${lockLabel}">${LOCK_ICON(locks[c])}</button>
       </div>
       <div class="dots">${dots}</div>
     </div>`;
@@ -210,7 +209,7 @@ function renderAll() {
   if (tipShoe) rows.push(`<li class="shoe"><span class="sw" style="background:${tipShoe.hex}"></span><span class="nm"><b>${shoeName(tipShoe)}</b><em>Shoes</em></span></li>`);
   document.getElementById('legend').innerHTML = rows.join('');
 
-  document.getElementById('pickers').innerHTML = pickersHtml(cur);
+  document.getElementById('pickers').innerHTML = pickersHtml();
 
   const M = SCORE_RULES.max;
   [
