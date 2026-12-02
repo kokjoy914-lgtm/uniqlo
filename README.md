@@ -47,8 +47,8 @@
 입력 실수(중복 `id`, 잘못된 `category`, 색상 형식 오류)는 앱 위쪽 경고 상자에 바로 표시됩니다.
 
 ```js
-{ id: 'outer_down68', category: 'outer', code: '68 BLUE', name: '라이트 다운 볼륨 재킷', short: '블루 다운',
-  hex: '#4b5e7c', style: 'down', spec: { size: 'L', length: 66, shoulder: 51, chest: 65, sleeve: 91 } },
+{ id: 'outer_down56', category: 'outer', code: '56 OLIVE', name: '라이트 다운 볼륨 재킷', short: '올리브 다운',
+  hex: '#6c6e60', style: 'down', spec: { size: 'L', length: 66, shoulder: 51, chest: 65, sleeve: 91 } },
 ```
 
 | 필드 | 필수 | 설명 |

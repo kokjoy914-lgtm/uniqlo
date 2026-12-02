@@ -206,7 +206,8 @@ export function getWearingMode(sweat, shirt) {
 }
 
 // ---------- CIEDE2000 (ΔE00) 및 색 관계 판정 ----------
-export const isOlive = i => i.tone === 'earth' && i.hue >= 90 && i.hue <= 150 && i.lightness <= 46 && i.chroma >= 6;
+// 올리브: 명도 55까지 (어스 톤 판정과 같은 범위). 예전엔 46까지만이라, 같은 56 OLIVE도 명도 46→47에서 올리브가 아니게 됐음
+export const isOlive = i => i.tone === 'earth' && i.hue >= 90 && i.hue <= 150 && i.lightness <= 55 && i.chroma >= 6;
 export const isCool = i => i.tone === 'blue' || i.tone === 'navy';
 // 중명도 블루(명도 26~55): 딥 네이비용 클래식 공식(블루×어스, 네이비×그레이)을 명도 차가 작을 때 온전히 받지 못함
 export const isMidBlue = i => i.tone === 'blue' && i.lightness > 25 && i.lightness < 56;
