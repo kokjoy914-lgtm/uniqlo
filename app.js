@@ -213,6 +213,9 @@ function renderAll() {
     document.getElementById(c + 'Container').innerHTML = byCat(c)
       .map(item => createChipHtml(item, state[c] === item.id))
       .join('');
+    const row = document.getElementById(c + 'Container');
+    const on = row.querySelector('.chip-active');
+    if (on) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
   });
 
   const cur = {};
