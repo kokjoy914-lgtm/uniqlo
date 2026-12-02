@@ -2,208 +2,241 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0f172a">
-  <title>UNIQLO 캡슐 워드로브 아카데미 v3.0</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f5f3ee">
+  <title>Wardrobe — Color Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <style>
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-
+    :root {
+      --paper: #f5f3ee;
+      --card: #fbfaf7;
+      --ink: #141414;
+      --ink-2: #3d3b37;
+      --mute: #8a8780;
+      --rule: #e2dfd8;
+      --rule-2: #cfcbc2;
+      --plus: #2f6b4f;
+      --minus: #a2412f;
+      --serif: 'Instrument Serif', 'Times New Roman', serif;
+      --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
     }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    b { font-weight: 700; }
+    .wrap { max-width: 460px; margin: 0 auto; padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
 
-    .chip-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      margin: 0 -14px;
-      padding: 2px 14px 6px;
-      scrollbar-width: none;
-      position: relative;
+    /* ---------- top bar ---------- */
+    .bar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(245, 243, 238, .92);
+      backdrop-filter: saturate(1.4) blur(10px);
+      -webkit-backdrop-filter: saturate(1.4) blur(10px);
+      border-bottom: 1px solid var(--rule);
+      padding-top: env(safe-area-inset-top);
     }
-    .chip-row::-webkit-scrollbar { display: none; }
-    .chip-row > button { flex: 0 0 132px; scroll-snap-align: start; }
+    .bar-in { max-width: 460px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .mark { font-family: var(--serif); font-size: 22px; line-height: 1; letter-spacing: 0; }
+    .mark i { color: var(--mute); }
+    .btn-ink {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--ink); color: var(--paper);
+      font-size: 12px; font-weight: 600; letter-spacing: .02em;
+      padding: 8px 14px; border-radius: 999px;
+    }
+    .btn-ink:active { opacity: .8; }
+    .btn-ink svg { width: 13px; height: 13px; }
 
-    .chip-active {
-      border-color: #0f172a !important;
-      background-color: #0f172a !important;
-      color: #ffffff !important;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    /* ---------- hero: figure + score + legend ---------- */
+    .hero { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 16px 0 14px; border-bottom: 1px solid var(--ink); }
+    .fig { background: var(--card); border: 1px solid var(--rule); border-radius: 2px; display: flex; align-items: center; justify-content: center; padding: 8px 4px; }
+    .fig svg { width: 100%; height: auto; display: block; }
+    .score-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+    .score { font-family: var(--serif); font-size: 64px; line-height: .82; letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+    .score small { font-size: 16px; color: var(--mute); margin-left: 2px; }
+    .grade {
+      font-family: var(--serif); font-size: 26px; line-height: 1;
+      min-width: 44px; height: 40px; padding: 0 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--ink);
     }
+    .grade.top { background: var(--ink); color: var(--paper); }
+    .meta { margin-top: 10px; font-size: 11px; color: var(--mute); letter-spacing: .02em; }
+    .meta span + span::before { content: '·'; margin: 0 5px; color: var(--rule-2); }
+    .mood { margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.4; word-break: keep-all; }
+    .note { margin-top: 6px; font-size: 11px; color: var(--ink-2); min-height: 0; }
+    .note:empty { display: none; }
+    .legend { margin-top: 12px; border-top: 1px solid var(--rule); }
+    .legend li { list-style: none; display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 12px; }
+    .legend .sw { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+    .legend .nm { display: flex; justify-content: space-between; gap: 6px; min-width: 0; }
+    .legend .nm b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend .nm em { font-style: normal; font-size: 10px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; flex-shrink: 0; }
+    .legend li.shoe { color: var(--mute); }
 
-    .chip-active .sub-text {
-      color: #cbd5e1 !important;
+    /* ---------- pickers ---------- */
+    .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+    .pick { padding: 10px 0 11px; border-bottom: 1px solid var(--rule); }
+    .pick-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+    .pick-head .eyebrow { width: 62px; flex-shrink: 0; }
+    .pick-head .sel { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pick-head .sel span { font-weight: 400; color: var(--mute); margin-left: 4px; font-size: 11px; }
+    .lock { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--mute); padding: 3px 8px; border: 1px solid var(--rule-2); border-radius: 999px; }
+    .lock svg { width: 10px; height: 10px; }
+    .lock.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .dots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+    .dot {
+      position: relative; width: 100%; max-width: 38px; aspect-ratio: 1; border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.14);
+      transition: transform .15s ease;
     }
+    .dot:active { transform: scale(.92); }
+    .dot.on { box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+    .dot.none { background: var(--card) !important; box-shadow: inset 0 0 0 1px var(--rule-2); overflow: hidden; }
+    .dot.none::after { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 1px; background: var(--mute); transform: rotate(45deg); }
+    .dot.none.on { box-shadow: inset 0 0 0 1px var(--rule-2), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+
+    /* ---------- sections ---------- */
+    .sec { margin-top: 28px; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+    .sec-title { font-family: var(--serif); font-size: 26px; line-height: 1; letter-spacing: 0; }
+    .sec-head .aside { font-size: 11px; color: var(--mute); }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    .chev { display: inline-block; transition: transform .2s ease; font-family: var(--sans); font-size: 14px; color: var(--mute); margin-left: 6px; }
+    details[open] .chev { transform: rotate(90deg); }
+
+    /* picks */
+    .picks li { list-style: none; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .picks .stack { display: flex; width: 56px; }
+    .picks .stack span { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 0 0 1.5px var(--paper); margin-left: -5px; }
+    .picks .stack span:first-child { margin-left: 0; }
+    .picks .t { font-size: 12px; font-weight: 600; line-height: 1.4; word-break: keep-all; }
+    .picks .r { font-size: 11px; color: var(--mute); margin-top: 2px; line-height: 1.4; }
+    .picks .end { display: flex; align-items: center; gap: 8px; }
+    .picks .g { font-family: var(--serif); font-size: 18px; }
+    .picks .empty { display: block; font-size: 12px; color: var(--mute); }
+
+    .btn-line { font-size: 11px; font-weight: 600; padding: 5px 10px; border: 1px solid var(--ink); border-radius: 999px; white-space: nowrap; }
+    .btn-line:active { background: var(--ink); color: var(--paper); }
+    .btn-line[disabled] { border-color: var(--rule-2); color: var(--mute); cursor: default; }
+
+    /* reading */
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
+    .tags span { font-size: 10px; font-weight: 600; letter-spacing: .04em; padding: 3px 8px; border: 1px solid var(--rule-2); border-radius: 999px; color: var(--ink-2); }
+    .meters { margin-top: 10px; }
+    .meter { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+    .meter-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 7px; }
+    .meter-top b { font-weight: 600; }
+    .meter-top span { font-variant-numeric: tabular-nums; color: var(--mute); }
+    .meter-top span strong { color: var(--ink); font-weight: 700; }
+    .track { height: 3px; background: var(--rule); }
+    .track i { display: block; height: 100%; background: var(--ink); transition: width .35s ease; }
+
+    .read { font-size: 12.5px; line-height: 1.7; color: var(--ink-2); word-break: keep-all; }
+    .read .row { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .read .row > .eyebrow { padding-top: 3px; }
+    .read ul { list-style: none; }
+    .read ul li + li { margin-top: 8px; }
+    .read .swap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .read .pos { color: var(--plus); font-weight: 600; }
+    .read .neg { color: var(--minus); font-weight: 600; }
+    .read .shoe-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); margin-right: 6px; vertical-align: -1px; }
+    .read .small { font-size: 10px; color: var(--mute); margin-left: 4px; }
+    .deep > summary { padding: 12px 0; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--rule); }
+    .deep > summary span { font-weight: 400; color: var(--mute); margin-left: 4px; }
+    .deep .blk { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    .deep .blk h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .deep .blk h4 span { font-weight: 400; color: var(--mute); font-variant-numeric: tabular-nums; }
+    .deep .ledger { font-size: 11px; color: var(--mute); margin-bottom: 8px; line-height: 1.6; }
+    /* scoring.js 해설 문구 안의 클래스 */
+    .mb-1\.5 { margin-bottom: 6px; }
+    .text-rose-700 { color: var(--minus); }
+
+    .warn { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--minus); color: var(--minus); font-size: 11px; line-height: 1.6; }
+    .warn:empty { display: none; }
+    .foot { margin-top: 32px; font-size: 10px; color: var(--mute); line-height: 1.7; letter-spacing: .02em; word-break: keep-all; }
   </style>
 </head>
-<body class="pb-20 max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl relative">
+<body>
 
-  <!-- 상단 고정 헤더 & 종합 대시보드 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 pt-3 pb-3 shadow-sm">
-    <div class="flex items-center justify-between gap-2 mb-2">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <h1 class="text-base font-black tracking-tight text-slate-900 truncate">WARDROBE ACADEMY</h1>
-          <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[9px] font-black tracking-wide flex-shrink-0">v3.0</span>
-        </div>
-        <p class="text-[11px] text-slate-500 truncate" id="dataSourceBadge">v3.0 배색 엔진 · 클래식 + 2026 F/W</p>
-      </div>
-      <div class="flex gap-1.5 flex-shrink-0">
-        <button data-action="random" class="whitespace-nowrap px-2.5 py-1.5 bg-indigo-600 active:bg-indigo-700 text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1">
-          <span>🎲 추천 코디</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 입은 모습(고정) + 실시간 점수: 아래로 스크롤해도 항상 보입니다 -->
-    <div class="bg-slate-900 text-white rounded-2xl p-2 flex items-stretch gap-2 shadow-inner">
-      <div id="figureBox" class="flex-shrink-0 bg-white rounded-xl p-1" style="width:118px"></div>
-      <div class="min-w-0 flex-1 flex flex-col justify-between py-1">
-        <div>
-          <div class="flex items-start justify-between gap-1">
-            <div class="flex items-center gap-1 flex-wrap">
-              <span id="gradeBadge" class="px-1.5 py-0.5 text-[11px] font-black rounded bg-amber-400 text-slate-900">-</span>
-              <span id="wearingTypeBadge" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-200">-</span>
-            </div>
-            <div id="totalScoreWrap" class="text-2xl font-black leading-none text-amber-400 flex-shrink-0">
-              <span id="totalScore">0</span><span class="text-xs font-normal text-slate-400">점</span>
-            </div>
-          </div>
-          <span id="rankBadge" class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-200">-</span>
-          <p id="moodTitle" class="text-xs font-extrabold text-white mt-1 leading-snug"></p>
-          <p id="comboSummaryText" class="text-[11px] text-slate-400 mt-0.5 leading-snug"></p>
-        </div>
-        <div id="palettePreview" class="flex -space-x-2 mt-1.5"></div>
-      </div>
+  <header class="bar">
+    <div class="bar-in">
+      <div class="mark">Wardrobe <i>Color Study</i></div>
+      <button class="btn-ink" data-action="random">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4h3c2.5 0 4 8 7 8h2.5M12 10l2 2-2 2M1.5 12h3c1 0 1.8-1 2.4-2.3M9 5.6C9.7 4.6 10.4 4 11.5 4H14M12 2l2 2-2 2"/></svg>
+        추천 코디
+      </button>
     </div>
   </header>
 
-  <!-- 메인 슬롯 선택 영역 -->
-  <main class="px-4 pt-3 space-y-3">
+  <main class="wrap">
+    <div id="dataWarningBox" class="warn"></div>
 
-    <!-- 데이터 오류 알림 (wardrobe.js 오타가 있을 때만 표시) -->
-    <div id="dataWarningBox" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3 text-[11px] text-rose-800 space-y-1"></div>
-
-    <!-- 1. 아우터 선택 -->
-    <section class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex justify-between items-center mb-2">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. OUTER (아우터)</h2>
-        <span class="flex items-center min-w-0">
-          <span id="selectedOuterLabel" class="text-xs font-bold text-slate-800 truncate"></span>
-          <button id="lock_outer" data-action="lock" data-cat="outer" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap bg-white text-slate-400 border-slate-200">🔓 고정</button>
-        </span>
+    <!-- 입은 모습 + 점수 -->
+    <section class="hero">
+      <div class="fig" id="figureBox"></div>
+      <div>
+        <div class="score-row">
+          <div class="score"><span id="totalScore">0</span><small>/100</small></div>
+          <div class="grade" id="gradeBadge">–</div>
+        </div>
+        <div class="meta"><span id="wearingTypeBadge">–</span><span id="rankBadge">–</span></div>
+        <p class="mood" id="moodTitle"></p>
+        <p class="note" id="noteText"></p>
+        <ul class="legend" id="legend"></ul>
       </div>
-      <div id="outerContainer" class="chip-row"></div>
     </section>
 
-    <!-- 2-A. 오버사이즈 스웨트셔츠 선택 (안 입음 포함) -->
-    <section class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex justify-between items-center mb-1">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2-A. SWEATSHIRT (스웨트셔츠)</h2>
-        <span class="flex items-center min-w-0">
-          <span id="selectedSweatLabel" class="text-xs font-bold text-indigo-600 truncate"></span>
-          <button id="lock_sweat" data-action="lock" data-cat="sweat" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap bg-white text-slate-400 border-slate-200">🔓 고정</button>
-        </span>
-      </div>
-      <p class="text-[11px] text-slate-400 mb-2.5">셔츠 색만 보려면 <b>[❌ 안 입음]</b>을 선택하세요.</p>
-      <div id="sweatContainer" class="chip-row"></div>
-    </section>
+    <!-- 옷 고르기 (app.js가 채움) -->
+    <section id="pickers"></section>
 
-    <!-- 2-B. 옥스포드 셔츠 선택 (안 입음 포함) -->
-    <section class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex justify-between items-center mb-1">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2-B. OXFORD SHIRT (옥스포드 셔츠)</h2>
-        <span class="flex items-center min-w-0">
-          <span id="selectedShirtLabel" class="text-xs font-bold text-indigo-600 truncate"></span>
-          <button id="lock_shirt" data-action="lock" data-cat="shirt" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap bg-white text-slate-400 border-slate-200">🔓 고정</button>
-        </span>
-      </div>
-      <p class="text-[11px] text-slate-400 mb-2.5">스웨트 색만 보려면 <b>[❌ 안 입음]</b>. 겹쳐 입으면 칼라·커프스 색이 스웨트와의 경계로 채점됩니다.</p>
-      <div id="shirtContainer" class="chip-row"></div>
-    </section>
-
-    <!-- 3. 하의 선택 -->
-    <section class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex justify-between items-center mb-2">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. BOTTOM (하의)</h2>
-        <span class="flex items-center min-w-0">
-          <span id="selectedBottomLabel" class="text-xs font-bold text-slate-800 truncate"></span>
-          <button id="lock_bottom" data-action="lock" data-cat="bottom" class="ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap bg-white text-slate-400 border-slate-200">🔓 고정</button>
-        </span>
-      </div>
-      <div id="bottomContainer" class="chip-row"></div>
-    </section>
-
-    <!-- 0. 오늘의 추천 (S 이상만) -->
-    <details class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
-      <summary class="flex justify-between items-center cursor-pointer list-none">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">▸ 오늘의 추천 (S 이상)</h2>
-        <span id="topPicksNote" class="text-[10px] text-slate-400"></span>
+    <!-- 오늘의 추천 -->
+    <details class="sec">
+      <summary class="sec-head">
+        <span class="sec-title">Picks<span class="chev">›</span></span>
+        <span class="aside" id="topPicksNote"></span>
       </summary>
-      <div class="mt-1"></div>
-      <p class="text-[11px] text-slate-400 mb-2.5">내 옷장에서 <b>S 이상</b>인 조합만 골랐습니다. <b>🔒 고정</b>한 옷은 그대로 두고 나머지를 맞춥니다.</p>
-      <ul id="topPicks" class="space-y-2"></ul>
+      <ul class="picks" id="topPicks"></ul>
     </details>
 
-    <!-- 학습형 심층 스타일링 리포트 -->
-    <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-md space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h2 class="text-sm font-black text-slate-900">🎓 왜 이 점수일까? (배색 원리 해설)</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">명도·채도·색온도·ΔE00·색 면적만으로 채점합니다.</p>
-        </div>
-        <div id="toneTags" class="flex flex-wrap gap-1 justify-end max-w-[140px]"></div>
+    <!-- 채점 해설 -->
+    <section class="sec">
+      <div class="sec-head">
+        <span class="sec-title">Reading</span>
+        <span class="aside">명도 · 채도 · 색온도 · ΔE00 · 면적</span>
       </div>
-
-      <!-- 3대 정량 지표 바 -->
-      <div class="space-y-2.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
-        <div>
-          <div class="flex justify-between mb-1">
-            <span class="font-bold text-slate-700">① 메인 배색 구조 (50점)</span>
-            <span id="scoreStructure" class="font-black text-indigo-600">0 / 50</span>
-          </div>
-          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-            <div id="barStructure" class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
-          </div>
+      <div class="tags" id="toneTags"></div>
+      <div class="meters">
+        <div class="meter">
+          <div class="meter-top"><b>배색 구조</b><span><strong id="scoreStructure">0</strong> / 50</span></div>
+          <div class="track"><i id="barStructure" style="width:0"></i></div>
         </div>
-        <div>
-          <div class="flex justify-between mb-1">
-            <span class="font-bold text-slate-700">② 인접 경계 &amp; 레이어 색 분리 (25점)</span>
-            <span id="scoreEdge" class="font-black text-emerald-600">0 / 25</span>
-          </div>
-          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-            <div id="barEdge" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
-          </div>
+        <div class="meter">
+          <div class="meter-top"><b>경계 · 레이어 분리</b><span><strong id="scoreEdge">0</strong> / 25</span></div>
+          <div class="track"><i id="barEdge" style="width:0"></i></div>
         </div>
-        <div>
-          <div class="flex justify-between mb-1">
-            <span class="font-bold text-slate-700">③ 팔레트 밸런스 &amp; 완성도 (25점)</span>
-            <span id="scorePalette" class="font-black text-amber-600">0 / 25</span>
-          </div>
-          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-            <div id="barPalette" class="bg-amber-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
-          </div>
+        <div class="meter">
+          <div class="meter-top"><b>팔레트 밸런스</b><span><strong id="scorePalette">0</strong> / 25</span></div>
+          <div class="track"><i id="barPalette" style="width:0"></i></div>
         </div>
       </div>
-
-      <!-- 배색 해설 카드 -->
-      <div id="learningCards" class="space-y-3 text-xs leading-relaxed"></div>
+      <div id="learningCards" class="read"></div>
     </section>
 
-    <footer class="pt-1 pb-2 text-center">
-      <p class="inline-block px-3 py-1.5 rounded-xl bg-slate-200/70 text-[10px] font-semibold text-slate-500 leading-relaxed">
-        v3.0 — 등급은 점수와 옷장 안 순위를 함께 봅니다 · 추천은 S 이상만
-      </p>
-    </footer>
-
+    <p class="foot">일러스트는 등록된 원단 색을 그대로 칠한 단순화 도식이며, 아우터는 앞을 연 모습입니다. 신발은 점수에 넣지 않고 이 차림에 가장 어울리는 색을 칠합니다. 등급은 점수와 옷장 안 순위를 함께 보고, 추천은 S 이상만 고릅니다.</p>
   </main>
 
   <script type="module" src="./app.js"></script>

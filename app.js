@@ -1,5 +1,5 @@
 import { CATEGORIES, DEFAULT_STATE, WARDROBE_ITEMS } from './wardrobe.js';
-import { buildWardrobe, P, J, swatchBackground } from './color.js';
+import { buildWardrobe, P, J, swatchBackground, shoeName } from './color.js';
 import { SCORE_RULES } from './rules.js';
 import { evaluateOutfit } from './scoring.js';
 import {
@@ -21,9 +21,9 @@ import { outfitSvg } from './figure.js';
 //
 //   이 파일의 순서
 //     1. 앱 상태            옷장 목록·선택 상태(state)·고정(locks)
-//     2. 채점 설명 카드      한눈에 보기·한 벌 바꾸기·👟 신발 색 단서·자세한 근거
-//     3. 화면 그리기         옷 칩·점수판·오늘의 추천 (renderAll)
-//     4. 버튼 동작          옷 선택·고정·추천 적용·🎲 랜덤 추천
+//     2. 채점 해설          요약·한 벌 바꾸기·신발 색·자세한 근거
+//     3. 화면 그리기         그림·점수·옷 고르기·추천 (renderAll)
+//     4. 버튼 동작          옷 선택·고정·추천 적용·랜덤 추천
 //     5. 클릭 연결 & 시작
 // ============================================================================
 
@@ -35,7 +35,7 @@ const items = wardrobe.items;
 const state = { ...DEFAULT_STATE };
 const locks = { outer: false, sweat: false, shirt: false, bottom: false };
 
-// 다른 파일에서 바꿔 쓰는 값은 객체 속성으로 둡니다 (picks: 오늘의 추천 목록, noteTimer: 🎲 안내 문구 타이머)
+// 다른 파일에서 바꿔 쓰는 값은 객체 속성으로 둡니다 (picks: 오늘의 추천 목록, noteTimer: 추천 안내 문구 타이머)
 const ui = { picks: [], noteTimer: null };
 
 const CAT_KO = { outer: '아우터', sweat: '스웨트', shirt: '셔츠', bottom: '하의' };
@@ -67,15 +67,17 @@ function normalizeState() {
 }
 
 // ============================================================================
-// 채점 설명 카드 (#learningCards) — 한눈에 보기 · 한 벌 바꾸기 · 👟 신발 색 단서 · 자세한 채점 근거
-//   res: evaluateOutfit() 결과, fg: finalGrade() 결과, rank: 순위 문구, cur: 지금 입은 옷 {outer, sweat, ...}
+// 채점 해설 (#learningCards) — 요약 · 한 벌 바꾸기 · 신발 색 · 자세한 근거
+//   res: evaluateOutfit() 결과, fg: finalGrade() 결과, rank: 순위 문구, cur: 지금 입은 옷, sh: shoeHints() 결과
 // ============================================================================
+const nameOf = it => it.short || it.name;
+
 function learningCardsHtml(res, fg, rank, cur, sh) {
   const M = SCORE_RULES.max;
 
-  const ledgerLine = L => `<div class="text-[10px] text-slate-500 mb-1.5 leading-relaxed">기본 ${L.base}`
-    + L.items.map(i => ` · <span class="font-bold ${i.n > 0 ? 'text-emerald-700' : 'text-rose-700'}">${i.label} ${i.n > 0 ? '+' : ''}${i.n}</span>`).join('')
-    + ` = <b class="text-slate-700">${L.raw}점</b>${L.raw !== L.score ? ` → ${L.raw > L.max ? `상한 ${L.max}점` : `하한 ${L.min}점`} 적용` : ''}</div>`;
+  const ledgerLine = L => `<div class="ledger">기본 ${L.base}`
+    + L.items.map(i => ` · <span class="${i.n > 0 ? 'pos' : 'neg'}">${i.label} ${i.n > 0 ? '+' : ''}${i.n}</span>`).join('')
+    + ` = <b>${L.raw}점</b>${L.raw !== L.score ? ` → ${L.raw > L.max ? `상한 ${L.max}점` : `하한 ${L.min}점`} 적용` : ''}</div>`;
 
   const allItems = ['structure', 'edge', 'palette'].flatMap(k => res.ledger[k].items);
   const plus = allItems.filter(i => i.n > 0).sort((a, b) => b.n - a.n).slice(0, 3);
@@ -83,95 +85,70 @@ function learningCardsHtml(res, fg, rank, cur, sh) {
   const swaps = bestSwaps(items, cur, res.total);
 
   const swapHtml = swaps.length
-    ? swaps.map(w => `<li class="flex items-center justify-between gap-2"><span>${w.item.none ? `${J.eul(CAT_KO[w.cat])} 빼면` : `${J.eul(CAT_KO[w.cat])} <b>${w.item.short || w.item.name}</b>${P.ro(w.item.short || w.item.name)} 바꾸면`} <b class="text-emerald-700">${w.total}점 (+${w.total - res.total})</b></span><button data-action="select" data-cat="${w.cat}" data-id="${w.item.id}" class="flex-shrink-0 px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">입어 보기</button></li>`).join('')
-    : `<li>${['S+', 'S'].includes(fg.grade) ? '한 벌만 바꿔서는 더 올릴 곳이 없는 완성형 배색입니다.' : '한 벌만 바꿔서는 2점 이상 오르지 않습니다. 위의 오늘의 추천이나 🎲 추천 코디를 써 보세요.'}</li>`;
+    ? swaps.map(w => `<li class="swap"><span>${w.item.none
+        ? `${J.eul(CAT_KO[w.cat])} 빼면`
+        : `${J.eul(CAT_KO[w.cat])} <b>${nameOf(w.item)}</b>${P.ro(nameOf(w.item))} 바꾸면`} <span class="pos">${w.total}점 (+${w.total - res.total})</span></span>`
+        + `<button class="btn-line" data-action="select" data-cat="${w.cat}" data-id="${w.item.id}">입어 보기</button></li>`).join('')
+    : `<li>${['S+', 'S'].includes(fg.grade) ? '한 벌만 바꿔서는 더 올릴 곳이 없는 완성형 배색입니다.' : '한 벌만 바꿔서는 2점 이상 오르지 않습니다. Picks나 추천 코디를 써 보세요.'}</li>`;
 
-  // 👟 신발 색 단서: 점수에는 넣지 않고 '어울리는 색 / 피할 색'만 알려 줍니다
-  const dot = s => `<span class="inline-block w-2.5 h-2.5 rounded-full border border-black/20 align-middle mr-1" style="background:${s.hex}"></span>`;
+  // 신발 색: 점수에는 넣지 않고 '어울리는 색 / 피할 색'만 알려 줍니다
+  const dot = s => `<span class="shoe-dot" style="background:${s.hex}"></span>`;
   const shoeHtml = !sh.good.length && !sh.avoid.length
     ? ''
-    : `<div class="pt-2 mt-1 border-t border-slate-100"><b class="text-slate-900">👟 신발 색 단서</b> <span class="text-[10px] text-slate-400">(점수 미반영)</span><ul class="mt-1 space-y-1">`
-      + sh.good.map(x => `<li>${dot(x.shoe)}<b>${x.name}</b> ${sh.allNeutral ? '무난' : '추천'} — <span class="text-slate-600">${x.why || '충돌 없이 받쳐 줍니다.'}</span></li>`).join('')
-      + sh.avoid.map(x => `<li>${dot(x.shoe)}<b>${x.name}</b> <span class="text-rose-700">피하기</span> — <span class="text-slate-600">${x.problem}</span></li>`).join('')
+    : `<div class="row"><div class="eyebrow">Shoes</div><ul>`
+      + sh.good.map(x => `<li>${dot(x.shoe)}<b>${x.name}</b> <span class="pos">${sh.allNeutral ? '무난' : '추천'}</span> — ${x.why || '충돌 없이 받쳐 줍니다.'}</li>`).join('')
+      + sh.avoid.map(x => `<li>${dot(x.shoe)}<b>${x.name}</b> <span class="neg">피하기</span> — ${x.problem}</li>`).join('')
       + `</ul></div>`;
 
   return `
-    <div class="p-3 rounded-xl bg-white border border-slate-300 text-slate-800">
-      <div class="font-extrabold text-slate-900 mb-1.5">🧭 한눈에 보기 — ${res.total}점 · ${fg.grade} · ${rank}</div>
-      <div class="text-[11px] leading-relaxed space-y-1">
-        <div><b class="text-emerald-700">잘된 점</b> ${plus.length ? plus.map(i => `${i.label} +${i.n}`).join(' · ') : '뚜렷한 가점이 없습니다'}</div>
-        <div><b class="text-rose-700">아쉬운 점</b> ${minus.length ? minus.map(i => `${i.label} ${i.n}`).join(' · ') : '감점이 없습니다'}</div>
-        <div class="pt-1"><b class="text-slate-900">한 벌만 바꾼다면</b><ul class="mt-1 space-y-1">${swapHtml}</ul></div>
-        ${shoeHtml}
-      </div>
-    </div>
-    <details class="group">
-      <summary class="cursor-pointer list-none text-[11px] font-bold text-slate-500 py-1">▸ 자세한 채점 근거 보기 <span class="font-normal">(구조 ${res.structureScore} · 경계 ${res.edgeScore} · 팔레트 ${res.paletteScore})</span></summary>
-      <div class="space-y-3 mt-2">
-        <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-slate-800">
-          <div class="font-extrabold text-indigo-900 mb-1">🎨 1. 메인 배색 구조 — ${res.structureScore} / ${M.structure}</div>
-          ${ledgerLine(res.ledger.structure)}
-          <p>${res.structureLesson}</p>
-        </div>
-        <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-slate-800">
-          <div class="font-extrabold text-emerald-900 mb-1">🧱 2. 인접 경계 &amp; 레이어 색 분리 — ${res.edgeScore} / ${M.edge}</div>
-          ${ledgerLine(res.ledger.edge)}
-          <p>${res.edgeLesson}</p>
-        </div>
-        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-100 text-slate-800">
-          <div class="font-extrabold text-amber-900 mb-1">🖌️ 3. 팔레트 밸런스 &amp; 완성도 — ${res.paletteScore} / ${M.palette}</div>
-          ${ledgerLine(res.ledger.palette)}
-          <p>${res.paletteLesson}</p>
-        </div>
-      </div>
+    <div class="row"><div class="eyebrow">Good</div><div>${plus.length ? plus.map(i => `${i.label} <span class="pos">+${i.n}</span>`).join('<br>') : '뚜렷한 가점이 없습니다'}</div></div>
+    <div class="row"><div class="eyebrow">Weak</div><div>${minus.length ? minus.map(i => `${i.label} <span class="neg">${i.n}</span>`).join('<br>') : '감점이 없습니다'}</div></div>
+    <div class="row"><div class="eyebrow">Swap</div><ul>${swapHtml}</ul></div>
+    ${shoeHtml}
+    <details class="deep">
+      <summary>자세한 채점 근거<span>구조 ${res.structureScore} · 경계 ${res.edgeScore} · 팔레트 ${res.paletteScore}</span><span class="chev">›</span></summary>
+      <div class="blk"><h4>배색 구조<span>${res.structureScore} / ${M.structure}</span></h4>${ledgerLine(res.ledger.structure)}<p>${res.structureLesson}</p></div>
+      <div class="blk"><h4>경계 · 레이어 분리<span>${res.edgeScore} / ${M.edge}</span></h4>${ledgerLine(res.ledger.edge)}<p>${res.edgeLesson}</p></div>
+      <div class="blk"><h4>팔레트 밸런스<span>${res.paletteScore} / ${M.palette}</span></h4>${ledgerLine(res.ledger.palette)}<p>${res.paletteLesson}</p></div>
     </details>
   `;
 }
 
 // ============================================================================
-// 렌더링 도우미
+// 옷 고르기 — 카테고리마다 한 줄: 이름 · 고정 버튼 · 색 동그라미
 // ============================================================================
-function gradeTheme(grade) {
-  if (grade === 'S+') return { badge: 'bg-emerald-400 text-slate-900', score: 'text-emerald-400' };
-  if (grade === 'S')  return { badge: 'bg-amber-400 text-slate-900',   score: 'text-amber-400' };
-  if (grade === 'A')  return { badge: 'bg-sky-400 text-slate-900',     score: 'text-sky-400' };
-  if (grade === 'B')  return { badge: 'bg-slate-300 text-slate-900',   score: 'text-slate-200' };
-  return { badge: 'bg-rose-400 text-slate-900', score: 'text-rose-400' };
-}
+const CAT_EN = { outer: 'Outer', sweat: 'Sweat', shirt: 'Shirt', bottom: 'Bottom' };
+const LOCK_ICON = on => `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5.5" width="8" height="5.5" rx="1"/><path d="${on ? 'M3.8 5.5V4a2.2 2.2 0 0 1 4.4 0v1.5' : 'M3.8 5.5V4a2.2 2.2 0 0 1 4.3-.6'}"/></svg>`;
 
-function createChipHtml(item, isSelected) {
-  return `
-    <button data-action="select" data-cat="${item.category}" data-id="${item.id}" class="flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 bg-white text-left transition ${isSelected ? 'chip-active' : 'hover:bg-slate-50'}">
-      <span class="w-6 h-6 rounded-full border border-black/15 flex-shrink-0 shadow-inner" style="background:${swatchBackground(item)}"></span>
-      <div class="min-w-0 flex-1">
-        <div class="text-[11px] font-extrabold truncate">${item.code}</div>
-        <div class="text-[11px] text-slate-500 sub-text truncate">${item.short}</div>
+function pickersHtml(cur) {
+  return CATEGORIES.map(c => {
+    const it = cur[c];
+    const sel = it.none ? '입지 않음' : `${it.short}<span>${it.code}</span>`;
+    const dots = items.filter(i => i.category === c).map(i =>
+      `<button class="dot${i.none ? ' none' : ''}${state[c] === i.id ? ' on' : ''}" data-action="select" data-cat="${c}" data-id="${i.id}" title="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" aria-label="${i.none ? '입지 않음' : `${i.code} ${i.short}`}" style="background:${swatchBackground(i)}"></button>`
+    ).join('');
+    return `<div class="pick">
+      <div class="pick-head">
+        <span class="eyebrow">${CAT_EN[c]}</span>
+        <span class="sel">${sel}</span>
+        <button class="lock${locks[c] ? ' on' : ''}" data-action="lock" data-cat="${c}" aria-pressed="${locks[c]}">${LOCK_ICON(locks[c])}${locks[c] ? '고정됨' : '고정'}</button>
       </div>
-    </button>
-  `;
+      <div class="dots">${dots}</div>
+    </div>`;
+  }).join('');
 }
 
 // ============================================================================
-// 옷장 데이터 상태 배지 & 입력 오류 경고 (시작할 때 한 번)
+// 옷장 데이터 입력 오류 경고 (시작할 때 한 번)
 // ============================================================================
 function renderDataStatus() {
-  const realCount = items.filter(i => !i.none).length;
-  const badge = document.getElementById('dataSourceBadge');
-  if (badge) badge.textContent = `내 옷장 ${realCount}벌 · 클래식 + 2026 F/W`;
-
   const box = document.getElementById('dataWarningBox');
-  if (!box) return;
-  if (!wardrobe.warnings.length) {
-    box.classList.add('hidden');
-    return;
-  }
-  box.classList.remove('hidden');
-  box.innerHTML = `<div class="font-extrabold">⚠️ wardrobe.js 데이터 확인 필요</div>`
-    + wardrobe.warnings.map(m => `<div>${m}</div>`).join('');
+  if (!box || !wardrobe.warnings.length) return;
+  box.innerHTML = `<b>wardrobe.js 데이터 확인 필요</b><br>` + wardrobe.warnings.join('<br>');
 }
 
 // ============================================================================
-// 오늘의 추천 목록
+// 오늘의 추천 (Picks)
 // ============================================================================
 function renderTopPicks() {
   const { picks, fallback } = getTopPicks(items, state, locks, 5);
@@ -180,82 +157,60 @@ function renderTopPicks() {
 
   document.getElementById('topPicksNote').textContent = !picks.length
     ? ''
-    : (fallback ? '고정 조건에선 S 이상이 없어 가장 나은 3개' : `${picks.length}가지`);
+    : (fallback ? '고정 조건에선 S 이상이 없어 가장 나은 3개' : `S 이상 ${picks.length}가지`);
 
   document.getElementById('topPicks').innerHTML = picks.length
     ? picks.map((c, i) => {
       const fg = finalGrade(items, c.total, tierOf(c.o));
-      const gt = gradeTheme(fg.grade);
-      const dots = [c.o, c.sw, c.sh, c.b]
-        .filter(x => !x.none)
-        .map(x => `<span class="w-4 h-4 rounded-full border border-black/20" style="background:${swatchBackground(x)}"></span>`)
-        .join('');
+      const stack = [c.o, c.sw, c.sh, c.b].filter(x => !x.none)
+        .map(x => `<span style="background:${swatchBackground(x)}"></span>`).join('');
       const on = lookKey(c) === curKey;
-      return `<li class="flex items-center gap-2 p-2 rounded-xl border ${on ? 'border-slate-900 bg-slate-50' : 'border-slate-200'}">
-          <div class="flex -space-x-1 flex-shrink-0">${dots}</div>
-          <div class="min-w-0 flex-1">
-            <div class="text-[11px] font-extrabold text-slate-800 leading-snug">${comboLabel(c)}</div>
-            <div class="text-[10px] text-slate-500 leading-snug mt-0.5">${comboReason(c)}</div>
-          </div>
-          <span class="px-1.5 py-0.5 text-[10px] font-black rounded ${gt.badge}">${fg.grade}</span>
-          <button data-action="apply-pick" data-idx="${i}" class="flex-shrink-0 px-2 py-1 rounded-md ${on ? 'bg-slate-300 text-slate-600' : 'bg-slate-900 text-white'} text-[10px] font-bold">${on ? '입는 중' : '입어 보기'}</button>
+      return `<li>
+          <div class="stack">${stack}</div>
+          <div><div class="t">${comboLabel(c)}</div><div class="r">${comboReason(c)}</div></div>
+          <div class="end"><span class="g">${fg.grade}</span><button class="btn-line" data-action="apply-pick" data-idx="${i}"${on ? ' disabled' : ''}>${on ? '착용 중' : '입어 보기'}</button></div>
         </li>`;
     }).join('')
-    : '<li class="text-[11px] text-slate-500">고정한 조건으로는 만들 수 있는 코디가 없어요. 고정을 하나 풀어 주세요.</li>';
+    : '<li class="empty">고정한 조건으로는 만들 수 있는 코디가 없어요. 고정을 하나 풀어 주세요.</li>';
 }
 
 // ============================================================================
-// 전체 화면 다시 그리기: 옷 칩 → 고정 버튼 → 선택 라벨·팔레트 → 점수판 → 설명 카드 → 일러스트 → 추천
+// 전체 화면 다시 그리기: 그림·점수 → 범례 → 옷 고르기 → 해설 → 추천
 // ============================================================================
 function renderAll() {
-  const byCat = c => items.filter(i => i.category === c);
-  CATEGORIES.forEach(c => {
-    document.getElementById(c + 'Container').innerHTML = byCat(c)
-      .map(item => createChipHtml(item, state[c] === item.id))
-      .join('');
-    const row = document.getElementById(c + 'Container');
-    const on = row.querySelector('.chip-active');
-    if (on) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
-  });
-
   const cur = {};
-  CATEGORIES.forEach(c => { cur[c] = getItem(state[c]) || byCat(c)[0]; });
+  CATEGORIES.forEach(c => { cur[c] = getItem(state[c]) || items.find(i => i.category === c); });
   const { outer: curOuter, sweat: curSweat, shirt: curShirt, bottom: curBottom } = cur;
-
-  CATEGORIES.forEach(c => {
-    const b = document.getElementById('lock_' + c);
-    if (!b) return;
-    b.textContent = locks[c] ? '🔒 고정됨' : '🔓 고정';
-    b.className = 'ml-2 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap '
-      + (locks[c] ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-400 border-slate-200');
-  });
-
-  document.getElementById('selectedOuterLabel').textContent = curOuter.short;
-  document.getElementById('selectedSweatLabel').textContent = curSweat.none ? '착용 안 함' : `${curSweat.code} (${curSweat.name})`;
-  document.getElementById('selectedShirtLabel').textContent = curShirt.none ? '착용 안 함' : `${curShirt.code} (${curShirt.name})`;
-  document.getElementById('selectedBottomLabel').textContent = `${curBottom.code} (${curBottom.name})`;
-
-  const activeItems = [curOuter, curSweat, curShirt, curBottom].filter(i => !i.none);
-  document.getElementById('palettePreview').innerHTML = activeItems.map(i =>
-    `<div class="w-7 h-7 rounded-full border-2 border-slate-900 shadow" style="background:${swatchBackground(i)}"></div>`
-  ).join('');
-  document.getElementById('comboSummaryText').textContent = activeItems
-    .map(i => i.short)
-    .join(' + ');
 
   const res = evaluateOutfit(curOuter, curSweat, curShirt, curBottom);
   const fg = finalGrade(items, res.total, tierOf(curOuter));
   const rank = rankText(items, res.total, tierOf(curOuter));
-  const gt = gradeTheme(fg.grade);
 
+  // 신발 색: 점수에는 넣지 않고, 해설과 그림(1순위 추천 신발 색)에만 씁니다
+  const shoeTip = shoeHints(items, cur);
+  const tipShoe = shoeTip.good.length ? shoeTip.good[0].shoe : null;
+
+  document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom, tipShoe, { legend: false });
   document.getElementById('totalScore').textContent = res.total;
-  document.getElementById('totalScoreWrap').className = `text-2xl font-black leading-none ${gt.score}`;
   const gb = document.getElementById('gradeBadge');
   gb.textContent = fg.grade;
-  gb.className = `px-1.5 py-0.5 text-[11px] font-black rounded ${gt.badge}`;
+  gb.className = 'grade' + (['S+', 'S'].includes(fg.grade) ? ' top' : '');
   document.getElementById('wearingTypeBadge').textContent = res.colorTrack === 'A' ? '대비 트랙' : '톤 트랙';
   document.getElementById('rankBadge').textContent = rank;
   document.getElementById('moodTitle').textContent = fg.mood;
+
+  // 범례: 위에서 아래로 보이는 옷 + 추천 신발
+  const rows = [
+    !curOuter.none && [curOuter, 'Outer'],
+    !curSweat.none && [curSweat, 'Sweat'],
+    !curShirt.none && [curShirt, curSweat.none ? 'Shirt' : 'Collar'],
+    [curBottom, 'Bottom']
+  ].filter(Boolean).map(([it, tag]) =>
+    `<li><span class="sw" style="background:${swatchBackground(it)}"></span><span class="nm"><b>${it.short}</b><em>${tag}</em></span></li>`);
+  if (tipShoe) rows.push(`<li class="shoe"><span class="sw" style="background:${tipShoe.hex}"></span><span class="nm"><b>${shoeName(tipShoe)}</b><em>Shoes</em></span></li>`);
+  document.getElementById('legend').innerHTML = rows.join('');
+
+  document.getElementById('pickers').innerHTML = pickersHtml(cur);
 
   const M = SCORE_RULES.max;
   [
@@ -263,29 +218,25 @@ function renderAll() {
     ['Edge', res.edgeScore, M.edge],
     ['Palette', res.paletteScore, M.palette]
   ].forEach(([k, v, m]) => {
-    document.getElementById('score' + k).textContent = `${v} / ${m}`;
+    document.getElementById('score' + k).textContent = v;
     document.getElementById('bar' + k).style.width = `${(v / m) * 100}%`;
   });
 
-  document.getElementById('toneTags').innerHTML = res.tags.slice(0, 3).map(t =>
-    `<span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-[10px] font-extrabold">${t}</span>`
-  ).join('');
-
-  // 👟 신발 색 단서: 점수에는 넣지 않고, 설명 카드와 그림(1순위 추천 신발 색)에만 씁니다
-  const shoeTip = shoeHints(items, cur);
-  const tipShoe = shoeTip.good.length ? shoeTip.good[0].shoe : null;
-
+  document.getElementById('toneTags').innerHTML = res.tags.slice(0, 3).map(t => `<span>${t.replace(/^#/, '')}</span>`).join('');
   document.getElementById('learningCards').innerHTML = learningCardsHtml(res, fg, rank, cur, shoeTip);
-
-  document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom, tipShoe);
   renderTopPicks();
 }
 
 // ============================================================================
 // 사용자 조작 액션 — 상태를 바꾼 뒤 renderAll()로 화면을 다시 그립니다
 // ============================================================================
-function selectItem(category, id) {
+function clearNote() {
   clearTimeout(ui.noteTimer);
+  document.getElementById('noteText').textContent = '';
+}
+
+function selectItem(category, id) {
+  clearNote();
   if (category === 'sweat' && getItem(id).none && getItem(state.shirt).none) {
     state.shirt = firstReal('shirt').id;
   } else if (category === 'shirt' && getItem(id).none && getItem(state.sweat).none) {
@@ -296,7 +247,7 @@ function selectItem(category, id) {
 }
 
 function toggleLock(cat) {
-  clearTimeout(ui.noteTimer);
+  clearNote();
   locks[cat] = !locks[cat];
   renderAll();
 }
@@ -304,7 +255,7 @@ function toggleLock(cat) {
 function applyPick(idx) {
   const c = ui.picks[idx];
   if (!c) return;
-  clearTimeout(ui.noteTimer);
+  clearNote();
   state.outer = c.o.id;
   state.sweat = c.sw.id;
   state.shirt = c.sh.id;
@@ -313,11 +264,10 @@ function applyPick(idx) {
 }
 
 function showRandomNote(msg) {
-  const el = document.getElementById('comboSummaryText');
-  if (!el) return;
+  const el = document.getElementById('noteText');
   el.textContent = msg;
   clearTimeout(ui.noteTimer);
-  ui.noteTimer = setTimeout(renderAll, 3500);
+  ui.noteTimer = setTimeout(() => { el.textContent = ''; }, 3500);
 }
 
 function recommendBestRandom() {
@@ -335,8 +285,8 @@ function recommendBestRandom() {
 
   const fixed = CATEGORIES.filter(c => locks[c]).length;
   showRandomNote(fallback
-    ? `🔒 고정 조건에선 S 이상이 없어, 가장 나은 조합 중에서 골랐어요 (${pick.total}점)`
-    : `🎲 S 이상 ${poolCount}가지 중에서 골랐어요${fixed ? ` · 🔒 ${fixed}가지 고정` : ''} (${pick.total}점)`);
+    ? `고정 조건에선 S 이상이 없어, 가장 나은 조합 중에서 골랐어요 (${pick.total}점)`
+    : `S 이상 ${poolCount}가지 중에서 골랐어요${fixed ? ` · ${fixed}가지 고정` : ''} (${pick.total}점)`);
 }
 
 // ============================================================================
