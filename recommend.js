@@ -54,10 +54,20 @@ export function topPctOf(items, total, tier) {
   return (lo / n) * 100;
 }
 
+// 화면에 보이는 위치 문구 — 퍼센트 대신 담백한 말로 (같은 층 안에서 어느 쪽인지만 알려 줌)
+const RANK_WORDS = [
+  [2, '특히 잘 맞는 편'],
+  [6, '잘 맞는 편'],
+  [25, '괜찮은 편'],
+  [60, '보통'],
+  [101, '아쉬운 편']
+];
+
 export function rankText(items, total, tier) {
   const p = topPctOf(items, total, tier);
   const who = tier ? TIER_KO[tier] : '옷장';
-  return p < 1 ? `${who} 상위 1% 이내` : `${who} 상위 ${Math.ceil(p)}%`;
+  const word = RANK_WORDS.find(([max]) => p < max)[1];
+  return `${who} 중 ${word}`;
 }
 
 // 점수 하한과 (같은 층 안) 순위를 둘 다 넘어야 그 등급.
