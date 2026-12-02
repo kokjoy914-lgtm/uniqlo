@@ -127,6 +127,7 @@ export function prepareNone(n) {
 }
 
 export const NONE_SHOES = prepareNone(NONE_ITEMS.find(n => n.category === 'shoes'));
+export const NONE_OUTER = prepareNone(NONE_ITEMS.find(n => n.category === 'outer'));
 
 export function buildWardrobe(rawList) {
   const warnings = [];
@@ -211,7 +212,8 @@ export const isOlive = i => i.tone === 'earth' && i.hue >= 90 && i.hue <= 150 &&
 export const isCool = i => i.tone === 'blue' || i.tone === 'navy';
 // 중명도 블루(명도 26~55): 딥 네이비용 클래식 공식(블루×어스, 네이비×그레이)을 명도 차가 작을 때 온전히 받지 못함
 export const isMidBlue = i => i.tone === 'blue' && i.lightness > 25 && i.lightness < 56;
-export const isDenim = i => i.tone === 'blue' && /진|데님|denim|jean/i.test(`${i.name} ${i.desc} ${i.code}`);
+// 데님: 이름·설명에 '데님·청바지·denim·jean(s)' 또는 단어 '진'이 있을 때 (예전엔 '진청 니트'·'진한'도 데님으로 오판)
+export const isDenim = i => i.tone === 'blue' && /데님|청바지|denim|jeans?|(^|[\s(])진($|[\s)])/i.test(`${i.name} ${i.desc} ${i.code}`);
 export const hueGap = (x, y) => { const d = Math.abs(x.hue - y.hue); return Math.min(d, 360 - d); };
 export const normTone = t => (t === 'navy' ? 'blue' : t);
 
@@ -280,15 +282,18 @@ export function hueRelation(x, y) {
 }
 
 // 밝은 뉴트럴 언더톤 충돌: 쿨(b* 0.5 이하) × 웜(b* 7.5 이상) ΔE00 6~10 구간
-// 상한 12: 10이면 전형적인 쿨 그레이 × 오트밀(ΔE00 10.6)을 놓침
-export const UNDER_MAX = 12;
+// ΔE00 6~10은 최대, 10~14에서 서서히 사라짐 (12에서 딱 끊기면 더 차가운 그레이가 오히려 감점을 피함)
+export const UNDER_FULL = 10;
+export const UNDER_MAX = 14;
 export const paleNeutral = i => !i.none && i.lightness >= 82 && ['mono', 'earth'].includes(i.tone) && i.chroma < 18;
-export const underToneClash = (x, y) => {
-  if (!paleNeutral(x) || !paleNeutral(y)) return false;
-  if (Math.abs(x.lightness - y.lightness) > 8) return false;
+export const underToneStrength = (x, y) => {
+  if (!paleNeutral(x) || !paleNeutral(y)) return 0;
+  if (Math.abs(x.lightness - y.lightness) > 8) return 0;
   const d = deltaE(x, y), bx = labOf(x).b, by = labOf(y).b;
-  return ((bx <= 0.5 && by >= 7.5) || (by <= 0.5 && bx >= 7.5)) && d >= 6 && d < UNDER_MAX;
+  if (!((bx <= 0.5 && by >= 7.5) || (by <= 0.5 && bx >= 7.5)) || d < 6) return 0;
+  return d <= UNDER_FULL ? 1 : Math.max(0, (UNDER_MAX - d) / (UNDER_MAX - UNDER_FULL));
 };
+export const underToneClash = (x, y) => underToneStrength(x, y) > 0;
 
 // ---------- 패턴 스와치 · 한국어 조사 도우미 ----------
 export function stripeLine(item) {

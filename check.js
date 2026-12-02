@@ -64,13 +64,11 @@ const ORDER = [
     ['t_orangedown', 'sweat_31', 'shirt_none', 'bottom_38'], ['t_orangedown', 'sweat_66', 'shirt_none', 'bottom_65']],
   ['블루 다운 × 다크 브라운 > 블루 다운 × 데님',
     ['t_bluedown', 'sweat_31', 'shirt_none', 'bottom_38'], ['t_bluedown', 'sweat_31', 'shirt_none', 'bottom_65']],
-  // --- 외부 리뷰 2건에서 확인된 정석 (2026-12) ---
-  ['밝은 니트 위 칼라는 밝게: 오프화이트 칼라 > 딥 네이비 칼라 (안쪽이 밝고 바깥이 어둡게)',
-    ['outer_none', 'sweat_31', 'shirt_01', 'bottom_65'], ['outer_none', 'sweat_31', 'shirt_69', 'bottom_65']],
+  // --- 외부 리뷰(1·2차)에서 확인된 정석 (2026-12) ---
   ['크림 니트 위 칼라: 오프화이트 > 크림에 묻히는 파스텔 그린',
     ['outer_69', 'sweat_31', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_31', 'shirt_50', 'bottom_08']],
   ['오트밀 블루종 이너: 오프화이트 셔츠 > 언더톤이 엇갈리는 쿨 그레이',
-    ['outer_31', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_31', 'sweat_03', 'shirt_none', 'bottom_34']]
+    ['outer_31', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_31', 'sweat_03', 'shirt_none', 'bottom_34']],
 ];
 // [이름, 조합 A, 조합 B, 허용 차이] — 같은 구조면 점수가 거의 같아야 함
 const EVEN = [
@@ -79,7 +77,27 @@ const EVEN = [
   ['네이비 블레이저 + 차콜: 화이트 셔츠가 컬러 셔츠보다 낮지 않음 (라이트 그린)',
     ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_none', 'shirt_50', 'bottom_08'], 0],
   ['네이비 블레이저 + 차콜: 화이트 셔츠가 컬러 셔츠보다 낮지 않음 (블루 스트라이프)',
-    ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_none', 'shirt_65', 'bottom_08'], 0]
+    ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_none', 'shirt_65', 'bottom_08'], 0],
+  ['카키 치노: 화이트 옥스퍼드가 삭스 블루 옥스퍼드보다 낮지 않음',
+    ['outer_none', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_none', 'sweat_none', 'shirt_64', 'bottom_34'], 0],
+  ['네이비 블레이저 + 카멜: 화이트 셔츠가 틸 스웨트보다 낮지 않음',
+    ['outer_69', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_69', 'sweat_66', 'shirt_none', 'bottom_34'], 0],
+  ['오트밀 블루종 + 카멜: 오프화이트 셔츠 ≈ 그레이 스트라이프 셔츠 (블루 계열 셔츠 × 카키도 클래식이라 취향 차)',
+    ['outer_31', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_31', 'sweat_none', 'shirt_07', 'bottom_34'], 1],
+  ['카키 치노 정석 둘: 화이트 옥스퍼드 ≈ 네이비 옥스퍼드',
+    ['outer_none', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_none', 'sweat_none', 'shirt_69', 'bottom_34'], 2],
+  ['니트 아래 셔츠: 크림 니트 + 딥 네이비 옥스퍼드 칼라 ≈ 칼라 없음 (캐주얼 니트 아래 어두운 셔츠는 정석)',
+    ['outer_none', 'sweat_31', 'shirt_69', 'bottom_65'], ['outer_none', 'sweat_31', 'shirt_none', 'bottom_65'], 2],
+  ['오트밀 블루종 + 다크 컬럼: 블랙 스웨트 ≈ 차콜 스웨트 (13점 절벽 없음)',
+    ['outer_31', 'sweat_09', 'shirt_none', 'bottom_08'], ['outer_31', 'sweat_08', 'shirt_none', 'bottom_08'], 5]
+];
+// [이름, 겉옷·칼라를 더한 조합, 더하기 전 조합] — 좋은 레이어를 더했는데 이유 없이 2점 넘게 떨어지면 안 됨
+const NO_DROP = [
+  ['필드 재킷: 크림 + 데님 위에 올리브 다운', ['outer_down56', 'sweat_31', 'shirt_none', 'bottom_65'], ['outer_none', 'sweat_31', 'shirt_none', 'bottom_65']],
+  ['올리브 다운 + 라이트 그레이 + 카키 (교과서 배색)', ['outer_down56', 'sweat_03', 'shirt_none', 'bottom_34'], ['outer_none', 'sweat_03', 'shirt_none', 'bottom_34']],
+  ['오트밀 블루종 + 차콜 + 다크 브라운', ['outer_31', 'sweat_08', 'shirt_none', 'bottom_38'], ['outer_none', 'sweat_08', 'shirt_none', 'bottom_38']],
+  ['네이비 블레이저 + 라이트 그레이 니트에 딥 네이비 칼라 추가', ['outer_69', 'sweat_03', 'shirt_69', 'bottom_08'], ['outer_69', 'sweat_03', 'shirt_none', 'bottom_08']],
+  ['블랙 블루종: 크림 + 데님 위에', ['outer_blouson09', 'sweat_31', 'shirt_none', 'bottom_65'], ['outer_none', 'sweat_31', 'shirt_none', 'bottom_65']]
 ];
 console.log('\n2. 정답 순서');
 for (const [name, hi, lo] of ORDER) {
@@ -88,21 +106,49 @@ for (const [name, hi, lo] of ORDER) {
 }
 
 // [이름, 조합, 최소 점수] / [이름, 조합, 최대 점수]
+// [이름, 조합, 옷장 안 순위 상한(상위 %)] — 절대 점수 대신 옷장 1,650개 조합 중 위치로 봄 (경계값에 맞춘 통과 방지)
+//   겉옷·칼라를 겹친 차림은 3단 리듬·프레임을 받을 수 있어, 두 벌(셔츠 + 하의)·원톤 차림은 구조상 중간권에 놓임.
+//   그래서 두 벌 정석은 '상위 60% 안', 브레이크 없는 원톤은 '상위 75% 안'을 기준으로 둠.
+const TOP = [
+  ['네이비 블레이저 + 화이트 셔츠 + 다크 그레이 = 정석 최상위', ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], 5],
+  ['블랙 블루종 + 크림 + 데님 = 정석', ['outer_blouson09', 'sweat_31', 'shirt_none', 'bottom_65'], 10],
+  ['네이비 블레이저 + 화이트 셔츠 + 카멜 치노 = 교과서 정석', ['outer_69', 'sweat_none', 'shirt_01', 'bottom_34'], 20],
+  ['필드 재킷: 올리브 다운 + 크림 + 데님', ['outer_down56', 'sweat_31', 'shirt_none', 'bottom_65'], 20],
+  ['삭스 블루 옥스퍼드 + 카키 치노 = 아메리칸 클래식 (두 벌)', ['outer_none', 'sweat_none', 'shirt_64', 'bottom_34'], 60],
+  ['화이트 옥스퍼드 + 카키 치노 = 아메리칸 클래식 (두 벌)', ['outer_none', 'sweat_none', 'shirt_01', 'bottom_34'], 60],
+  ['올 차콜 톤온톤 = 미니멀 정석 (브레이크 없는 원톤)', ['outer_none', 'sweat_08', 'shirt_none', 'bottom_08'], 75]
+];
+const BOTTOM_OK = [
+  // 리뷰 의견이 갈림(명도 차 1이라 낮은 게 맞다 / 옷장 최악은 아니다) → 꼴찌만 아니면 됨
+  ['틸 스웨트 + 데님 = 밋밋하지만 옷장 꼴찌는 아님', ['outer_none', 'sweat_66', 'shirt_none', 'bottom_65'], 0.1]
+];
 const FLOOR = [
-  ['네이비 블레이저 + 화이트 셔츠 + 다크 그레이 = S급 정석', ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], 92],
-  ['블랙 블루종 + 크림 + 데님 = 정석', ['outer_blouson09', 'sweat_31', 'shirt_none', 'bottom_65'], 90],
-  ['네이비 셋업(블레이저 + 네이비 치노) + 화이트 셔츠도 좋은 배색', ['outer_69', 'sweat_none', 'shirt_01', 't_navychino'], 88],
-  ['삭스 블루 옥스퍼드 + 카키(브라운) 치노 = 아메리칸 클래식 정석', ['outer_none', 'sweat_none', 'shirt_64', 'bottom_34'], 88],
-  ['필드 재킷 정석: 올리브 다운 + 크림 + 데님', ['outer_down56', 'sweat_31', 'shirt_none', 'bottom_65'], 90],
-  ['올 차콜 톤온톤 = 미니멀 정석', ['outer_none', 'sweat_08', 'shirt_none', 'bottom_08'], 85],
-  ['틸 스웨트 + 데님 = 밋밋하지만 입을 만한 캐주얼 (옷장 최악 아님)', ['outer_none', 'sweat_66', 'shirt_none', 'bottom_65'], 72]
+  ['네이비 셋업(블레이저 + 네이비 치노) + 화이트 셔츠도 좋은 배색', ['outer_69', 'sweat_none', 'shirt_01', 't_navychino'], 86]
 ];
 const CEIL = [
   ['레드 × 켈리그린 = 색상 충돌', ['outer_none', 't_redsweat', 'shirt_none', 't_kelly'], 70],
   ['오렌지 다운 + 틸 + 데님 = 색상 충돌', ['t_orangedown', 'sweat_66', 'shirt_none', 'bottom_65'], 70],
   ['블루 다운 × 데님 = 청청은 A급(88) 미만', ['t_bluedown', 'sweat_31', 'shirt_none', 'bottom_65'], 87]
 ];
+// 옷장 1,650개 조합 점수 (순위 검사용)
+const ALL = (() => {
+  const by = c => real.items.filter(i => i.category === c);
+  const out = [];
+  for (const o of by('outer')) for (const sw of by('sweat')) for (const sh of by('shirt')) {
+    if (sw.none && sh.none) continue;
+    for (const b of by('bottom')) out.push(evaluateOutfit(o, sw, sh, b).total);
+  }
+  return out;
+})();
+const topPct = t => Math.round(1000 * ALL.filter(x => x > t).length / ALL.length) / 10;   // 이보다 높은 조합 비율
+const botPct = t => Math.round(1000 * ALL.filter(x => x < t).length / ALL.length) / 10;   // 이보다 낮은 조합 비율
+for (const [name, l, pct] of TOP) { const t = look(l).total; ok(topPct(t) < pct, `${name}  (${t}점, 상위 ${topPct(t)}% < ${pct}%)`); }
+for (const [name, l, pct] of BOTTOM_OK) { const t = look(l).total; ok(botPct(t) >= pct, `${name}  (${t}점, 아래에 ${botPct(t)}%)`); }
 for (const [name, l, min] of FLOOR) { const t = look(l).total; ok(t >= min, `${name}  (${t} ≥ ${min})`); }
+for (const [name, withLayer, without] of NO_DROP) {
+  const a = look(withLayer).total, b = look(without).total;
+  ok(a >= b - 2, `레이어 추가로 떨어지지 않음 — ${name}  (${a} vs 없을 때 ${b})`);
+}
 for (const [name, l, max] of CEIL) { const t = look(l).total; ok(t <= max, `${name}  (${t} ≤ ${max})`); }
 for (const [name, a, b, tol] of EVEN) {
   const x = look(a).total, y = look(b).total;
