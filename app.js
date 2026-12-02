@@ -14,7 +14,7 @@ import {
   getTopPicks,
   pickBestRandom
 } from './recommend.js';
-import { outfitSvg } from './figure.js?v=20261202e';
+import { outfitSvg } from './figure.js?v=20261202f';
 
 // ============================================================================
 // 화면 동작 (index.html이 불러오는 유일한 스크립트)

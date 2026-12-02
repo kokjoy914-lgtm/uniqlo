@@ -62,7 +62,7 @@
     .btn-ink svg { width: 13px; height: 13px; }
 
     /* ---------- hero: figure + score + legend ---------- */
-    .hero { display: grid; grid-template-columns: 124px 1fr; grid-template-columns: clamp(96px, calc((100svh - 390px) * 0.371 + 10px), 148px) 1fr; gap: 16px; padding: 14px 0 12px; border-bottom: 1px solid var(--ink); }
+    .hero { display: grid; grid-template-columns: 124px 1fr; grid-template-columns: clamp(88px, calc((100svh - 348px) * 0.371 + 10px), 160px) 1fr; gap: 16px; padding: 14px 0 12px; border-bottom: 1px solid var(--ink); }
     .fig { background: var(--card); border: 1px solid var(--rule); border-radius: 2px; display: flex; align-items: center; justify-content: center; padding: 8px 4px; }
     .fig svg { width: 100%; height: auto; display: block; }
     .score-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
@@ -80,7 +80,9 @@
     .mood { margin-top: 4px; font-size: 14px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.4; word-break: keep-all; }
     .note { margin-top: 6px; font-size: 11px; color: var(--ink-2); min-height: 0; }
     .note:empty { display: none; }
-    .legend { margin-top: 12px; border-top: 1px solid var(--rule); }
+    .side { display: flex; flex-direction: column; min-width: 0; }
+    .legend { margin-top: auto; padding-top: 12px; border-top: 0; }
+    .legend li:first-child { border-top: 1px solid var(--rule); }
     .legend li { list-style: none; display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 12px; }
     .legend .sw { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
     .legend .nm { display: flex; justify-content: space-between; gap: 6px; min-width: 0; }
@@ -97,28 +99,28 @@
 
     /* ---------- pickers ---------- */
     .eyebrow { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
-    .pick { display: grid; grid-template-columns: 54px 1fr; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+    .pick { display: grid; grid-template-columns: 50px 1fr; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
     .pick-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-    .lock { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 18px; color: var(--mute); border: 1px solid var(--rule-2); border-radius: 999px; }
-    .lock svg { width: 10px; height: 10px; }
+    .lock { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 16px; color: var(--mute); border: 1px solid var(--rule-2); border-radius: 999px; }
+    .lock svg { width: 9px; height: 9px; }
     .lock.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .dots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; justify-items: center; }
+    .dots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; justify-items: center; }
     .dot {
-      position: relative; width: 100%; max-width: 32px; aspect-ratio: 1; border-radius: 50%;
+      position: relative; width: 100%; max-width: 25px; aspect-ratio: 1; border-radius: 50%;
       box-shadow: inset 0 0 0 1px rgba(0,0,0,.14);
       transition: transform .15s ease;
     }
     .dot:active { transform: scale(.92); }
-    .dot.on { box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+    .dot.on { box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), 0 0 0 1.5px var(--paper), 0 0 0 2.75px var(--ink); }
     .dot.none { background: var(--card) !important; box-shadow: inset 0 0 0 1px var(--rule-2); overflow: hidden; }
     .dot.none::after { content: ''; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 1px; background: var(--mute); transform: rotate(45deg); }
-    .dot.none.on { box-shadow: inset 0 0 0 1px var(--rule-2), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+    .dot.none.on { box-shadow: inset 0 0 0 1px var(--rule-2), 0 0 0 1.5px var(--paper), 0 0 0 2.75px var(--ink); }
 
     /* 아우터 종류 묶음 표시 (블레이저 · 블루종 · 다운 …) */
-    .board { display: flex; flex-direction: column; gap: 4px; }
-    .kinds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+    .board { display: flex; flex-direction: column; gap: 3px; }
+    .kinds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
     .dots + .kinds { margin-top: 4px; }
-    .kinds span { font-size: 9.5px; color: var(--mute); border-bottom: 1px solid var(--rule-2); padding-bottom: 2px; text-align: center; white-space: nowrap; overflow: visible; letter-spacing: -0.03em; display: flex; justify-content: center; }
+    .kinds span { font-size: 9px; color: var(--mute); border-bottom: 1px solid var(--rule-2); padding-bottom: 2px; text-align: center; white-space: nowrap; overflow: visible; letter-spacing: -0.03em; display: flex; justify-content: center; }
     .kinds span.blank { border-color: transparent; }
 
     /* ---------- sections ---------- */
@@ -201,7 +203,7 @@
     <!-- 입은 모습 + 점수 -->
     <section class="hero">
       <div class="fig" id="figureBox"></div>
-      <div>
+      <div class="side">
         <div class="score-row">
           <div class="score"><span id="totalScore">0</span><small>/100</small></div>
           <div class="grade" id="gradeBadge">–</div>
@@ -252,7 +254,7 @@
     <p class="foot">일러스트는 등록된 원단 색을 그대로 칠한 단순화 도식이며, 아우터는 앞을 연 모습입니다. 신발은 점수에 넣지 않고 이 차림에 가장 어울리는 색을 칠합니다. 등급은 점수와 옷장 안 순위를 함께 보고, 추천은 S 이상만 고릅니다.</p>
   </main>
 
-  <script type="module" src="./app.js?v=20261202e"></script>
+  <script type="module" src="./app.js?v=20261202f"></script>
   <script>
     // 모듈이 못 뜨면(옛 캐시 등) 빈 화면 대신 안내를 보여 줍니다.
     // 폰트 같은 다른 파일 실패에는 반응하지 않도록, 다 불러온 뒤 옷 고르기가 비어 있을 때만 띄웁니다.
