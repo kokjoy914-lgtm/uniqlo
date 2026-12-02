@@ -14,6 +14,7 @@
 import { WARDROBE_ITEMS } from './wardrobe.js';
 import { buildWardrobe, isOlive, deltaE } from './color.js';
 import { evaluateOutfit } from './scoring.js';
+import { buildRank, finalGrade, tierOf } from './recommend.js';
 
 // 검사 전용 가상 옷 (옷장에는 없지만 규칙을 확인하려고 씀)
 const TEST_ITEMS = [
@@ -23,7 +24,10 @@ const TEST_ITEMS = [
   { id: 't_redsweat', category: 'sweat', code: 'TEST', name: '검사용 레드 스웨트', hex: '#c0392b' },
   { id: 't_kelly', category: 'bottom', code: 'TEST', name: '검사용 켈리그린 팬츠', hex: '#2e8b57' },
   { id: 't_purple', category: 'outer', code: 'TEST', name: '검사용 슬레이트 퍼플', hex: '#75718f', style: 'down' },
-  { id: 't_olive_swatch', category: 'outer', code: 'TEST', name: '검사용 올리브(스와치 색)', hex: '#6e7062', style: 'down' }
+  { id: 't_olive_swatch', category: 'outer', code: 'TEST', name: '검사용 올리브(스와치 색)', hex: '#6e7062', style: 'down' },
+  { id: 't_kellydown', category: 'outer', code: 'TEST', name: '검사용 켈리그린 다운', hex: '#2e8b57', style: 'down' },
+  { id: 't_pinkdown', category: 'outer', code: 'TEST', name: '검사용 핑크 다운', hex: '#e07aa0', style: 'down' },
+  { id: 't_reddown', category: 'outer', code: 'TEST', name: '검사용 레드 다운', hex: '#c0392b', style: 'down' }
 ];
 
 const real = buildWardrobe(WARDROBE_ITEMS);
@@ -69,6 +73,8 @@ const ORDER = [
     ['outer_69', 'sweat_31', 'shirt_01', 'bottom_08'], ['outer_69', 'sweat_31', 'shirt_50', 'bottom_08']],
   ['오트밀 블루종 이너: 오프화이트 셔츠 > 언더톤이 엇갈리는 쿨 그레이',
     ['outer_31', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_31', 'sweat_03', 'shirt_none', 'bottom_34']],
+  ['올리브 다운 밑단: 데님 > 맞추다 만 올리브 치노',
+    ['outer_down56', 'sweat_none', 'shirt_01', 'bottom_65'], ['outer_down56', 'sweat_none', 'shirt_01', 'bottom_56']]
 ];
 // [이름, 조합 A, 조합 B, 허용 차이] — 같은 구조면 점수가 거의 같아야 함
 const EVEN = [
@@ -88,6 +94,10 @@ const EVEN = [
     ['outer_none', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_none', 'sweat_none', 'shirt_69', 'bottom_34'], 2],
   ['니트 아래 셔츠: 크림 니트 + 딥 네이비 옥스퍼드 칼라 ≈ 칼라 없음 (캐주얼 니트 아래 어두운 셔츠는 정석)',
     ['outer_none', 'sweat_31', 'shirt_69', 'bottom_65'], ['outer_none', 'sweat_31', 'shirt_none', 'bottom_65'], 2],
+  ['프레임 정석 둘: 네이비 블레이저 + 화이트 + 카멜 ≈ 블랙 블루종 + 화이트 + 다크 브라운',
+    ['outer_69', 'sweat_none', 'shirt_01', 'bottom_34'], ['outer_blouson09', 'sweat_none', 'shirt_01', 'bottom_38'], 3],
+  ['삭스 블루 옥스퍼드: 카키 치노 ≈ 다크 브라운 치노 (아이비 정석이 밀리지 않음)',
+    ['outer_none', 'sweat_none', 'shirt_64', 'bottom_34'], ['outer_none', 'sweat_none', 'shirt_64', 'bottom_38'], 1],
   ['오트밀 블루종 + 다크 컬럼: 블랙 스웨트 ≈ 차콜 스웨트 (13점 절벽 없음)',
     ['outer_31', 'sweat_09', 'shirt_none', 'bottom_08'], ['outer_31', 'sweat_08', 'shirt_none', 'bottom_08'], 5]
 ];
@@ -105,18 +115,17 @@ for (const [name, hi, lo] of ORDER) {
   ok(a > b, `${name}  (${a} > ${b})`);
 }
 
-// [이름, 조합, 최소 점수] / [이름, 조합, 최대 점수]
-// [이름, 조합, 옷장 안 순위 상한(상위 %)] — 절대 점수 대신 옷장 1,650개 조합 중 위치로 봄 (경계값에 맞춘 통과 방지)
-//   겉옷·칼라를 겹친 차림은 3단 리듬·프레임을 받을 수 있어, 두 벌(셔츠 + 하의)·원톤 차림은 구조상 중간권에 놓임.
-//   그래서 두 벌 정석은 '상위 60% 안', 브레이크 없는 원톤은 '상위 75% 안'을 기준으로 둠.
+// [이름, 조합, 같은 층 안 순위 상한(상위 %)] — 절대 점수 대신 위치로 봄 (경계값에 맞춘 통과 방지)
+//   층: 겉옷 차림끼리 / 겉옷 없는 차림끼리 (앱의 등급도 같은 층 안에서 매김)
 const TOP = [
   ['네이비 블레이저 + 화이트 셔츠 + 다크 그레이 = 정석 최상위', ['outer_69', 'sweat_none', 'shirt_01', 'bottom_08'], 5],
   ['블랙 블루종 + 크림 + 데님 = 정석', ['outer_blouson09', 'sweat_31', 'shirt_none', 'bottom_65'], 10],
-  ['네이비 블레이저 + 화이트 셔츠 + 카멜 치노 = 교과서 정석', ['outer_69', 'sweat_none', 'shirt_01', 'bottom_34'], 20],
-  ['필드 재킷: 올리브 다운 + 크림 + 데님', ['outer_down56', 'sweat_31', 'shirt_none', 'bottom_65'], 20],
-  ['삭스 블루 옥스퍼드 + 카키 치노 = 아메리칸 클래식 (두 벌)', ['outer_none', 'sweat_none', 'shirt_64', 'bottom_34'], 60],
-  ['화이트 옥스퍼드 + 카키 치노 = 아메리칸 클래식 (두 벌)', ['outer_none', 'sweat_none', 'shirt_01', 'bottom_34'], 60],
-  ['올 차콜 톤온톤 = 미니멀 정석 (브레이크 없는 원톤)', ['outer_none', 'sweat_08', 'shirt_none', 'bottom_08'], 75]
+  ['네이비 블레이저 + 화이트 셔츠 + 카멜 치노 = 교과서 정석', ['outer_69', 'sweat_none', 'shirt_01', 'bottom_34'], 15],
+  ['필드 재킷: 올리브 다운 + 크림 + 데님', ['outer_down56', 'sweat_31', 'shirt_none', 'bottom_65'], 15],
+  ['삭스 블루 옥스퍼드 + 카키 치노 = 아메리칸 클래식', ['outer_none', 'sweat_none', 'shirt_64', 'bottom_34'], 30],
+  ['화이트 옥스퍼드 + 카키 치노 = 아메리칸 클래식', ['outer_none', 'sweat_none', 'shirt_01', 'bottom_34'], 30],
+  ['화이트 옥스퍼드 + 차콜 치노 = 미니멀 정석', ['outer_none', 'sweat_none', 'shirt_01', 'bottom_08'], 15],
+  ['올 차콜 톤온톤 = 미니멀 정석 (브레이크 없는 원톤)', ['outer_none', 'sweat_08', 'shirt_none', 'bottom_08'], 70]
 ];
 const BOTTOM_OK = [
   // 리뷰 의견이 갈림(명도 차 1이라 낮은 게 맞다 / 옷장 최악은 아니다) → 꼴찌만 아니면 됨
@@ -140,9 +149,20 @@ const ALL = (() => {
   }
   return out;
 })();
+// 층별 점수 (겉옷 차림 / 겉옷 없는 차림)
+const TIER = (() => {
+  const by = c => real.items.filter(i => i.category === c);
+  const out = { outer: [], bare: [] };
+  for (const o of by('outer')) for (const sw of by('sweat')) for (const sh of by('shirt')) {
+    if (sw.none && sh.none) continue;
+    for (const b of by('bottom')) out[tierOf(o)].push(evaluateOutfit(o, sw, sh, b).total);
+  }
+  return out;
+})();
+const tierPct = (l, t) => { const arr = TIER[tierOf(g(l[0]))]; return Math.round(1000 * arr.filter(x => x > t).length / arr.length) / 10; };
 const topPct = t => Math.round(1000 * ALL.filter(x => x > t).length / ALL.length) / 10;   // 이보다 높은 조합 비율
 const botPct = t => Math.round(1000 * ALL.filter(x => x < t).length / ALL.length) / 10;   // 이보다 낮은 조합 비율
-for (const [name, l, pct] of TOP) { const t = look(l).total; ok(topPct(t) < pct, `${name}  (${t}점, 상위 ${topPct(t)}% < ${pct}%)`); }
+for (const [name, l, pct] of TOP) { const t = look(l).total; const p = tierPct(l, t); ok(p < pct, `${name}  (${t}점, ${tierOf(g(l[0])) === 'bare' ? '겉옷 없는 차림' : '겉옷 차림'} 상위 ${p}% < ${pct}%)`); }
 for (const [name, l, pct] of BOTTOM_OK) { const t = look(l).total; ok(botPct(t) >= pct, `${name}  (${t}점, 아래에 ${botPct(t)}%)`); }
 for (const [name, l, min] of FLOOR) { const t = look(l).total; ok(t >= min, `${name}  (${t} ≥ ${min})`); }
 for (const [name, withLayer, without] of NO_DROP) {
@@ -150,6 +170,36 @@ for (const [name, withLayer, without] of NO_DROP) {
   ok(a >= b - 2, `레이어 추가로 떨어지지 않음 — ${name}  (${a} vs 없을 때 ${b})`);
 }
 for (const [name, l, max] of CEIL) { const t = look(l).total; ok(t <= max, `${name}  (${t} ≤ ${max})`); }
+
+// 3차 리뷰 제안 검사
+for (const [inner, label] of [[['sweat_31', 'shirt_none', 'bottom_65'], '크림 + 데님'], [['sweat_none', 'shirt_01', 'bottom_08'], '화이트 셔츠 + 차콜']]) {
+  const calm = look(['outer_blouson08', ...inner]).total;
+  for (const loud of ['t_kellydown', 't_pinkdown', 't_reddown', 't_orangedown']) {
+    const t = look([loud, ...inner]).total;
+    ok(t <= calm, `고채도 겉옷은 같은 이너 위 차분한 겉옷보다 높지 않음 — ${g(loud).name.replace('검사용 ', '')} / ${label}  (${t} ≤ 차콜 블루종 ${calm})`);
+  }
+}
+{
+  const withCollar = look(['outer_none', 'sweat_03', 'shirt_01', 'bottom_08']).total, without = look(['outer_none', 'sweat_03', 'shirt_none', 'bottom_08']).total;
+  ok(withCollar >= without, `묻히지 않은 칼라를 더해도 떨어지지 않음 — 라이트 그레이 니트 + 화이트 옥스퍼드 칼라  (${withCollar} ≥ ${without})`);
+}
+{
+  buildRank(real.items);
+  const by = c => real.items.filter(i => i.category === c);
+  let bareS = 0;
+  for (const sw of by('sweat')) for (const sh of by('shirt')) {
+    if (sw.none && sh.none) continue;
+    for (const b of by('bottom')) if (['S', 'S+'].includes(finalGrade(real.items, evaluateOutfit(g('outer_none'), sw, sh, b).total, 'bare').grade)) bareS++;
+  }
+  ok(bareS > 0, `겉옷 없는 차림에서도 S 등급이 나옴  (${bareS}개)`);
+  const cnt = {};
+  ALL.forEach(t => { cnt[t] = (cnt[t] || 0) + 1; });
+  const [tieScore, tieN] = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
+  const share = Math.round(1000 * tieN / ALL.length) / 10;
+  // 점수가 정수라 비슷한 차림이 한 점수에 모임 — 근거 없는 숫자로 흩뜨리지 않고 경고로만 봄
+  if (share > 15) { warns++; console.log(`  ⚠️ 한 점수에 몰린 동점이 많음: ${tieScore}점에 ${tieN}개 (${share}%) — 서열 구분력이 약한 구간`); }
+  else ok(true, `한 점수에 몰린 동점이 전체의 15% 이하  (${tieScore}점에 ${tieN}개, ${share}%)`);
+}
 for (const [name, a, b, tol] of EVEN) {
   const x = look(a).total, y = look(b).total;
   ok(tol ? Math.abs(x - y) <= tol : x >= y, `${name}  (${x} ${tol ? `≈ ${y}, 차이 ≤ ${tol}` : `≥ ${y}`})`);

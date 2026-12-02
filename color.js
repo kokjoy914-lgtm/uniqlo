@@ -212,8 +212,8 @@ export const isOlive = i => i.tone === 'earth' && i.hue >= 90 && i.hue <= 150 &&
 export const isCool = i => i.tone === 'blue' || i.tone === 'navy';
 // 중명도 블루(명도 26~55): 딥 네이비용 클래식 공식(블루×어스, 네이비×그레이)을 명도 차가 작을 때 온전히 받지 못함
 export const isMidBlue = i => i.tone === 'blue' && i.lightness > 25 && i.lightness < 56;
-// 데님: 이름·설명에 '데님·청바지·denim·jean(s)' 또는 단어 '진'이 있을 때 (예전엔 '진청 니트'·'진한'도 데님으로 오판)
-export const isDenim = i => i.tone === 'blue' && /데님|청바지|denim|jeans?|(^|[\s(])진($|[\s)])/i.test(`${i.name} ${i.desc} ${i.code}`);
+// 데님: 이름·설명에 '데님·청바지·denim·jean(s)' 또는 '…진'으로 끝나는 말(블루진·스키니진·레귤러핏 진) — '진청 니트'·'진한'은 제외
+export const isDenim = i => i.tone === 'blue' && /데님|청바지|denim|jeans?|진($|[\s)(])/i.test(`${i.name} ${i.desc} ${i.code}`);
 export const hueGap = (x, y) => { const d = Math.abs(x.hue - y.hue); return Math.min(d, 360 - d); };
 export const normTone = t => (t === 'navy' ? 'blue' : t);
 

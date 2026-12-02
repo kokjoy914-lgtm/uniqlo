@@ -6,7 +6,12 @@ import { evaluateOutfit } from './scoring.js';
 // ============================================================================
 // 옷장 전수 조합 랭킹(인플레 방지) & 추천 엔진
 // ============================================================================
-const RANK = { items: null, combos: [], totals: [] };
+const RANK = { items: null, combos: [], totals: [], tiers: {} };
+
+// 등급은 같은 층 안에서 매김: 겉옷을 걸친 차림('outer')과 겉옷 없는 차림('bare')
+//   큰 면이 셋인 차림은 명도 리듬·프레임을 받을 수 있어, 한 줄로 세우면 겉옷 없는 정석이 S에 닿지 못함
+export const tierOf = outer => (outer && !outer.none ? 'outer' : 'bare');
+export const TIER_KO = { outer: '겉옷 차림', bare: '겉옷 없는 차림' };
 const CAT_FIELD = { outer: 'o', sweat: 'sw', shirt: 'sh', bottom: 'b' };
 const RECENT_KEY = 'wardrobe_recent_picks';
 
@@ -23,6 +28,8 @@ export function buildRank(items) {
   RANK.items = items;
   RANK.combos = combos;
   RANK.totals = combos.map(c => c.total);
+  RANK.tiers = {};
+  for (const t of ['outer', 'bare']) RANK.tiers[t] = combos.filter(c => tierOf(c.o) === t).map(c => c.total);
   return RANK;
 }
 
@@ -31,10 +38,10 @@ export function ensureRank(items) {
   return RANK;
 }
 
-// 이 점수보다 높은 조합이 옷장 전체의 몇 %인지 (같은 점수는 같은 순위)
-export function topPctOf(items, total) {
+// 이 점수보다 높은 조합이 (그 층 안에서) 몇 %인지 (같은 점수는 같은 순위). tier를 안 주면 옷장 전체 기준
+export function topPctOf(items, total, tier) {
   ensureRank(items);
-  const t = RANK.totals;
+  const t = (tier && RANK.tiers[tier] && RANK.tiers[tier].length) ? RANK.tiers[tier] : RANK.totals;
   const n = t.length;
   if (!n) return 100;
   let lo = 0;
@@ -47,21 +54,26 @@ export function topPctOf(items, total) {
   return (lo / n) * 100;
 }
 
-export function rankText(items, total) {
-  const p = topPctOf(items, total);
-  return p < 1 ? '옷장 상위 1% 이내' : `옷장 상위 ${Math.ceil(p)}%`;
+export function rankText(items, total, tier) {
+  const p = topPctOf(items, total, tier);
+  const who = tier ? TIER_KO[tier] : '옷장';
+  return p < 1 ? `${who} 상위 1% 이내` : `${who} 상위 ${Math.ceil(p)}%`;
 }
 
-// 점수 하한과 옷장 안 순위를 둘 다 넘어야 그 등급
-export function finalGrade(items, total) {
-  const p = topPctOf(items, total);
+// 점수 하한과 (같은 층 안) 순위를 둘 다 넘어야 그 등급.
+// 점수 하한은 층의 최고점이 옷장 최고점보다 낮은 만큼 같이 내려 줌 (겉옷 없는 층도 S가 나올 수 있게)
+export function finalGrade(items, total, tier) {
+  ensureRank(items);
+  const p = topPctOf(items, total, tier);
+  const tierTop = tier && RANK.tiers[tier] && RANK.tiers[tier].length ? RANK.tiers[tier][0] : RANK.totals[0];
+  const offset = Math.max(0, (RANK.totals[0] || 0) - (tierTop || 0));
   for (const [min, g, maxPct, m] of SCORE_RULES.grade) {
-    if (total >= min && p < maxPct) return { grade: g, mood: m };
+    if (total >= min - offset && p < maxPct) return { grade: g, mood: m };
   }
   return { grade: 'C', mood: SCORE_RULES.gradeC };
 }
 
-export const isTopGrade = (items, c) => ['S+', 'S'].includes(finalGrade(items, c.total).grade);
+export const isTopGrade = (items, c) => ['S+', 'S'].includes(finalGrade(items, c.total, tierOf(c.o)).grade);
 
 export const lookKey = c => `${c.o.id}|${c.sw.none ? c.sh.id : c.sw.id}|${c.b.id}`;
 
@@ -72,7 +84,7 @@ export function topLooks(items, state, locks, limit = 0, pred = null) {
   const out = [];
   for (const c of RANK.combos) {
     if (CATEGORIES.some(cat => locks[cat] && c[CAT_FIELD[cat]].id !== state[cat])) continue;
-    if (pred && !pred(c)) break;
+    if (pred && !pred(c)) continue;   // 층별 등급이라 점수가 낮아도 다른 층에서 S일 수 있음
     const k = lookKey(c);
     if (seen.has(k)) continue;
     seen.add(k);
