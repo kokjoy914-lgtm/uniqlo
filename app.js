@@ -69,7 +69,7 @@ function normalizeState() {
 // 채점 설명 카드 (#learningCards) — 한눈에 보기 · 한 벌 바꾸기 · 👟 신발 색 단서 · 자세한 채점 근거
 //   res: evaluateOutfit() 결과, fg: finalGrade() 결과, rank: 순위 문구, cur: 지금 입은 옷 {outer, sweat, ...}
 // ============================================================================
-function learningCardsHtml(res, fg, rank, cur) {
+function learningCardsHtml(res, fg, rank, cur, sh) {
   const M = SCORE_RULES.max;
 
   const ledgerLine = L => `<div class="text-[10px] text-slate-500 mb-1.5 leading-relaxed">기본 ${L.base}`
@@ -86,7 +86,6 @@ function learningCardsHtml(res, fg, rank, cur) {
     : `<li>${['S+', 'S'].includes(fg.grade) ? '한 벌만 바꿔서는 더 올릴 곳이 없는 완성형 배색입니다.' : '한 벌만 바꿔서는 2점 이상 오르지 않습니다. 위의 오늘의 추천이나 🎲 추천 코디를 써 보세요.'}</li>`;
 
   // 👟 신발 색 단서: 점수에는 넣지 않고 '어울리는 색 / 피할 색'만 알려 줍니다
-  const sh = shoeHints(items, cur);
   const dot = s => `<span class="inline-block w-2.5 h-2.5 rounded-full border border-black/20 align-middle mr-1" style="background:${s.hex}"></span>`;
   const shoeHtml = !sh.good.length && !sh.avoid.length
     ? ''
@@ -268,9 +267,13 @@ function renderAll() {
     `<span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-[10px] font-extrabold">${t}</span>`
   ).join('');
 
-  document.getElementById('learningCards').innerHTML = learningCardsHtml(res, fg, rank, cur);
+  // 👟 신발 색 단서: 점수에는 넣지 않고, 설명 카드와 그림(1순위 추천 신발 색)에만 씁니다
+  const shoeTip = shoeHints(items, cur);
+  const tipShoe = shoeTip.good.length ? shoeTip.good[0].shoe : null;
 
-  document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom);
+  document.getElementById('learningCards').innerHTML = learningCardsHtml(res, fg, rank, cur, shoeTip);
+
+  document.getElementById('figureBox').innerHTML = outfitSvg(curOuter, curSweat, curShirt, curBottom, tipShoe);
   renderTopPicks();
 }
 

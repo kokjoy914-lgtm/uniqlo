@@ -264,8 +264,11 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
       const joints = [];
       for (let y = 56; y < hemY - 6; y += 10.5) joints.push(y);
       // 화장(뒷목 중심~소매 끝)에서 어깨 절반을 빼면 소매 길이: 그림 팔(어깨~손목 약 59.5)보다 긴 만큼 손등을 덮음
-      const sleeveLen = spec.sleeve ? spec.sleeve - (spec.shoulder || 51) / 2 : 62;
-      const extra = Math.max(0, Math.min(7, sleeveLen - 59.5));
+      // 화장(뒷목 중심~소매 끝) − 어깨 절반 = 소매 길이. 그림 팔(어깨~손목 약 59.5)보다 길면
+      // 밴딩 소매가 손목에서 잡아 주므로 손은 보이고, 남는 길이는 커프스 위에 주름으로 쌓임
+      const sleeveLen = spec.sleeve ? spec.sleeve - (spec.shoulder || 51) / 2 : 60;
+      const extra = 0.8;
+      const stack = Math.max(0, Math.min(3, Math.ceil((sleeveLen - 59.5) / 2.2)));
       [-1, 1].forEach(s => {
         const side = [46, ...joints, hemY - 0.6].slice(1).reduce((acc, y, k, arr) => {
           const y0 = k === 0 ? 46 : arr[k - 1];
@@ -302,7 +305,14 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
           const k = hw * 0.9;
           return seam(`M ${r1(c[0] - u[0] * k)},${r1(c[1] - u[1] * k)} Q ${r1(c[0])},${r1(c[1] + 1.2)} ${r1(c[0] + u[0] * k)},${r1(c[1] + u[1] * k)}`, o, 0.34);
         }).join('');
-        outerParts.unshift(piece(sl.d, o) + sleeveSeams + cuffBand(sl, 2.6, o, detailOf(o.hex)));
+        // 남는 소매 길이 → 커프스 바로 위 겹주름
+        const stackFolds = Array.from({ length: stack }, (_, k) => {
+          const t = 0.86 - k * 0.055;
+          const c = [A[1][0] + (sl.end[0] - A[1][0]) * t, A[1][1] + (sl.end[1] - A[1][1]) * t];
+          const hw = wW * 0.92;
+          return fold(`M ${r1(c[0] - oW[0] * hw)},${r1(c[1] - oW[1] * hw)} Q ${r1(c[0])},${r1(c[1] - 1.1)} ${r1(c[0] + oW[0] * hw)},${r1(c[1] + oW[1] * hw)}`, o, 0.45);
+        }).join('');
+        outerParts.unshift(piece(sl.d, o) + sleeveSeams + stackFolds + cuffBand(sl, 2.6, o, detailOf(o.hex)));
       });
     } else if (style === 'blouson' || style === 'vest') {
       const isVest = style === 'vest';
@@ -375,7 +385,7 @@ export function outfitSvg(outer, sweat, shirt, bottom, shoes) {
   if (sweatOn) labels.push({ y: 54, x: 18, it: sweat, text: sweat.short });
   else if (shirtOn) labels.push({ y: 54, x: 18, it: shirt, text: shirt.short });
   labels.push({ y: 118, x: 19, it: bottom, text: bottom.short });
-  labels.push({ y: HEM_Y + 2.5, x: 20, it: shoesOn ? shoes : null, text: shoesOn ? shoeName(shoes) : '신발 (점수 제외)' });
+  labels.push({ y: HEM_Y + 2.5, x: 20, it: shoesOn ? shoes : null, text: shoesOn ? `${shoeName(shoes)} (추천)` : '신발 (점수 제외)' });
 
   let lastY = -99;
   const lab = labels.map(l => {
