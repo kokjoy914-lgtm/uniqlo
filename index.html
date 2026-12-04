@@ -86,7 +86,10 @@
     .legend li { list-style: none; display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 12px; }
     .legend .sw { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
     .legend .nm { display: flex; justify-content: space-between; gap: 6px; min-width: 0; }
+    .legend .nm .tx { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
     .legend .nm b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend .nm small { font-family: var(--mono); font-size: 9.5px; color: var(--mute); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend .nm { align-items: center; }
     .legend .nm em { font-family: var(--mono); font-style: normal; font-size: 9.5px; color: var(--mute); letter-spacing: .02em; text-transform: uppercase; flex-shrink: 0; }
     .legend li.shoe { color: var(--mute); }
 
@@ -94,7 +97,10 @@
     @media (max-height: 620px) {
       .hero { padding: 10px 0 8px; }
       .score { font-size: 52px; }
-      .legend li { padding: 4px 0; }
+      .legend li { padding: 3px 0; }
+      .legend { padding-top: 6px; }
+      .meta { margin-top: 6px; }
+      .mood { font-size: 13px; }
     }
 
     /* ---------- pickers ---------- */
@@ -254,7 +260,7 @@
     <p class="foot">일러스트는 등록된 원단 색을 그대로 칠한 단순화 도식이며, 아우터는 앞을 연 모습입니다. 신발은 점수에 넣지 않고 이 차림에 가장 어울리는 색을 칠합니다. 등급은 점수와 옷장 안 순위를 함께 보고, 추천은 S 이상만 고릅니다.</p>
   </main>
 
-  <script type="module" src="./app.js?v=20261202i"></script>
+  <script type="module" src="./app.js?v=20261204a"></script>
   <script>
     // 모듈이 못 뜨면(옛 캐시 등) 빈 화면 대신 안내를 보여 줍니다.
     // 폰트 같은 다른 파일 실패에는 반응하지 않도록, 다 불러온 뒤 옷 고르기가 비어 있을 때만 띄웁니다.

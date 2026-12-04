@@ -14,7 +14,7 @@ import {
   getTopPicks,
   pickBestRandom
 } from './recommend.js';
-import { outfitSvg } from './figure.js?v=20261202i';
+import { outfitSvg } from './figure.js?v=20261204a';
 
 // ============================================================================
 // 화면 동작 (index.html이 불러오는 유일한 스크립트)
@@ -245,7 +245,7 @@ function renderAll() {
     !curShirt.none && [curShirt, curSweat.none ? 'Shirt' : 'Collar'],
     [curBottom, 'Bottom']
   ].filter(Boolean).map(([it, tag]) =>
-    `<li><span class="sw" style="background:${swatchBackground(it)}"></span><span class="nm"><b>${it.short}</b><em>${tag}</em></span></li>`);
+    `<li><span class="sw" style="background:${swatchBackground(it)}"></span><span class="nm"><span class="tx"><b>${it.short}</b><small>${it.code}</small></span><em>${tag}</em></span></li>`);
   if (tipShoe) rows.push(`<li class="shoe"><span class="sw" style="background:${tipShoe.hex}"></span><span class="nm"><b>${shoeName(tipShoe)}</b><em>Shoes</em></span></li>`);
   document.getElementById('legend').innerHTML = rows.join('');
 
