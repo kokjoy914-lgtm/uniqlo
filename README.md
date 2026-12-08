@@ -50,6 +50,8 @@
 `WARDROBE_ITEMS` 배열에 한 줄을 추가하고 GitHub에 올리면 GitHub Pages에 반영됩니다.
 입력 실수(중복 `id`, 잘못된 `category`, 색상 형식 오류)는 앱 위쪽 경고 상자에 바로 표시됩니다.
 
+> **올린 뒤 화면에 안 보이면** 브라우저가 옛 파일을 쓰고 있는 것입니다. `index.html` 맨 아래의 `v=` 값(예: `20261208a`)을 모두 같은 새 값으로 바꿔 함께 올리면 바로 새 파일을 받아 옵니다.
+
 ```js
 { id: 'outer_down56', category: 'outer', code: '56 OLIVE', name: '라이트 다운 볼륨 재킷', short: '올리브 다운',
   hex: '#6c6e60', style: 'down', spec: { size: 'L', length: 66, shoulder: 51, chest: 65, sleeve: 91 } },
